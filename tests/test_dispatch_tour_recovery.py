@@ -1,5 +1,6 @@
 """REL-04: multistop outings under closures - no pairs planned into cut-off zones, recovery of loaded outings,
 no frozen cargo while other planned receivers are reachable, honest waiting/completion (Opus review of 388b41d)."""
+import copy
 import json
 from pathlib import Path
 
@@ -141,7 +142,8 @@ def test_verify_trace_accepts_an_aborted_leg_followed_by_new_moves_but_still_rej
     cfg = DispatchConfig(**MS)
     r = run_dispatch(w, cfg)
     assert verify_trace(w, cfg, r) == []
-    ghost = dict(r['moves'][0], id=99, departure=0.0, arrival=None, completed=False, destination=3, distance_km=0.0)
+    ghost = dict(r['moves'][0], id=-1, departure=0.0, arrival=None, completed=False, destination=3, distance_km=0.0,
+                 roads=[], segments=[], path=[r['moves'][0]['path'][0]])   # aborted at once, never left the depot node
     r['moves'].insert(0, ghost)                           # an aborted leg: the van never arrived anywhere
     assert verify_trace(w, cfg, r) == []                  # no false positive for the following moves
     r['route_sheets'][0]['stops'][-1]['zone'] = 0         # but a stop in a zone the van never reached is still caught
@@ -167,3 +169,85 @@ def test_real_graph_isolated_zone_31_multistop_is_no_worse_than_single_trip_and_
         assert verify_trace(w, cfg, out[ms]) == [] and out[ms]['metrics']['constraint_violations'] == 0
     assert out[True]['metrics']['remaining_imbalance'] <= out[False]['metrics']['remaining_imbalance']
     assert out[True]['frames'][-1]['in_vans'] == 0                      # nothing frozen aboard for a cut-off receiver
+
+
+# ---- edge-level validator: forged traces (independent Opus review M-1/M-2) -------------------------------
+def _star_run(**kw):
+    from tests.test_dispatch_reliability import star
+    w = star(initial=(0, 2, 2), targets=(4, 0, 0))
+    cfg = DispatchConfig(vehicles=1, method='greedy', **kw)
+    return w, cfg, run_dispatch(w, cfg)
+
+
+def test_verify_trace_accepts_a_valid_trace_with_an_aborted_empty_leg():
+    from tests.test_dispatch_reliability import star
+    w = star(initial=(0, 2, 2), targets=(4, 0, 0))
+    cfg = DispatchConfig(vehicles=1, method='greedy')
+    cl = [dict(road_id='b', minute=1, duration=1000)]            # B is cut while the van drives there empty
+    r = run_dispatch(w, cfg, cl)
+    assert r['moves'][0]['arrival'] is None and not r['moves'][0]['completed']
+    assert verify_trace(w, cfg, r) == [] and verify_trace(w, cfg, r, closures=cl) == []
+
+
+@pytest.mark.parametrize('forgery', ['time', 'road_id', 'edge_path', 'distance', 'stock', 'completed', 'short_stop'])
+def test_verify_trace_rejects_forged_edges_times_stock_and_completion_claims(forgery):
+    import copy
+    w, cfg, r = _star_run()
+    assert verify_trace(w, cfg, r) == []
+    f = copy.deepcopy(r)
+    if forgery == 'time':                                         # every edge driven twice as fast
+        for m in f['moves']:
+            for s in m['segments']:
+                s['arrival'] = s['departure'] + (s['arrival'] - s['departure']) / 2
+    elif forgery == 'road_id':
+        f['moves'][0]['roads'][0] = 'zzz'
+    elif forgery == 'edge_path':                                  # geometry of an edge that does not leave the node
+        f['moves'][0]['segments'][0]['path'] = f['moves'][0]['segments'][0]['path'][::-1]
+    elif forgery == 'distance':
+        f['moves'][0]['distance_km'] += 3
+    elif forgery == 'stock':
+        f['frames'][-1]['stock'][0], f['frames'][-1]['stock'][1] = f['frames'][-1]['stock'][0] + 1, f['frames'][-1]['stock'][1] - 1
+    elif forgery == 'completed':
+        w, cfg, f = None, None, None
+        from tests.test_dispatch_multistop import fragments
+        w = fragments()
+        cfg = DispatchConfig(**MS)
+        f = run_dispatch(w, cfg, [dict(road_id='d', minute=0, duration=1000)])
+        f['metrics'].update(completed=True, remaining_imbalance=0, makespan_minutes=max(
+            s['minute'] for s in f['route_sheets'][0]['stops'] if s['action'] == 'dropoff'))
+    else:
+        f['route_sheets'][0]['stops'][0]['minute'] -= 0.9
+    assert verify_trace(w, cfg, f), forgery
+
+
+def test_verify_trace_checks_closures_when_given():
+    w, cfg, r = _star_run()
+    assert verify_trace(w, cfg, r, closures=[dict(road_id='b', minute=500, duration=10)]) == []
+    assert any('entered closed road' in b for b in verify_trace(w, cfg, r, closures=[dict(road_id='b', minute=0, duration=1000)]))
+
+
+def test_verify_trace_recovers_closures_from_the_event_log_without_an_argument():
+    w, cfg, r = _star_run()
+    f = run_dispatch(w, cfg, [dict(road_id='b', minute=500, duration=10)])       # beyond the horizon: no effect
+    assert verify_trace(w, cfg, f) == []
+    g = copy.deepcopy(r)
+    g['events'] = [dict(minute=0.0, kind='road_closed', text='x', road_id='b')]   # b was closed all along: the route used it
+    assert any('entered closed road b' in b for b in verify_trace(w, cfg, g))
+    g['events'].append(dict(minute=500.0, kind='road_opened', text='x', road_id='b'))
+    assert any('entered closed road b' in b for b in verify_trace(w, cfg, g))
+
+
+@pytest.mark.skipif(not (RUNS.parent / 'trace_morning_2024-06-10_env2026_sa42_multistop.json').exists(), reason='trace not exported')
+def test_exported_sample_trace_carries_geometry_and_replays_against_its_world():
+    import gzip
+    t = json.loads((RUNS.parent / 'trace_morning_2024-06-10_env2026_sa42_multistop.json').read_text())
+    ref = t['reference']
+    assert ref['bundle_sha256'] and ref['provenance']['git_revision'] and ref['provenance']['tracked_changes'] == []
+    assert all(m['segments'] and m['roads'] for m in t['moves'] if m['distance_km'] > 0)
+    bundle = json.load(gzip.open(RUNS.parents[1] / 'dispatch/bundle.json.gz', 'rt'))
+    import hashlib
+    assert hashlib.sha256((RUNS.parents[1] / 'dispatch/bundle.json.gz').read_bytes()).hexdigest() == ref['bundle_sha256']
+    w = make_world(bundle, '2024-06-10', 'task', 'morning', 175, 1, 2026)
+    cfg = DispatchConfig(method='sa', iterations=200, seed=42, environment_seed=2026, multistop=True)
+    result = dict(metrics=t['metrics'], events=t['events'], route_sheets=t['route_sheets'], moves=t['moves'], frames=t['frames'])
+    assert verify_trace(w, cfg, result) == []

@@ -5,8 +5,8 @@ directed edge leaving the van's current node, driven in the edge time at its dep
 while its road is closed; stops happen at the zone node where the van stands, at least one stop long; per-zone stock is
 replayed from the stop ledger and must match the last frame, remaining_imbalance/completed/makespan are recomputed.
 It reads only the result and the World (no planner/executor code). Report: docs/review-dispatch-opus.md.
-Tests marked xfail(strict=True) are reproductions of OPEN defects: they turn into failures once a fix lands, so the
-marker must then be removed together with the fix (they are not blind skips)."""
+The strict xfail markers of the open defects (H-1, M-1, M-2) were removed after the fixes (REL-04 recovery, edge-level verify_trace);
+the `closed` forgery now passes the scenario closures explicitly because that trace carries no closure event."""
 import copy
 import gzip
 import json
@@ -174,8 +174,6 @@ def test_physical_replay_rejects_forged_traces():
     assert physical(w, cfg, teleport)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (review-dispatch-opus M-2): verify_trace ignores road ids, edge times, '
-                                       'closures and the remaining-imbalance/completed claim')
 @pytest.mark.parametrize('forgery', ['time', 'closed', 'completed'])
 def test_verify_trace_should_reject_physically_invalid_traces(forgery):
     w = star(initial=(0, 2, 2), targets=(4, 0, 0))
@@ -189,8 +187,9 @@ def test_verify_trace_should_reject_physically_invalid_traces(forgery):
                 m['arrival'] = m['segments'][-1]['arrival'] if m['segments'] else m['arrival']
         bad = verify_trace(w, cfg, r)
     elif forgery == 'closed':                   # verify_trace has no closure input at all
-        bad = verify_trace(w, cfg, r)            # the same trace is illegal under closure b@0
-        assert physical(w, cfg, r, [dict(road_id='b', minute=0, duration=1000)])
+        cl = [dict(road_id='b', minute=0, duration=1000)]   # the trace carries no closure event: pass the scenario closures
+        assert physical(w, cfg, r, cl)
+        bad = verify_trace(w, cfg, r, closures=cl)
     else:
         w = fragments()
         cl = [dict(road_id='d', minute=0, duration=1000)]
@@ -202,8 +201,6 @@ def test_verify_trace_should_reject_physically_invalid_traces(forgery):
 
 
 # ---- OPEN defect: verify_trace false positive after an aborted empty leg (default single-trip mode) --------
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (review-dispatch-opus M-1): an aborted empty move keeps arrival=None, '
-                                       'verify_trace then treats every later stop as "while moving"')
 def test_verify_trace_accepts_a_valid_trace_with_an_aborted_empty_leg():
     w = star(initial=(0, 2, 2), targets=(4, 0, 0))
     cfg = DispatchConfig(vehicles=1, method='greedy')
@@ -215,8 +212,6 @@ def test_verify_trace_accepts_a_valid_trace_with_an_aborted_empty_leg():
 
 
 # ---- OPEN High (optional multistop): a loaded outing freezes at an unreachable stop ------------------------
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (review-dispatch-opus H-1): no src->dst / later-stop preflight; a loaded '
-                                       'tour waits forever at an unreachable stop and freezes cargo for reachable drops')
 def test_multistop_does_not_load_for_an_already_cut_off_zone_or_freeze_reachable_drops():
     w = fragments()
     cl = [dict(road_id='d', minute=0, duration=1000)]   # zone 3 (node 4) is cut off before the first decision
@@ -230,7 +225,6 @@ def test_multistop_does_not_load_for_an_already_cut_off_zone_or_freeze_reachable
 
 
 @needs_data
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (review-dispatch-opus H-1): real graph, road 15459 isolates zone 31')
 def test_real_graph_multistop_is_not_worse_than_single_trip_under_a_known_isolating_closure():
     b = bundle()
     w = make_world(b, '2024-06-10', 'task', 'morning', 175, 1, 2026)

@@ -1,0 +1,805 @@
+{
+ "metrics": {
+  "requests": 0,
+  "served": 0,
+  "unserved": 0,
+  "service_rate": null,
+  "empty_blocked": 0,
+  "energy_blocked": 0,
+  "maintenance_blocked": 0,
+  "initial_scooters": 175,
+  "relocated": 35,
+  "collected": 0,
+  "deployed": 0,
+  "charged": 0,
+  "distance_km": 89.0312,
+  "vehicle_minutes": 434.8954,
+  "constraint_violations": 0,
+  "remaining_imbalance": 3,
+  "completed": false,
+  "makespan_minutes": null,
+  "replans": 0,
+  "revenue": 0.0,
+  "van_cost": 332.328,
+  "charging_cost": 0.0,
+  "operating_profit": -332.328,
+  "energy_penalty": 0,
+  "terminal_return_cost": 58.5489,
+  "objective": -390.8769
+ },
+ "route_sheets": [
+  {
+   "truck_id": 0,
+   "distance_km": 30.9981,
+   "vehicle_minutes": 154.4632,
+   "delivered": 16,
+   "collected": 0,
+   "finished_at": 154.4632,
+   "stops": [
+    {
+     "minute": 14.086,
+     "zone": 24,
+     "action": "pickup",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 24.144,
+     "zone": 28,
+     "action": "pickup",
+     "quantity": 4,
+     "job": "relocate"
+    },
+    {
+     "minute": 37.024,
+     "zone": 46,
+     "action": "pickup",
+     "quantity": 2,
+     "job": "relocate"
+    },
+    {
+     "minute": 39.209,
+     "zone": 52,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 46.727,
+     "zone": 86,
+     "action": "dropoff",
+     "quantity": 3,
+     "job": "relocate"
+    },
+    {
+     "minute": 56.91,
+     "zone": 84,
+     "action": "pickup",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 63.591,
+     "zone": 42,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 70.551,
+     "zone": 22,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 76.185,
+     "zone": 80,
+     "action": "pickup",
+     "quantity": 6,
+     "job": "relocate"
+    },
+    {
+     "minute": 86.71,
+     "zone": 79,
+     "action": "dropoff",
+     "quantity": 6,
+     "job": "relocate"
+    },
+    {
+     "minute": 95.891,
+     "zone": 25,
+     "action": "dropoff",
+     "quantity": 2,
+     "job": "relocate"
+    },
+    {
+     "minute": 108.063,
+     "zone": 80,
+     "action": "pickup",
+     "quantity": 2,
+     "job": "relocate"
+    },
+    {
+     "minute": 126.401,
+     "zone": 17,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 154.463,
+     "zone": 11,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    }
+   ]
+  },
+  {
+   "truck_id": 1,
+   "distance_km": 37.0195,
+   "vehicle_minutes": 177.8567,
+   "delivered": 12,
+   "collected": 0,
+   "finished_at": 177.8567,
+   "stops": [
+    {
+     "minute": 21.705,
+     "zone": 31,
+     "action": "pickup",
+     "quantity": 5,
+     "job": "relocate"
+    },
+    {
+     "minute": 36.79,
+     "zone": 81,
+     "action": "pickup",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 46.647,
+     "zone": 80,
+     "action": "pickup",
+     "quantity": 3,
+     "job": "relocate"
+    },
+    {
+     "minute": 51.238,
+     "zone": 22,
+     "action": "dropoff",
+     "quantity": 2,
+     "job": "relocate"
+    },
+    {
+     "minute": 56.674,
+     "zone": 23,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 62.515,
+     "zone": 82,
+     "action": "dropoff",
+     "quantity": 3,
+     "job": "relocate"
+    },
+    {
+     "minute": 78.221,
+     "zone": 38,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 86.515,
+     "zone": 36,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 96.782,
+     "zone": 20,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 123.437,
+     "zone": 63,
+     "action": "pickup",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 130.555,
+     "zone": 62,
+     "action": "pickup",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 138.126,
+     "zone": 37,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 157.273,
+     "zone": 45,
+     "action": "pickup",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 170.143,
+     "zone": 54,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 177.857,
+     "zone": 49,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    }
+   ]
+  },
+  {
+   "truck_id": 2,
+   "distance_km": 21.0136,
+   "vehicle_minutes": 102.5755,
+   "delivered": 7,
+   "collected": 0,
+   "finished_at": 102.5755,
+   "stops": [
+    {
+     "minute": 10.988,
+     "zone": 80,
+     "action": "pickup",
+     "quantity": 3,
+     "job": "relocate"
+    },
+    {
+     "minute": 27.284,
+     "zone": 44,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 34.388,
+     "zone": 85,
+     "action": "pickup",
+     "quantity": 2,
+     "job": "relocate"
+    },
+    {
+     "minute": 59.324,
+     "zone": 26,
+     "action": "pickup",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 63.633,
+     "zone": 27,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 76.431,
+     "zone": 13,
+     "action": "pickup",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 84.498,
+     "zone": 7,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 90.071,
+     "zone": 12,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 98.799,
+     "zone": 16,
+     "action": "dropoff",
+     "quantity": 1,
+     "job": "relocate"
+    },
+    {
+     "minute": 102.575,
+     "zone": 18,
+     "action": "dropoff",
+     "quantity": 2,
+     "job": "relocate"
+    }
+   ]
+  }
+ ],
+ "moves": [
+  {
+   "id": 0,
+   "truck_id": 0,
+   "departure": 0,
+   "arrival": 12.836,
+   "origin": 79,
+   "destination": 24,
+   "action": "reposition",
+   "quantity": 0,
+   "distance_km": 3.04953,
+   "completed": true
+  },
+  {
+   "id": 1,
+   "truck_id": 1,
+   "departure": 0,
+   "arrival": 19.455,
+   "origin": 79,
+   "destination": 31,
+   "action": "reposition",
+   "quantity": 0,
+   "distance_km": 4.527,
+   "completed": true
+  },
+  {
+   "id": 2,
+   "truck_id": 2,
+   "departure": 0,
+   "arrival": 9.238,
+   "origin": 79,
+   "destination": 80,
+   "action": "reposition",
+   "quantity": 0,
+   "distance_km": 2.17288,
+   "completed": true
+  },
+  {
+   "id": 3,
+   "truck_id": 2,
+   "departure": 10.988,
+   "arrival": 26.034,
+   "origin": 80,
+   "destination": 44,
+   "action": "relocate",
+   "quantity": 3,
+   "distance_km": 3.66352,
+   "completed": true
+  },
+  {
+   "id": 4,
+   "truck_id": 0,
+   "departure": 14.086,
+   "arrival": 22.144,
+   "origin": 24,
+   "destination": 28,
+   "action": "relocate",
+   "quantity": 1,
+   "distance_km": 1.85508,
+   "completed": true
+  },
+  {
+   "id": 5,
+   "truck_id": 1,
+   "departure": 21.705,
+   "arrival": 35.54,
+   "origin": 31,
+   "destination": 81,
+   "action": "relocate",
+   "quantity": 5,
+   "distance_km": 3.18719,
+   "completed": true
+  },
+  {
+   "id": 6,
+   "truck_id": 0,
+   "departure": 24.144,
+   "arrival": 35.524,
+   "origin": 28,
+   "destination": 46,
+   "action": "relocate",
+   "quantity": 5,
+   "distance_km": 2.57341,
+   "completed": true
+  },
+  {
+   "id": 7,
+   "truck_id": 2,
+   "departure": 27.284,
+   "arrival": 32.888,
+   "origin": 44,
+   "destination": 85,
+   "action": "relocate",
+   "quantity": 2,
+   "distance_km": 1.30041,
+   "completed": true
+  },
+  {
+   "id": 8,
+   "truck_id": 2,
+   "departure": 34.388,
+   "arrival": 58.074,
+   "origin": 85,
+   "destination": 26,
+   "action": "relocate",
+   "quantity": 4,
+   "distance_km": 5.73763,
+   "completed": true
+  },
+  {
+   "id": 9,
+   "truck_id": 1,
+   "departure": 36.79,
+   "arrival": 44.897,
+   "origin": 81,
+   "destination": 80,
+   "action": "relocate",
+   "quantity": 6,
+   "distance_km": 1.89058,
+   "completed": true
+  },
+  {
+   "id": 10,
+   "truck_id": 0,
+   "departure": 37.024,
+   "arrival": 37.959,
+   "origin": 46,
+   "destination": 52,
+   "action": "relocate",
+   "quantity": 7,
+   "distance_km": 0.20784,
+   "completed": true
+  },
+  {
+   "id": 11,
+   "truck_id": 0,
+   "departure": 39.209,
+   "arrival": 44.977,
+   "origin": 52,
+   "destination": 86,
+   "action": "relocate",
+   "quantity": 6,
+   "distance_km": 1.3543,
+   "completed": true
+  },
+  {
+   "id": 12,
+   "truck_id": 1,
+   "departure": 46.647,
+   "arrival": 49.738,
+   "origin": 80,
+   "destination": 22,
+   "action": "relocate",
+   "quantity": 9,
+   "distance_km": 0.78599,
+   "completed": true
+  },
+  {
+   "id": 13,
+   "truck_id": 0,
+   "departure": 46.727,
+   "arrival": 55.66,
+   "origin": 86,
+   "destination": 84,
+   "action": "relocate",
+   "quantity": 3,
+   "distance_km": 2.0102,
+   "completed": true
+  },
+  {
+   "id": 14,
+   "truck_id": 1,
+   "departure": 51.238,
+   "arrival": 55.424,
+   "origin": 22,
+   "destination": 23,
+   "action": "relocate",
+   "quantity": 7,
+   "distance_km": 0.95104,
+   "completed": true
+  },
+  {
+   "id": 15,
+   "truck_id": 1,
+   "departure": 56.674,
+   "arrival": 60.765,
+   "origin": 23,
+   "destination": 82,
+   "action": "relocate",
+   "quantity": 6,
+   "distance_km": 0.98504,
+   "completed": true
+  },
+  {
+   "id": 16,
+   "truck_id": 0,
+   "departure": 56.91,
+   "arrival": 62.341,
+   "origin": 84,
+   "destination": 42,
+   "action": "relocate",
+   "quantity": 4,
+   "distance_km": 1.30949,
+   "completed": true
+  },
+  {
+   "id": 17,
+   "truck_id": 2,
+   "departure": 59.324,
+   "arrival": 62.383,
+   "origin": 26,
+   "destination": 27,
+   "action": "relocate",
+   "quantity": 5,
+   "distance_km": 0.68347,
+   "completed": true
+  },
+  {
+   "id": 18,
+   "truck_id": 1,
+   "departure": 62.515,
+   "arrival": 76.971,
+   "origin": 82,
+   "destination": 38,
+   "action": "relocate",
+   "quantity": 3,
+   "distance_km": 3.63695,
+   "completed": true
+  },
+  {
+   "id": 19,
+   "truck_id": 0,
+   "departure": 63.591,
+   "arrival": 69.301,
+   "origin": 42,
+   "destination": 22,
+   "action": "relocate",
+   "quantity": 3,
+   "distance_km": 1.39091,
+   "completed": true
+  },
+  {
+   "id": 20,
+   "truck_id": 2,
+   "departure": 63.633,
+   "arrival": 75.181,
+   "origin": 27,
+   "destination": 13,
+   "action": "relocate",
+   "quantity": 4,
+   "distance_km": 2.60426,
+   "completed": true
+  },
+  {
+   "id": 21,
+   "truck_id": 0,
+   "departure": 70.551,
+   "arrival": 73.685,
+   "origin": 22,
+   "destination": 80,
+   "action": "relocate",
+   "quantity": 2,
+   "distance_km": 0.78556,
+   "completed": true
+  },
+  {
+   "id": 22,
+   "truck_id": 0,
+   "departure": 76.185,
+   "arrival": 84.21,
+   "origin": 80,
+   "destination": 79,
+   "action": "relocate",
+   "quantity": 8,
+   "distance_km": 1.96007,
+   "completed": true
+  },
+  {
+   "id": 23,
+   "truck_id": 2,
+   "departure": 76.431,
+   "arrival": 83.248,
+   "origin": 13,
+   "destination": 7,
+   "action": "relocate",
+   "quantity": 5,
+   "distance_km": 1.62541,
+   "completed": true
+  },
+  {
+   "id": 24,
+   "truck_id": 1,
+   "departure": 78.221,
+   "arrival": 85.265,
+   "origin": 38,
+   "destination": 36,
+   "action": "relocate",
+   "quantity": 2,
+   "distance_km": 1.69182,
+   "completed": true
+  },
+  {
+   "id": 25,
+   "truck_id": 2,
+   "departure": 84.498,
+   "arrival": 88.821,
+   "origin": 7,
+   "destination": 12,
+   "action": "relocate",
+   "quantity": 4,
+   "distance_km": 1.02764,
+   "completed": true
+  },
+  {
+   "id": 26,
+   "truck_id": 1,
+   "departure": 86.515,
+   "arrival": 95.532,
+   "origin": 36,
+   "destination": 20,
+   "action": "relocate",
+   "quantity": 1,
+   "distance_km": 2.22616,
+   "completed": true
+  },
+  {
+   "id": 27,
+   "truck_id": 0,
+   "departure": 86.71,
+   "arrival": 94.391,
+   "origin": 79,
+   "destination": 25,
+   "action": "relocate",
+   "quantity": 2,
+   "distance_km": 1.91822,
+   "completed": true
+  },
+  {
+   "id": 28,
+   "truck_id": 2,
+   "departure": 90.071,
+   "arrival": 97.549,
+   "origin": 12,
+   "destination": 16,
+   "action": "relocate",
+   "quantity": 3,
+   "distance_km": 1.68722,
+   "completed": true
+  },
+  {
+   "id": 29,
+   "truck_id": 0,
+   "departure": 95.891,
+   "arrival": 106.563,
+   "origin": 25,
+   "destination": 80,
+   "action": "reposition",
+   "quantity": 0,
+   "distance_km": 2.42993,
+   "completed": true
+  },
+  {
+   "id": 30,
+   "truck_id": 1,
+   "departure": 96.782,
+   "arrival": 122.187,
+   "origin": 20,
+   "destination": 63,
+   "action": "reposition",
+   "quantity": 0,
+   "distance_km": 5.85911,
+   "completed": true
+  },
+  {
+   "id": 31,
+   "truck_id": 2,
+   "departure": 98.799,
+   "arrival": 101.075,
+   "origin": 16,
+   "destination": 18,
+   "action": "relocate",
+   "quantity": 2,
+   "distance_km": 0.51118,
+   "completed": true
+  },
+  {
+   "id": 32,
+   "truck_id": 0,
+   "departure": 108.063,
+   "arrival": 125.151,
+   "origin": 80,
+   "destination": 17,
+   "action": "relocate",
+   "quantity": 2,
+   "distance_km": 4.0478,
+   "completed": true
+  },
+  {
+   "id": 33,
+   "truck_id": 1,
+   "departure": 123.437,
+   "arrival": 129.305,
+   "origin": 63,
+   "destination": 62,
+   "action": "relocate",
+   "quantity": 1,
+   "distance_km": 1.41879,
+   "completed": true
+  },
+  {
+   "id": 34,
+   "truck_id": 0,
+   "departure": 126.401,
+   "arrival": 153.213,
+   "origin": 17,
+   "destination": 11,
+   "action": "relocate",
+   "quantity": 1,
+   "distance_km": 6.10578,
+   "completed": true
+  },
+  {
+   "id": 35,
+   "truck_id": 1,
+   "departure": 130.555,
+   "arrival": 136.876,
+   "origin": 62,
+   "destination": 37,
+   "action": "relocate",
+   "quantity": 2,
+   "distance_km": 1.59102,
+   "completed": true
+  },
+  {
+   "id": 36,
+   "truck_id": 1,
+   "departure": 138.126,
+   "arrival": 156.023,
+   "origin": 37,
+   "destination": 45,
+   "action": "relocate",
+   "quantity": 1,
+   "distance_km": 4.10268,
+   "completed": true
+  },
+  {
+   "id": 37,
+   "truck_id": 1,
+   "departure": 157.273,
+   "arrival": 168.893,
+   "origin": 45,
+   "destination": 54,
+   "action": "relocate",
+   "quantity": 2,
+   "distance_km": 2.71835,
+   "completed": true
+  },
+  {
+   "id": 38,
+   "truck_id": 1,
+   "departure": 170.143,
+   "arrival": 176.607,
+   "origin": 54,
+   "destination": 49,
+   "action": "relocate",
+   "quantity": 1,
+   "distance_km": 1.44775,
+   "completed": true
+  }
+ ]
+}

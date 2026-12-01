@@ -1,0 +1,32 @@
+{
+ "periods": [
+  "morning",
+  "daytime",
+  "evening",
+  "night"
+ ],
+ "dates": [
+  "2024-06-10",
+  "2024-06-11",
+  "2024-06-12",
+  "2024-06-13",
+  "2024-06-14"
+ ],
+ "environment_seeds": [
+  2026,
+  2027,
+  2028
+ ],
+ "sa_seeds": [
+  42,
+  43,
+  44
+ ],
+ "iterations": 200,
+ "fleet": 175,
+ "vehicles": 3,
+ "capacity": 10,
+ "speed_kmh": 20,
+ "processes": 4,
+ "base_commit": "53bcbcc/6b105e4"
+}

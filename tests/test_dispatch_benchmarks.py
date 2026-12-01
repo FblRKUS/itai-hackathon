@@ -204,7 +204,7 @@ def _tamper(result, mutate):
 def test_charging_demo_runs_the_full_cycle_and_all_invariants_hold(charged):
     m = charged['metrics']
     assert (m['collected'], m['charged'], m['deployed'], m['served'], m['energy_blocked']) == (6, 6, 6, 2, 1)
-    assert all(demo.verify(charged).values())
+    assert all(demo.verify(charged).values()) and set(demo.verify(charged)) == {*demo.CHECKS, 'single_cycle_supported'}
     assert max(f['depot']['queued'] for f in charged['frames']) == 4          # 6 units, 2 places
     assert all(r['soc'] == 1 for r in charged['depot_releases']) and len(charged['depot_releases']) == 6
     # staggered completion in waves of two: no more than 2 batteries per 60 minutes
@@ -237,3 +237,51 @@ def test_charging_demo_is_synthetic_deterministic_and_does_not_force_the_planner
     assert refused['objective'] == a['none']['metrics']['objective']
     # the stress fixture is not a verdict on dispatching: the exported objectives are simply reported
     assert a['greedy']['metrics']['objective'] != a['none']['metrics']['objective']
+
+
+def _closed(result):
+    out = demo.verify(result)          # must return, never raise
+    assert set(out) == {*demo.CHECKS, 'single_cycle_supported'}
+    return not any(out.values())
+
+
+def _drop_first_charge_event(r):
+    r['events'].remove(next(e for e in r['events'] if e['kind'] == 'charge_complete'))
+
+
+def _duplicate_release(r):
+    r['depot_releases'].append({**r['depot_releases'][0], 'minute': r['depot_releases'][0]['minute'] + 5})
+
+
+def _second_charge_cycle(r):
+    first = next(e for e in r['events'] if e['kind'] == 'charge_complete')
+    r['events'].append({**first, 'minute': first['minute'] + 300})
+    r['final_scooters'][0]['cycles'] = 2
+
+
+def test_verifier_fails_closed_on_unsupported_cycles_instead_of_raising_or_certifying(charged):
+    """Pre-patch: a missing charge_complete raised TypeError (None arithmetic); a second cycle or duplicate
+    release silently overwrote the earlier one and could still verify the wrong cycle."""
+    for name, mutate in dict(
+            missing_charge_event=_drop_first_charge_event,
+            missing_collect_arrival=lambda r: [st.update(job='relocate') for sh in r['route_sheets']
+                                               for st in sh['stops'] if st['action'] == 'dropoff'],
+            no_frames=lambda r: r.update(frames=[]),
+            frame_without_depot=lambda r: r['frames'][3].pop('depot'),
+            duplicate_release=_duplicate_release,
+            second_charge_cycle=_second_charge_cycle,
+            missing_release=lambda r: r['depot_releases'].pop(),
+            missing_metric=lambda r: r['metrics'].pop('charging_cost')).items():
+        assert _closed(_tamper(charged, mutate)), name
+
+
+def test_verifier_is_cycle_specific_not_a_generic_audit_and_still_flags_single_defects(charged):
+    ok = demo.verify(charged)
+    assert ok['single_cycle_supported'] and all(ok.values())
+    late = _tamper(charged, lambda r: [x.update(minute=450.0) for x in r['depot_releases']])
+    out = demo.verify(late)
+    assert out['single_cycle_supported'] and not out['rented_after_release'] and out['conservation_every_frame']
+    assert not demo.verify(_tamper(charged, lambda r: r['initial_scooters'].pop()))['single_cycle_supported']
+    # the honest default-policy refusal is a different, unsupported shape: not certified as a cycle
+    refused = run_dispatch(demo.build_world(), demo.build_config('greedy', unit_value=None))
+    assert _closed(refused) and refused['metrics']['collected'] == 0

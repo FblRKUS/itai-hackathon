@@ -1,0 +1,777 @@
+{
+  "source_revision": "97a46fcc1b2d49d8f0958dc8ecacc3f7a1242c35",
+  "sha256": {
+    "backend/api.py": "0693c620cfc29db86c94bbe53495d9c13589976878fa59ea067e8d742d5b2f7b",
+    "backend/dispatch_api.py": "4c55e2913c7e15b880e0725bf9ac0bf44eb04635f41080477a8652ad7061698e",
+    "backend/dispatch.py": "176c4e84525d8669dc36d3a46b769224fe78b554ebef264176ef59a371c5f6e5",
+    "data/processed/dispatch/bundle.json.gz": "f45a506944970c752dd89aa53b614874be34e6bdb82cfc383dffc881c0b89da1"
+  },
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.2",
+    "machine": "arm64",
+    "logical_cpus": 12,
+    "server_processes": 1,
+    "rss_unit": "MiB (ps RSS KiB / 1024)"
+  },
+  "limitations": [
+    "Development host may be busy with other work; timings are not a VPS SLA.",
+    "RSS samples every 250 ms can miss brief peaks; this is not a load/soak test.",
+    "One uvicorn process, two dispatch calculation slots, cache maxsize16 per process.",
+    "Profile uses the public default single-trip planner; benchmark CLI jobs are separate."
+  ],
+  "peak_rss_mib": 511.3,
+  "stages": [
+    {
+      "name": "idle_after_health",
+      "wall_seconds": 0.509,
+      "cpu_seconds": 0.0,
+      "rss_before_mib": 69.8,
+      "rss_after_mib": 69.8,
+      "peak_rss_mib": 69.8,
+      "result": null
+    },
+    {
+      "name": "loaded_bootstrap",
+      "wall_seconds": 0.509,
+      "cpu_seconds": 0.0,
+      "rss_before_mib": 124.5,
+      "rss_after_mib": 124.5,
+      "peak_rss_mib": 124.5,
+      "result": null
+    },
+    {
+      "name": "task_cold",
+      "wall_seconds": 1.656,
+      "cpu_seconds": 1.64,
+      "rss_before_mib": 124.5,
+      "rss_after_mib": 273.1,
+      "peak_rss_mib": 273.1,
+      "result": {
+        "status": 200,
+        "wall_seconds": 1.652,
+        "response_mib": 0.875,
+        "metrics": {
+          "none": {
+            "requests": 0,
+            "served": 0,
+            "remaining_imbalance": 33,
+            "distance_km": 0.0,
+            "runtime_ms": 34.37
+          },
+          "greedy": {
+            "requests": 0,
+            "served": 0,
+            "remaining_imbalance": 0,
+            "distance_km": 151.1742,
+            "runtime_ms": 713.63
+          },
+          "sa": {
+            "requests": 0,
+            "served": 0,
+            "remaining_imbalance": 0,
+            "distance_km": 148.1712,
+            "runtime_ms": 784.01
+          }
+        }
+      },
+      "request": {
+        "date": "2024-06-10",
+        "mode": "task",
+        "period": "daytime",
+        "fleet_size": 175,
+        "vehicles": 3,
+        "iterations": 200,
+        "seed": 42,
+        "environment_seed": 2026
+      }
+    },
+    {
+      "name": "task_cached",
+      "wall_seconds": 0.104,
+      "cpu_seconds": 0.09,
+      "rss_before_mib": 273.1,
+      "rss_after_mib": 273.7,
+      "peak_rss_mib": 273.7,
+      "result": {
+        "status": 200,
+        "wall_seconds": 0.099,
+        "response_mib": 0.875,
+        "metrics": {
+          "none": {
+            "requests": 0,
+            "served": 0,
+            "remaining_imbalance": 33,
+            "distance_km": 0.0,
+            "runtime_ms": 34.37
+          },
+          "greedy": {
+            "requests": 0,
+            "served": 0,
+            "remaining_imbalance": 0,
+            "distance_km": 151.1742,
+            "runtime_ms": 713.63
+          },
+          "sa": {
+            "requests": 0,
+            "served": 0,
+            "remaining_imbalance": 0,
+            "distance_km": 148.1712,
+            "runtime_ms": 784.01
+          }
+        }
+      },
+      "request": {
+        "date": "2024-06-10",
+        "mode": "task",
+        "period": "daytime",
+        "fleet_size": 175,
+        "vehicles": 3,
+        "iterations": 200,
+        "seed": 42,
+        "environment_seed": 2026
+      }
+    },
+    {
+      "name": "operations_3_days_high_budget",
+      "wall_seconds": 1.782,
+      "cpu_seconds": 1.72,
+      "rss_before_mib": 273.7,
+      "rss_after_mib": 299.3,
+      "peak_rss_mib": 303.7,
+      "result": {
+        "status": 200,
+        "wall_seconds": 1.774,
+        "response_mib": 3.383,
+        "metrics": {
+          "none": {
+            "requests": 488,
+            "served": 433,
+            "remaining_imbalance": 0,
+            "distance_km": 0.0,
+            "runtime_ms": 107.37
+          },
+          "greedy": {
+            "requests": 488,
+            "served": 439,
+            "remaining_imbalance": 0,
+            "distance_km": 5.6731,
+            "runtime_ms": 320.67
+          },
+          "sa": {
+            "requests": 488,
+            "served": 439,
+            "remaining_imbalance": 0,
+            "distance_km": 5.6731,
+            "runtime_ms": 773.54
+          }
+        }
+      },
+      "request": {
+        "date": "2024-06-10",
+        "mode": "operations",
+        "days": 3,
+        "battery": true,
+        "fleet_size": 200,
+        "vehicles": 5,
+        "iterations": 800,
+        "seed": 42,
+        "environment_seed": 2026
+      }
+    },
+    {
+      "name": "operations_3_days_cached",
+      "wall_seconds": 0.51,
+      "cpu_seconds": 0.46,
+      "rss_before_mib": 299.3,
+      "rss_after_mib": 299.7,
+      "peak_rss_mib": 299.7,
+      "result": {
+        "status": 200,
+        "wall_seconds": 0.504,
+        "response_mib": 3.383,
+        "metrics": {
+          "none": {
+            "requests": 488,
+            "served": 433,
+            "remaining_imbalance": 0,
+            "distance_km": 0.0,
+            "runtime_ms": 107.37
+          },
+          "greedy": {
+            "requests": 488,
+            "served": 439,
+            "remaining_imbalance": 0,
+            "distance_km": 5.6731,
+            "runtime_ms": 320.67
+          },
+          "sa": {
+            "requests": 488,
+            "served": 439,
+            "remaining_imbalance": 0,
+            "distance_km": 5.6731,
+            "runtime_ms": 773.54
+          }
+        }
+      },
+      "request": {
+        "date": "2024-06-10",
+        "mode": "operations",
+        "days": 3,
+        "battery": true,
+        "fleet_size": 200,
+        "vehicles": 5,
+        "iterations": 800,
+        "seed": 42,
+        "environment_seed": 2026
+      }
+    },
+    {
+      "name": "sixteen_distinct_cached_runs",
+      "wall_seconds": 28.396,
+      "cpu_seconds": 27.32,
+      "rss_before_mib": 299.7,
+      "rss_after_mib": 463.6,
+      "peak_rss_mib": 511.3,
+      "result": [
+        {
+          "status": 200,
+          "wall_seconds": 1.25,
+          "response_mib": 3.359,
+          "metrics": {
+            "none": {
+              "requests": 516,
+              "served": 471,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 117.35
+            },
+            "greedy": {
+              "requests": 516,
+              "served": 471,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 328.78
+            },
+            "sa": {
+              "requests": 516,
+              "served": 471,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 274.07
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.507,
+          "response_mib": 0.848,
+          "metrics": {
+            "none": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 31,
+              "distance_km": 0.0,
+              "runtime_ms": 32.93
+            },
+            "greedy": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 152.306,
+              "runtime_ms": 634.9
+            },
+            "sa": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 167.2797,
+              "runtime_ms": 743.0
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.241,
+          "response_mib": 3.358,
+          "metrics": {
+            "none": {
+              "requests": 524,
+              "served": 466,
+              "remaining_imbalance": 1,
+              "distance_km": 0.0,
+              "runtime_ms": 108.58
+            },
+            "greedy": {
+              "requests": 524,
+              "served": 466,
+              "remaining_imbalance": 1,
+              "distance_km": 0.0,
+              "runtime_ms": 328.04
+            },
+            "sa": {
+              "requests": 524,
+              "served": 466,
+              "remaining_imbalance": 1,
+              "distance_km": 0.0,
+              "runtime_ms": 271.31
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.812,
+          "response_mib": 0.861,
+          "metrics": {
+            "none": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 37,
+              "distance_km": 0.0,
+              "runtime_ms": 34.5
+            },
+            "greedy": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 143.7937,
+              "runtime_ms": 793.18
+            },
+            "sa": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 160.5015,
+              "runtime_ms": 885.86
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.266,
+          "response_mib": 3.357,
+          "metrics": {
+            "none": {
+              "requests": 493,
+              "served": 448,
+              "remaining_imbalance": 1,
+              "distance_km": 0.0,
+              "runtime_ms": 132.36
+            },
+            "greedy": {
+              "requests": 493,
+              "served": 448,
+              "remaining_imbalance": 1,
+              "distance_km": 0.0,
+              "runtime_ms": 271.62
+            },
+            "sa": {
+              "requests": 493,
+              "served": 448,
+              "remaining_imbalance": 1,
+              "distance_km": 0.0,
+              "runtime_ms": 358.2
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.893,
+          "response_mib": 0.944,
+          "metrics": {
+            "none": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 42,
+              "distance_km": 0.0,
+              "runtime_ms": 32.83
+            },
+            "greedy": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 183.2677,
+              "runtime_ms": 795.86
+            },
+            "sa": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 170.1259,
+              "runtime_ms": 958.15
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 2.935,
+          "response_mib": 3.367,
+          "metrics": {
+            "none": {
+              "requests": 532,
+              "served": 461,
+              "remaining_imbalance": 5,
+              "distance_km": 0.0,
+              "runtime_ms": 113.5
+            },
+            "greedy": {
+              "requests": 532,
+              "served": 471,
+              "remaining_imbalance": 4,
+              "distance_km": 0.0,
+              "runtime_ms": 307.22
+            },
+            "sa": {
+              "requests": 532,
+              "served": 471,
+              "remaining_imbalance": 4,
+              "distance_km": 0.0,
+              "runtime_ms": 1949.26
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.937,
+          "response_mib": 0.84,
+          "metrics": {
+            "none": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 30,
+              "distance_km": 0.0,
+              "runtime_ms": 35.66
+            },
+            "greedy": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 140.3856,
+              "runtime_ms": 878.05
+            },
+            "sa": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 156.5695,
+              "runtime_ms": 870.76
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.349,
+          "response_mib": 3.357,
+          "metrics": {
+            "none": {
+              "requests": 508,
+              "served": 468,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 109.48
+            },
+            "greedy": {
+              "requests": 508,
+              "served": 468,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 268.01
+            },
+            "sa": {
+              "requests": 508,
+              "served": 468,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 426.49
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 2.049,
+          "response_mib": 0.918,
+          "metrics": {
+            "none": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 31,
+              "distance_km": 0.0,
+              "runtime_ms": 40.49
+            },
+            "greedy": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 163.4984,
+              "runtime_ms": 1042.33
+            },
+            "sa": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 160.6759,
+              "runtime_ms": 859.16
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.241,
+          "response_mib": 3.359,
+          "metrics": {
+            "none": {
+              "requests": 506,
+              "served": 470,
+              "remaining_imbalance": 4,
+              "distance_km": 0.0,
+              "runtime_ms": 115.17
+            },
+            "greedy": {
+              "requests": 506,
+              "served": 470,
+              "remaining_imbalance": 4,
+              "distance_km": 0.0,
+              "runtime_ms": 282.59
+            },
+            "sa": {
+              "requests": 506,
+              "served": 470,
+              "remaining_imbalance": 4,
+              "distance_km": 0.0,
+              "runtime_ms": 323.27
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.734,
+          "response_mib": 0.889,
+          "metrics": {
+            "none": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 33,
+              "distance_km": 0.0,
+              "runtime_ms": 38.91
+            },
+            "greedy": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 165.2902,
+              "runtime_ms": 692.45
+            },
+            "sa": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 163.9192,
+              "runtime_ms": 868.29
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.901,
+          "response_mib": 3.361,
+          "metrics": {
+            "none": {
+              "requests": 502,
+              "served": 433,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 112.76
+            },
+            "greedy": {
+              "requests": 502,
+              "served": 433,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 386.78
+            },
+            "sa": {
+              "requests": 502,
+              "served": 433,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 833.41
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 2.144,
+          "response_mib": 1.017,
+          "metrics": {
+            "none": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 41,
+              "distance_km": 0.0,
+              "runtime_ms": 74.44
+            },
+            "greedy": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 203.0167,
+              "runtime_ms": 811.82
+            },
+            "sa": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 188.0596,
+              "runtime_ms": 1134.3
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 1.614,
+          "response_mib": 3.36,
+          "metrics": {
+            "none": {
+              "requests": 486,
+              "served": 414,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 140.88
+            },
+            "greedy": {
+              "requests": 486,
+              "served": 414,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 552.26
+            },
+            "sa": {
+              "requests": 486,
+              "served": 414,
+              "remaining_imbalance": 2,
+              "distance_km": 0.0,
+              "runtime_ms": 342.83
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 2.495,
+          "response_mib": 0.9,
+          "metrics": {
+            "none": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 33,
+              "distance_km": 0.0,
+              "runtime_ms": 35.43
+            },
+            "greedy": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 174.1264,
+              "runtime_ms": 890.07
+            },
+            "sa": {
+              "requests": 0,
+              "served": 0,
+              "remaining_imbalance": 0,
+              "distance_km": 170.1539,
+              "runtime_ms": 1450.68
+            }
+          }
+        }
+      ],
+      "request": {
+        "entries": 16,
+        "alternating": "3-day operations/high budget and task/default",
+        "environment_seeds": [
+          5000,
+          5015
+        ]
+      }
+    },
+    {
+      "name": "two_concurrent_uncached_high_budget",
+      "wall_seconds": 2.472,
+      "cpu_seconds": 2.33,
+      "rss_before_mib": 463.6,
+      "rss_after_mib": 435.5,
+      "peak_rss_mib": 468.3,
+      "result": [
+        {
+          "status": 200,
+          "wall_seconds": 2.415,
+          "response_mib": 3.358,
+          "metrics": {
+            "none": {
+              "requests": 499,
+              "served": 458,
+              "remaining_imbalance": 3,
+              "distance_km": 0.0,
+              "runtime_ms": 211.31
+            },
+            "greedy": {
+              "requests": 499,
+              "served": 458,
+              "remaining_imbalance": 3,
+              "distance_km": 0.0,
+              "runtime_ms": 605.56
+            },
+            "sa": {
+              "requests": 499,
+              "served": 458,
+              "remaining_imbalance": 3,
+              "distance_km": 0.0,
+              "runtime_ms": 515.39
+            }
+          }
+        },
+        {
+          "status": 200,
+          "wall_seconds": 2.464,
+          "response_mib": 3.358,
+          "metrics": {
+            "none": {
+              "requests": 522,
+              "served": 471,
+              "remaining_imbalance": 7,
+              "distance_km": 0.0,
+              "runtime_ms": 210.12
+            },
+            "greedy": {
+              "requests": 522,
+              "served": 471,
+              "remaining_imbalance": 7,
+              "distance_km": 0.0,
+              "runtime_ms": 573.04
+            },
+            "sa": {
+              "requests": 522,
+              "served": 471,
+              "remaining_imbalance": 7,
+              "distance_km": 0.0,
+              "runtime_ms": 583.36
+            }
+          }
+        }
+      ],
+      "request": {
+        "date": "2024-06-10",
+        "mode": "operations",
+        "days": 3,
+        "battery": true,
+        "fleet_size": 200,
+        "vehicles": 5,
+        "iterations": 800,
+        "seed": 42,
+        "environment_seed": 2026,
+        "environment_seeds": [
+          9000,
+          9001
+        ]
+      }
+    }
+  ]
+}

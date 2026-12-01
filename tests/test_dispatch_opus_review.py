@@ -243,3 +243,22 @@ def test_real_graph_multistop_is_not_worse_than_single_trip_under_a_known_isolat
     frozen = [v.id for v in sim.vans if v.status == 'blocked' and v.cargo]
     assert frozen == []                                                   # actual: vans 0 and 1, 2 units each
     assert multi['metrics']['remaining_imbalance'] <= single['metrics']['remaining_imbalance']   # actual: 26 vs 7
+
+
+# ---- default behaviour: the public API never activates the prototype --------------------------------------
+@needs_data
+def test_public_api_rejects_multistop_fields_and_always_runs_single_trip(monkeypatch):
+    from fastapi.testclient import TestClient
+    from backend import dispatch_api
+    from backend.api import app
+    client = TestClient(app)
+    for extra in (dict(multistop=True), dict(multistop=False), dict(tour_pairs=6)):
+        assert client.post('/api/dispatch/run', json=dict(date='2024-06-10', iterations=20, **extra)).status_code == 422
+    seen = []
+    real = dispatch_api.run_dispatch
+    monkeypatch.setattr(dispatch_api, 'run_dispatch', lambda w, c, cl=None: seen.append(c) or real(w, c, cl))
+    dispatch_api.calculate.cache_clear()
+    r = client.post('/api/dispatch/run', json=dict(date='2024-06-11', iterations=20, seed=7))
+    dispatch_api.calculate.cache_clear()
+    assert r.status_code == 200 and [c.method for c in seen] == ['none', 'greedy', 'sa']
+    assert all(c.multistop is False and c.tour_pairs == 6 for c in seen)

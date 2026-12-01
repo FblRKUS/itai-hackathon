@@ -223,8 +223,8 @@ export default function DispatchApp() {
                 <span>{run ? `${stamp(run.date, sh, now)} · America/Chicago · кадр ${fmt(frame?.minute, 0)} мин` : "—"}</span>
               </div>
               <div className="dv-heading-tools">
-                <span className={`dv-traffic l${traffic.level}`} title="Синтетический индикатор: зависит только от местного часа, не измерен">
-                  <i /><i /><i /> {traffic.label} <small>(синтетика)</small>
+                <span className={`dv-traffic l${traffic.level}`} title="Модельный множитель времени проезда (backend): зависит только от местного часа, не измерен">
+                  <i /><i /><i /> {traffic.label} <small>(модель)</small>
                 </span>
                 <button className={`layer-button ${landuse ? "active" : ""}`} aria-pressed={landuse} onClick={() => setLanduse((v) => !v)}>
                   <Layers3 size={17} /><span>Типы районов</span>

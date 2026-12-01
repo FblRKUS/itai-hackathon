@@ -196,8 +196,8 @@ export function MetricsStrip(p: { mode: "task" | "operations"; m?: DMetrics; bas
   const cards =
     p.mode === "task"
       ? [
-          { t: "Задача", v: m ? (m.completed ? "Завершена" : "Не завершена") : dash, s: m ? (m.completed ? "все фургоны закончили работу" : "остался незавершённый дисбаланс") : "Запустите сравнение", warn: m && !m.completed },
-          { t: "Makespan", v: m ? (m.makespan_minutes == null ? "нет" : fmt(m.makespan_minutes, 0)) : dash, u: m?.makespan_minutes == null ? "" : "мин", s: m?.makespan_minutes == null && m ? "null → задача не завершена" : "максимум по фургонам", warn: m && m.makespan_minutes == null },
+          { t: "Задача", v: m ? (m.completed == null ? dash : m.completed ? "Завершена" : "Не завершена") : dash, s: m ? (m.completed == null ? "нет данных о завершении" : m.completed ? "все фургоны закончили работу" : "остался незавершённый дисбаланс") : "Запустите сравнение", warn: m && m.completed === false },
+          { t: "Makespan", v: m ? (m.makespan_minutes == null ? "нет" : fmt(m.makespan_minutes, 0)) : dash, u: m?.makespan_minutes == null ? "" : "мин", s: m?.makespan_minutes == null && m ? "нет makespan: задача не завершена" : "максимум по фургонам", warn: m && m.makespan_minutes == null },
           { t: "Остаток дисбаланса", v: fmt(m?.remaining_imbalance, 0), u: "сам.", s: p.baseline && m ? `без перераспределения: ${fmt(p.baseline.remaining_imbalance, 0)}` : "ниже цели после задания" },
           { t: "Пробег · перепланирований", v: fmt(m?.distance_km), u: "км", s: m ? `перепланирований: ${fmt(m.replans, 0)}` : "" },
         ]
@@ -273,7 +273,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
                       {NAMES[id]}
                     </button>
                   </th>
-                  <td>{m.makespan_minutes == null ? <span className="dv-bad">не завершено</span> : fmt(m.makespan_minutes, 0)}</td>
+                  <td>{m.makespan_minutes != null ? fmt(m.makespan_minutes, 0) : m.completed == null ? "—" : <span className="dv-bad">не завершено</span>}</td>
                   <td>{fmt(m.remaining_imbalance, 0)}</td>
                   <td>{fmt(m.unserved, 0)}</td>
                   <td>{fmt(m.distance_km)}</td>
@@ -367,11 +367,11 @@ export function RouteSheets(p: { result: DResult; bootstrap: DispatchBootstrap; 
               const status = moveStatus(m, p.minute);
               return (
                 <tr key={String(m.id)} className={status === "future" ? "future" : ""}>
-                  <td>{when(m.departure)} → {when(m.arrival)}</td>
+                  <td>{when(m.departure)} → {m.arrival == null ? "не завершён" : when(m.arrival)}</td>
                   <td>{zone(m.origin)} → {zone(m.destination)}</td>
                   <td>{actionLabel(m.action)} · {m.quantity}</td>
                   <td>{fmt(m.distance_km)}</td>
-                  <td>{status === "done" ? "выполнено" : status === "active" ? "в пути" : "впереди"}</td>
+                  <td>{status === "done" ? "выполнено" : status === "active" ? (m.completed ? "в пути" : "в пути, не завершён") : "впереди"}</td>
                 </tr>
               );
             })}

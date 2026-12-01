@@ -138,11 +138,12 @@ export function lastMinute(run: DispatchRun | undefined, method: Method): number
 }
 
 /** Синтетический индикатор загруженности дорог по местному часу (не данные backend). */
-export function trafficLevel(hour: number): { level: 0 | 1 | 2; label: string } {
-  const inRange = (a: number, b: number) => hour >= a && hour < b;
-  if (inRange(7, 9.5) || inRange(16, 18.5)) return { level: 2, label: "Час пик" };
-  if (inRange(9.5, 16) || inRange(18.5, 21)) return { level: 1, label: "Умеренный трафик" };
-  return { level: 0, label: "Свободные дороги" };
+// Совпадает с backend/routing.py traffic_level: 07–10 ×1,7; 17–20 ×1,9; иначе ×1 (множитель умножает чувствительность ребра).
+export function trafficLevel(hour: number): { level: 0 | 1 | 2; label: string; factor: number } {
+  const h = ((hour % 24) + 24) % 24;
+  if (h >= 7 && h < 10) return { level: 1, label: "Утренний пик ×1,7", factor: 1.7 };
+  if (h >= 17 && h < 20) return { level: 2, label: "Вечерний пик ×1,9", factor: 1.9 };
+  return { level: 0, label: "Вне пика ×1", factor: 1 };
 }
 
 export type ClosureCandidate = { road_id: string; truck_id: number; kind: "next" | "route" };
@@ -164,7 +165,7 @@ export function closureCandidates(frame: DFrame | undefined, moves: DMove[], min
   for (const move of moves) ids.add(move.truck_id);
   for (const id of [...ids].sort((a, b) => a - b)) {
     const upcoming = moves
-      .filter((m) => m.truck_id === id && m.arrival > minute)
+      .filter((m) => m.truck_id === id && (m.arrival == null || m.arrival > minute))
       .sort((a, b) => a.departure - b.departure);
     for (const move of upcoming) {
       const aligned = move.segments && move.segments.length === move.roads.length;
@@ -200,8 +201,9 @@ export function roadGeometry(
 }
 
 export type MoveStatus = "done" | "active" | "future";
+/** arrival == null: этап не завершён к концу расчёта, значит он не «выполнен» и остаётся активным после выезда. */
 export const moveStatus = (move: DMove, minute: number): MoveStatus =>
-  move.arrival <= minute ? "done" : move.departure <= minute ? "active" : "future";
+  move.arrival != null && move.arrival <= minute ? "done" : move.departure <= minute ? "active" : "future";
 
 export function describeError(data: unknown, fallback: string): string {
   const detail = (data as { detail?: unknown } | null)?.detail;

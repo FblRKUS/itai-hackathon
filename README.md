@@ -34,6 +34,11 @@
 | [docs/review-dispatch-inputs.md](docs/review-dispatch-inputs.md) | Независимая проверка входов и ограничения дорожного графа |
 | [docs/review-dispatch-final.md](docs/review-dispatch-final.md) | Финальный аудит Carbon: подтверждённые проверки и пограничные случаи |
 | [docs/demo.md](docs/demo.md) | Сценарий показа task, перекрытий и многодневного режима |
+| [docs/clean-clone-check.md](docs/clean-clone-check.md) | Проверка установки и тестов из чистого GitHub-клона на текущей машине |
+| [docs/dispatch-engine-update.md](docs/dispatch-engine-update.md) | Исправления надёжности, новые регрессии и измеренные ограничения утреннего планировщика |
+| [docs/dispatch-sensitivity.md](docs/dispatch-sensitivity.md) | Чувствительность к seed, бюджету, скорости и модельным ставкам |
+| [docs/charging-demo.md](docs/charging-demo.md) | Отдельный синтетический стенд сбора, очереди, зарядки и следующей аренды |
+| [docs/demo-reserve.md](docs/demo-reserve.md) | Запасные скриншоты живого интерфейса с параметрами и ограничениями |
 | [docs/course-map.md](docs/course-map.md) | Алгоритмы курса с номерами страниц и предложения для прототипа |
 | [docs/materials.md](docs/materials.md) | Каталог полученных лекций, расположение оригиналов и SHA-256 |
 | [data/README.md](data/README.md) | Готовая карта, GeoJSON улиц/районов и CSV долей землепользования |
@@ -62,6 +67,8 @@ make run
 ```sh
 make test                # backend, frontend-тесты и сборка UI
 make dispatch-benchmark  # новый benchmark; data/processed/dispatch-benchmark/
+make dispatch-sensitivity # расширенные сравнения, включая условные ставки и инфраструктуру
+make charging-demo       # synthetic цикл зарядки и проверки, без запуска UI
 make dispatch-data       # восстановление входов нового диспетчера
 make benchmark           # прежний benchmark replay; data/processed/benchmark/
 make data                # восстановление исходного двухнедельного среза

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeClosures,
+  configKey,
   closureCandidates,
   describeError,
   localTime,
@@ -13,6 +14,12 @@ import {
   validateRun,
   DEFAULT_REQUEST,
   energyRefusals,
+  effectiveReturn,
+  canAddClosure,
+  filterCandidates,
+  humanizeEventText,
+  vanNo,
+  CANDIDATE_LIMIT,
 } from "./lib";
 import type { DFrame, DMove } from "./types";
 
@@ -150,13 +157,68 @@ describe("метрики operations", () => {
   });
 });
 
-describe("return_to_depot и отказы по энергии", () => {
-  it("по умолчанию запрос включает return_to_depot: true и сериализуется в JSON", () => {
-    const r = normalizeRequest(DEFAULT_REQUEST, WEEK);
-    expect(JSON.parse(JSON.stringify(r)).return_to_depot).toBe(true);
-    expect([r.mode, r.period]).toEqual(["task", "daytime"]);
-    expect(normalizeRequest({ ...DEFAULT_REQUEST, return_to_depot: false }, WEEK).return_to_depot).toBe(false);
+describe("return_to_depot: умолчание API и явный выбор", () => {
+  const norm = (r: Partial<typeof DEFAULT_REQUEST>) => normalizeRequest({ ...DEFAULT_REQUEST, ...r }, WEEK).return_to_depot;
+  it("без выбора — как у API: task выкл., operations вкл.", () => {
+    expect(DEFAULT_REQUEST.return_to_depot).toBeNull();
+    expect(norm({ mode: "task" })).toBe(false);
+    expect(norm({ mode: "operations" })).toBe(true);
   });
+  it("явный выбор сохраняется при смене режима в обе стороны", () => {
+    expect(norm({ mode: "task", return_to_depot: true })).toBe(true);
+    expect(norm({ mode: "operations", return_to_depot: true })).toBe(true);
+    expect(norm({ mode: "operations", return_to_depot: false })).toBe(false);
+    expect(norm({ mode: "task", return_to_depot: false })).toBe(false);
+  });
+  it("отправляется явным boolean и сериализуется в JSON", () => {
+    expect(JSON.parse(JSON.stringify(normalizeRequest(DEFAULT_REQUEST, WEEK))).return_to_depot).toBe(false);
+    expect(effectiveReturn({ mode: "operations", return_to_depot: null })).toBe(true);
+  });
+  it("смена режима меняет нормализованный ключ только если выбор не явный", () => {
+    const key = (r: Partial<typeof DEFAULT_REQUEST>) => configKey(normalizeRequest({ ...DEFAULT_REQUEST, ...r }, WEEK));
+    // ничего не выбрано: режим меняет и умолчание возврата
+    expect(JSON.parse(key({ mode: "operations" })).return_to_depot).toBe(true);
+    expect(JSON.parse(key({ mode: "task" })).return_to_depot).toBe(false);
+    expect(JSON.parse(key({ mode: "operations", return_to_depot: false })).return_to_depot).toBe(false);
+  });
+});
+
+describe("границы перекрытия", () => {
+  it("нельзя добавить на минуте >= horizon", () => {
+    expect(canAddClosure(179, 180)).toBe(true);
+    expect(canAddClosure(180, 180)).toBe(false);
+    expect(canAddClosure(200, 180)).toBe(false);
+    expect(canAddClosure(1000, undefined)).toBe(true);
+  });
+});
+
+describe("выбор дороги", () => {
+  const list = Array.from({ length: 100 }, (_, i) => ({ road_id: `road-${i}`, truck_id: i % 3, kind: i === 0 ? ("next" as const) : ("route" as const) }));
+  it("ограничивает длинный список и сообщает общее число", () => {
+    const r = filterCandidates(list, "", null);
+    expect([r.shown.length, r.total]).toEqual([CANDIDATE_LIMIT, 100]);
+  });
+  it("поиск по ID без учёта регистра и пробелов", () => {
+    expect(filterCandidates(list, "  ROAD-99 ", null).shown.map((c) => c.road_id)).toEqual(["road-99"]);
+    expect(filterCandidates(list, "нет такой", null).total).toBe(0);
+  });
+  it("фильтр по фургону сочетается с поиском", () => {
+    const r = filterCandidates(list, "road-1", 1);
+    expect(r.shown.every((c) => c.truck_id === 1 && c.road_id.includes("road-1"))).toBe(true);
+    expect(filterCandidates(list, "", 2).total).toBe(33);
+  });
+});
+
+describe("человеческие номера фургонов", () => {
+  it("API с нуля, UI с единицы", () => {
+    expect(vanNo(0)).toBe(1);
+    expect(humanizeEventText("Фургон 0: маршрут пересчитан")).toBe("Фургон 1: маршрут пересчитан");
+    expect(humanizeEventText("Фургон 2: путь 3→4 недоступен; Фургон 10")).toBe("Фургон 3: путь 3→4 недоступен; Фургон 11");
+    expect(humanizeEventText("Дорога r1 закрыта")).toBe("Дорога r1 закрыта");
+  });
+});
+
+describe("отказы по энергии", () => {
   it("энергетические отказы = energy + maintenance, поле может отсутствовать", () => {
     expect(energyRefusals({ energy_blocked: 4, maintenance_blocked: 3 })).toBe(7);
     expect(energyRefusals({ energy_blocked: 4 })).toBe(4);

@@ -36,6 +36,8 @@
 | [docs/review-dispatch-inputs.md](docs/review-dispatch-inputs.md) | Независимая проверка входов и ограничения дорожного графа |
 | [docs/review-dispatch-final.md](docs/review-dispatch-final.md) | Финальный аудит Carbon: подтверждённые проверки и пограничные случаи |
 | [docs/review-dispatch-v2.md](docs/review-dispatch-v2.md) | Независимый Carbon Stage A по обновлению и воспроизведения найденных ошибок |
+| [docs/review-dispatch-opus.md](docs/review-dispatch-opus.md) | Следующий независимый аудит: многоточечные рейсы и физическая проверка трасс |
+| [docs/dispatch-opus-fixes.md](docs/dispatch-opus-fixes.md) | Исправления H1/M1/M2, независимые воспроизведения и полный экспорт трассы |
 | [docs/verification-v2.md](docs/verification-v2.md) | Проверки объединённой версии, исправления аудита и границы завершённости |
 | [docs/deployment.md](docs/deployment.md) | Замер CPU/RAM backend и план Docker/развёртывания на сервере |
 | [docs/demo.md](docs/demo.md) | Сценарий показа task, перекрытий и многодневного режима |

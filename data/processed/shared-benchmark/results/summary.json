@@ -1,0 +1,315 @@
+{
+ "config": {
+  "methods": [
+   "none",
+   "greedy",
+   "sa",
+   "official_greedy_adapted",
+   "official_greedy_auto"
+  ],
+  "sa_seed": 2026,
+  "sa_iterations": 150,
+  "sa_moves_per_iteration": 10,
+  "workers": 4,
+  "smoke": false,
+  "cases_source": "default pack",
+  "cases": 1000,
+  "objective": "lexicographic: complete/unmet, then distance_km, then makespan_minutes"
+ },
+ "provenance": {
+  "git_commit": "718d211f1dc892a37cecc4e8d03af26417523512",
+  "git_dirty_code": false,
+  "source_archive_sha256": "7dd6c9f8ff074483a3a477e8caa593c422783af6204f1bae64c200c528e63d7d",
+  "rules_sha256": "52026633e62d9f617e93577156daa4ea9b5dd2962076df2305ca862f2dbbe1ef",
+  "vendored_evaluator_sha256": "20aafab6e95d3930856facebdc01c571ba0c60bfcc03573743e2cca2ec432e09",
+  "source_modified": false,
+  "pack_sha256": "c25c6c332280502e97776f9597ef7e0364ad6cea883aff0cbf0318bcc3e8631f",
+  "code_sha256": {
+   "backend/shared_benchmark.py": "b07aa40531c5916f2fa613dd6c945d925bb509036af0489dd663dfd4dfefb413",
+   "scripts/run_shared_benchmark.py": "a9d86668a5d4d1b17ffb42074fe3af8dd3e20defbdd51bca1d6f831989e15256",
+   "scripts/prepare_shared_benchmark.py": "750e6be136b3f996261cc868547ced9aea3c42cb1c4a7284a39ef6fb88d4383e"
+  }
+ },
+ "by_method_level": {
+  "greedy/all": {
+   "cases": 1000,
+   "valid": 1000,
+   "invalid": 0,
+   "complete": 1000,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 77.71239999999999,
+   "mean_makespan_min_complete": 75.83916,
+   "mean_solve_ms": 6.451274447259493
+  },
+  "greedy/edge": {
+   "cases": 9,
+   "valid": 9,
+   "invalid": 0,
+   "complete": 9,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 2.9555555555555557,
+   "mean_makespan_min_complete": 5.333333333333333,
+   "mean_solve_ms": 0.04020822234451771
+  },
+  "greedy/easy": {
+   "cases": 331,
+   "valid": 331,
+   "invalid": 0,
+   "complete": 331,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 16.662537764350454,
+   "mean_makespan_min_complete": 27.975558912386706,
+   "mean_solve_ms": 0.22611490364982734
+  },
+  "greedy/medium": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 330,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 57.535696969696964,
+   "mean_makespan_min_complete": 67.83263636363637,
+   "mean_solve_ms": 1.7181051489332635
+  },
+  "greedy/hard": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 330,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 161.1627878787879,
+   "mean_makespan_min_complete": 133.77721212121213,
+   "mean_solve_ms": 17.60331466970401
+  },
+  "none/all": {
+   "cases": 1000,
+   "valid": 1000,
+   "invalid": 0,
+   "complete": 1,
+   "incomplete_valid": 999,
+   "mean_distance_km_complete": 0.0,
+   "mean_makespan_min_complete": 0.0,
+   "mean_solve_ms": 0.05283233925001696
+  },
+  "none/edge": {
+   "cases": 9,
+   "valid": 9,
+   "invalid": 0,
+   "complete": 1,
+   "incomplete_valid": 8,
+   "mean_distance_km_complete": 0.0,
+   "mean_makespan_min_complete": 0.0,
+   "mean_solve_ms": 0.010204003451185094
+  },
+  "none/easy": {
+   "cases": 331,
+   "valid": 331,
+   "invalid": 0,
+   "complete": 0,
+   "incomplete_valid": 331,
+   "mean_distance_km_complete": null,
+   "mean_makespan_min_complete": null,
+   "mean_solve_ms": 0.0176735894453467
+  },
+  "none/medium": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 0,
+   "incomplete_valid": 330,
+   "mean_distance_km_complete": null,
+   "mean_makespan_min_complete": null,
+   "mean_solve_ms": 0.041769460111743574
+  },
+  "none/hard": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 0,
+   "incomplete_valid": 330,
+   "mean_distance_km_complete": null,
+   "mean_makespan_min_complete": null,
+   "mean_solve_ms": 0.10032310083536713
+  },
+  "official_greedy_adapted/all": {
+   "cases": 1000,
+   "valid": 1000,
+   "invalid": 0,
+   "complete": 1000,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 101.25998,
+   "mean_makespan_min_complete": 65.72618,
+   "mean_solve_ms": 10.84335733728949
+  },
+  "official_greedy_adapted/edge": {
+   "cases": 9,
+   "valid": 9,
+   "invalid": 0,
+   "complete": 9,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 2.9555555555555557,
+   "mean_makespan_min_complete": 5.333333333333333,
+   "mean_solve_ms": 0.06466199799130361
+  },
+  "official_greedy_adapted/easy": {
+   "cases": 331,
+   "valid": 331,
+   "invalid": 0,
+   "complete": 331,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 18.39622356495468,
+   "mean_makespan_min_complete": 24.98725075528701,
+   "mean_solve_ms": 0.26914540638168005
+  },
+  "official_greedy_adapted/medium": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 330,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 71.81748484848485,
+   "mean_makespan_min_complete": 61.84378787878788,
+   "mean_solve_ms": 2.733405308346405
+  },
+  "official_greedy_adapted/hard": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 330,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 216.49836363636362,
+   "mean_makespan_min_complete": 112.1180303030303,
+   "mean_solve_ms": 29.853528781942178
+  },
+  "official_greedy_auto/all": {
+   "cases": 1000,
+   "valid": 1000,
+   "invalid": 0,
+   "complete": 1000,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 101.23960000000001,
+   "mean_makespan_min_complete": 65.71352,
+   "mean_solve_ms": 9.205299426976126
+  },
+  "official_greedy_auto/edge": {
+   "cases": 9,
+   "valid": 9,
+   "invalid": 0,
+   "complete": 9,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 2.9555555555555557,
+   "mean_makespan_min_complete": 5.333333333333333,
+   "mean_solve_ms": 0.04499999340623617
+  },
+  "official_greedy_auto/easy": {
+   "cases": 331,
+   "valid": 331,
+   "invalid": 0,
+   "complete": 331,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 18.389758308157102,
+   "mean_makespan_min_complete": 24.98725075528701,
+   "mean_solve_ms": 0.1636577377607905
+  },
+  "official_greedy_auto/medium": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 330,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 71.80281818181818,
+   "mean_makespan_min_complete": 61.82754545454546,
+   "mean_solve_ms": 2.0598715836196346
+  },
+  "official_greedy_auto/hard": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 330,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 216.45775757575757,
+   "mean_makespan_min_complete": 112.09590909090909,
+   "mean_solve_ms": 25.669594221945964
+  },
+  "sa/all": {
+   "cases": 1000,
+   "valid": 1000,
+   "invalid": 0,
+   "complete": 1000,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 59.94849,
+   "mean_makespan_min_complete": 52.59221,
+   "mean_solve_ms": 2486.776520385756
+  },
+  "sa/edge": {
+   "cases": 9,
+   "valid": 9,
+   "invalid": 0,
+   "complete": 9,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 2.9555555555555557,
+   "mean_makespan_min_complete": 5.333333333333333,
+   "mean_solve_ms": 19.142620233146268
+  },
+  "sa/easy": {
+   "cases": 331,
+   "valid": 331,
+   "invalid": 0,
+   "complete": 331,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 11.872839879154078,
+   "mean_makespan_min_complete": 19.453534743202418,
+   "mean_solve_ms": 77.87354291980141
+  },
+  "sa/medium": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 330,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 41.38615151515152,
+   "mean_makespan_min_complete": 46.37478787878788,
+   "mean_solve_ms": 680.7746184372456
+  },
+  "sa/hard": {
+   "cases": 330,
+   "valid": 330,
+   "invalid": 0,
+   "complete": 330,
+   "incomplete_valid": 0,
+   "mean_distance_km_complete": 128.28651515151515,
+   "mean_makespan_min_complete": 93.33760606060606,
+   "mean_solve_ms": 6776.280212160341
+  }
+ },
+ "paired": {
+  "sa_vs_greedy": {
+   "both_complete": 1000,
+   "distance_better": 975,
+   "distance_equal": 25,
+   "distance_worse": 0,
+   "makespan_better": 872,
+   "makespan_equal": 25,
+   "makespan_worse": 103
+  },
+  "sa_vs_official_greedy_adapted": {
+   "both_complete": 1000,
+   "distance_better": 990,
+   "distance_equal": 10,
+   "distance_worse": 0,
+   "makespan_better": 837,
+   "makespan_equal": 10,
+   "makespan_worse": 153
+  },
+  "greedy_vs_official_greedy_adapted": {
+   "both_complete": 1000,
+   "distance_better": 852,
+   "distance_equal": 13,
+   "distance_worse": 135,
+   "makespan_better": 362,
+   "makespan_equal": 12,
+   "makespan_worse": 626
+  }
+ },
+ "note": "Quality = official evaluate on explicit edge_ids (official_greedy_auto uses the evaluator router: separate table). Runtimes are separate and machine dependent. Synthetic data."
+}

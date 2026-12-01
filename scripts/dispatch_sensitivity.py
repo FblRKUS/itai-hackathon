@@ -28,7 +28,7 @@ from backend.dispatch import PERIODS, DispatchConfig, make_world, run_dispatch  
 
 FLEET = 175
 SA_SEEDS = (42, 43, 44)
-# task: name -> overrides of the brief default; capacity/vehicles != (10, 3) are infrastructure, not brief
+# task: name -> overrides of the brief default; brief allows 2-5 vans of capacity 10 (Week 14 p.22); our default is 3; capacity != 10 is outside the brief
 TASK_BASE = dict(capacity=10, vehicles=3, speed_kmh=20, iterations=200, van_cost_multiplier=1.5, penalty_per_refusal=100)
 TASK_CONDITIONS = {
     'base': {}, 'iter50': dict(iterations=50), 'iter800': dict(iterations=800),
@@ -54,8 +54,9 @@ DESIGN = dict(
               'SA row is paired with the single greedy/none row of the same scenario and condition.',
     task_conditions=TASK_CONDITIONS, task_base=TASK_BASE, sa_seeds=list(SA_SEEDS),
     ops_conditions=OPS_CONDITIONS, ops_base=OPS_BASE, reprice_van=REPRICE_VAN, reprice_penalty=REPRICE_PENALTY,
-    scope_note='scope=brief: 3 vans x capacity 10, fleet 150-200 (Week 14 p.22). scope=infrastructure_not_brief: '
-               'capacity/vehicle changes answer "what would more van capacity buy", not the assignment.')
+    scope_note='scope=brief_default: 3 vans x capacity 10 (our default); brief_alternative: 2-5 vans x capacity 10, '
+               'allowed by the brief (Week 14 p.22), fleet 150-200; outside_brief: capacity != 10 (or vans outside 2-5) '
+               '- answers "what would bigger vans buy", never presented as compliant.')
 
 
 def world_sha(world):
@@ -65,7 +66,9 @@ def world_sha(world):
 
 
 def scope_of(p):
-    return 'brief' if p['capacity'] == 10 and p['vehicles'] == 3 and 150 <= FLEET <= 200 else 'infrastructure_not_brief'
+    if p['capacity'] != 10 or not 2 <= p['vehicles'] <= 5 or not 150 <= FLEET <= 200:
+        return 'outside_brief'
+    return 'brief_default' if p['vehicles'] == 3 else 'brief_alternative'
 
 
 def job(spec):

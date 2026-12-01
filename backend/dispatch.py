@@ -74,6 +74,8 @@ class DispatchConfig:
     makespan_weight: float = 2.0
     return_to_depot: bool | None = None  # soft return near the horizon; None: on in operations, off in task
     return_window: float = 60       # minutes before the horizon in which an idle van may return
+    multistop: bool = False         # task only: one outing may make several pickups and drops (docs/dispatch-multistop.md)
+    tour_pairs: int = 6             # multistop: maximum pickup/drop pairs per outing
 
     def __post_init__(self):
         bad = (self.mode not in {'task', 'operations'} or self.method not in METHODS
@@ -84,6 +86,8 @@ class DispatchConfig:
                or self.nominal_range_km <= 0 or self.van_cost_multiplier < 0 or self.return_weight < 0
                or self.stop_minutes < 0 or self.handling_minutes < 0 or self.decision_interval <= 0
                or not 0 <= self.degradation_max < 1 or not 0 < self.health_floor <= 1)
+        if self.multistop and (self.mode != 'task' or self.battery or self.tour_pairs < 1):
+            bad = True
         if bad:
             raise ValueError('Invalid dispatch configuration')
 
@@ -118,6 +122,7 @@ class Van:
         self.stops = []
         self.waiting = False
         self.service = None
+        self.dest = {}              # multistop: scooter id -> zone it must be delivered to
 
 
 def validate(world, config):
@@ -425,10 +430,12 @@ class Sim:
         self.request_decision()
 
     # ---- vans: legs and services ----------------------------------------------
-    def start_leg(self, van, target_node, action, origin, dest, quantity, then):
+    def start_leg(self, van, target_node, action, origin, dest, quantity, then, force=False):
         route = self.net.route(van.node, target_node, self.rt(self.now), self.c.speed_kmh)
         if route is None:
-            return False
+            if not force:
+                return False
+            route = dict(edge_ids=[])   # loaded van: advance() reports the cut and waits for the reopening
         move = dict(id=len(self.moves), truck_id=van.id, departure=round(self.now, 3), arrival=None, origin=origin,
                     destination=dest, action=action, quantity=quantity, distance_km=0.0,
                     path=[self.w.graph['nodes'][van.node]], roads=[], segments=[], completed=False)
@@ -458,7 +465,7 @@ class Sim:
                 van.edge, van.waiting = None, True
                 self.log('unreachable', f'Фургон {van.id}: путь к цели недоступен', truck_id=van.id)
                 leg['stamp'] = None
-                if move['action'] in ('reposition', 'return'):
+                if move['action'] in ('reposition', 'return') and not van.cargo:
                     self.abort_job(van)
                 elif self.divert(van):
                     self.advance(van)
@@ -673,6 +680,257 @@ class Sim:
         van.job, van.status = None, 'idle'
         self.request_decision()
 
+
+    # ---- multistop outings (task mode, optional) -------------------------------------------
+    def begin_tour(self, van, tour):
+        """Reserve the units of every pickup of the outing (soft reservations) and start driving."""
+        pairs = [dict(p) for p in tour['pairs']]
+        taken, ok = [], True
+        for p in pairs:
+            pool = sorted((s for s in self.zone_scooters[p['src']] if s.reserved is None and self.usable(s)),
+                          key=lambda s: (-s.soc, s.id))[:p['qty']]
+            if len(pool) < p['qty']:
+                ok = False
+                break
+            for s in pool:
+                s.reserved = van.id
+            p['ids'] = pool
+            taken += pool
+        first = self.w.zone_nodes[pairs[0]['src']] if pairs else None
+        if ok and self.net.route(van.node, first, self.rt(self.now), self.c.speed_kmh) is None:
+            self.blocked.add(('node', van.node, pairs[0]['src']))
+            self.log('unreachable', f'Фургон {van.id}: район {pairs[0]["src"]} недостижим, рейс не назначен',
+                     truck_id=van.id)
+            ok = False
+        if not ok:
+            for s in taken:
+                s.reserved = None
+            return False
+        van.job = dict(kind='tour', pairs=pairs, stops=[tuple(x) for x in tour['stops']], k=0, ids=taken,
+                       src=pairs[0]['src'], dst=pairs[-1]['dst'], qty=sum(p['qty'] for p in pairs))
+        self.tour_next(van)
+        return True
+
+    def tour_next(self, van):
+        job = van.job
+        while job['k'] < len(job['stops']):
+            kind, pi = job['stops'][job['k']]
+            p = job['pairs'][pi]
+            if p['qty'] <= 0:               # pair cancelled by revalidation
+                job['k'] += 1
+                continue
+            zone = p['src'] if kind == 'pick' else p['dst']
+            if van.node == self.w.zone_nodes[zone]:
+                self.tour_arrive(van)
+                return
+            action = 'relocate' if van.cargo else 'reposition'
+            if not van.cargo and self.net.route(van.node, self.w.zone_nodes[zone], self.rt(self.now),
+                                                self.c.speed_kmh) is None:
+                self.blocked.add(('node', van.node, zone))
+                self.log('unreachable', f'Фургон {van.id}: район {zone} недостижим, рейс прерван', truck_id=van.id)
+                self.abort_job(van)
+                return
+            self.start_leg(van, self.w.zone_nodes[zone], action, van.zone, zone, len(van.cargo),
+                           lambda: self.tour_arrive(van), force=True)
+            return
+        van.job, van.status = None, 'idle'
+        self.request_decision()
+
+    def tour_arrive(self, van):
+        job = van.job
+        kind, pi = job['stops'][job['k']]
+        p = job['pairs'][pi]
+        if kind == 'pick':
+            van.zone = p['src']
+            group = []                      # consecutive pickups in the same zone share one stop
+            for k2, pj in job['stops'][job['k']:]:
+                if k2 != 'pick' or job['pairs'][pj]['src'] != p['src']:
+                    break
+                group.append(job['pairs'][pj])
+            live = [q for q in group if self.tour_check_pick(van, q)]
+            if not live:
+                job['k'] += len(group)
+                self.tour_next(van)
+                return
+            self.service(van, sum(q['qty'] for q in live), lambda: self.tour_picked(van, group))
+        else:
+            van.zone = p['dst']
+            units = [s for s in van.cargo if van.dest.get(s.id) == p['dst']]
+            if not units:
+                job['k'] += 1
+                self.tour_next(van)
+                return
+            self.service(van, len(units), lambda: self.tour_dropped(van, p))
+
+    def tour_check_pick(self, van, p):
+        """Revalidate the units of a pickup (clients may have taken some): top up, clamp or cancel the pair."""
+        ids = [s for s in p['ids'] if s.where == 'zone' and s.zone == p['src'] and s.reserved == van.id]
+        if len(ids) < p['qty']:
+            pool = sorted((s for s in self.zone_scooters[p['src']] if s.reserved is None and self.usable(s)),
+                          key=lambda s: (-s.soc, s.id))
+            extra = pool[:p['qty'] - len(ids)]
+            for s in extra:
+                s.reserved = van.id
+            ids += extra
+        p['ids'] = ids
+        if not ids:
+            self.log('job_released', f'Фургон {van.id}: в районе {p["src"]} нет самокатов для погрузки', truck_id=van.id)
+            p['qty'] = 0
+            return False
+        if len(ids) < p['qty']:
+            self.log('job_clamped', f'Фургон {van.id}: загружено {len(ids)} из {p["qty"]}', truck_id=van.id)
+            p['qty'] = len(ids)
+        return True
+
+    def tour_picked(self, van, group):
+        total = 0
+        for p in group:
+            if p['qty'] <= 0 or not self.tour_check_pick(van, p):   # revalidate at the end of the service
+                continue
+            for s in p['ids']:
+                self.zone_scooters[p['src']].remove(s)
+                s.where, s.zone, s.reserved = 'van', None, None
+                van.cargo.append(s)
+                van.dest[s.id] = p['dst']
+            total += len(p['ids'])
+        if len(van.cargo) > self.c.capacity:
+            self.violations += 1
+        if total:
+            van.stops.append(dict(minute=round(self.now, 3), zone=group[0]['src'], action='pickup', quantity=total,
+                                  job='relocate'))
+        van.job['k'] += len(group)
+        self.tour_next(van)
+
+    def tour_dropped(self, van, p):
+        units = [s for s in van.cargo if van.dest.get(s.id) == p['dst']]
+        for s in units:
+            s.where, s.zone = 'zone', p['dst']
+            self.zone_scooters[p['dst']].append(s)
+            del van.dest[s.id]
+        van.cargo = [s for s in van.cargo if s not in units]
+        van.stops.append(dict(minute=round(self.now, 3), zone=p['dst'], action='dropoff', quantity=len(units),
+                              job='relocate'))
+        van.finished_at = self.now
+        van.delivered += len(units)
+        self.relocated += len(units)
+        van.job['k'] += 1
+        self.tour_next(van)
+
+    def plan_tours(self, idle, surplus, deficit):
+        """Insertion planner for multistop outings. The order of candidate (src, dst) pairs is the decision
+        variable (greedy: priority order, SA: swap/insert neighbourhood); each pair is inserted, with its
+        pickup before its drop, at the cheapest feasible position of a van's outing (capacity at every stop,
+        time before the horizon). The same decoder serves greedy and SA."""
+        c, n, dist = self.c, self.n, self.w.distances
+        limit = self.w.horizon - self.now
+        vans = {v.id: v for v in idle}
+        mult = c.van_cost_multiplier
+        svc = c.stop_minutes
+
+        def priority_pairs():
+            pairs = [(s, d) for s in range(n) if surplus[s] for d in range(n)
+                     if deficit[d] and s != d and dist[s][d] is not None]
+            anchor = idle[0].zone
+            pairs.sort(key=lambda p: (-max(1, min(surplus[p[0]], deficit[p[1]], c.capacity)) /
+                                      ((dist[anchor][p[0]] or 0) + dist[p[0]][p[1]] + 0.5), p))
+            return pairs
+
+        def decode(order):
+            sur, dfc = list(surplus), list(deficit)
+            tours = {v: dict(stops=[], pairs=[], km=0.0, serv=0.0) for v in vans}
+            for s, d in order:
+                q = min(sur[s], dfc[d], c.capacity)
+                if q <= 0 or ('zone', s, d) in self.blocked:
+                    continue
+                best = None
+                for v, t in tours.items():
+                    if len(t['pairs']) >= c.tour_pairs:
+                        continue
+                    stops, zones = t['stops'], [vans[v].zone] + [t['pairs'][pi]['src' if k == 'pick' else 'dst']
+                                                                 for k, pi in t['stops']]
+                    m = len(stops)
+                    load, loads = 0, []
+                    for k, pi in stops:
+                        load += t['pairs'][pi]['qty'] if k == 'pick' else -t['pairs'][pi]['qty']
+                        loads.append(load)
+                    for i in range(m + 1):          # pickup goes before stop i
+                        prev = zones[i]
+                        origin = vans[v].node if i == 0 else self.w.zone_nodes[prev]
+                        if ('node', origin, s) in self.blocked or dist[prev][s] is None:
+                            continue
+                        nxt = zones[i + 1] if i < m else None
+                        peak = loads[i - 1] if i else 0
+                        for j in range(i, m + 1):    # drop goes before stop j (after the pickup)
+                            if j > i:
+                                peak = max(peak, loads[j - 1])
+                            if peak + q > c.capacity:
+                                break
+                            if j == i:
+                                legs = [dist[prev][s], dist[s][d]] + ([dist[d][nxt]] if nxt is not None else [])
+                                old = [dist[prev][nxt]] if nxt is not None else []
+                            else:
+                                z = zones[j]
+                                after = zones[j + 1] if j < m else None
+                                legs = [dist[prev][s], dist[s][nxt], dist[z][d]] + ([dist[d][after]] if after is not None else [])
+                                old = [dist[prev][nxt]] + ([dist[z][after]] if after is not None else [])
+                            if None in legs or None in old:
+                                continue
+                            dk = sum(legs) - sum(old)
+                            extra = 2 * svc + 2 * c.handling_minutes * q
+                            total = self.minutes_for(max(0.0, t['km'] + dk)) + t['serv'] + extra
+                            dt = total - (self.minutes_for(t['km']) + t['serv'])
+                            if total <= limit and (best is None or (dt, total) < best[:2]):
+                                best = (dt, total, v, i, j, dk)
+                if best is None:
+                    continue
+                _, _, v, i, j, dk = best
+                t = tours[v]
+                pi = len(t['pairs'])
+                t['pairs'].append(dict(src=s, dst=d, qty=q))
+                t['stops'].insert(i, ('pick', pi))
+                t['stops'].insert(j + 1, ('drop', pi))
+                t['km'] += dk
+                t['serv'] += 2 * svc + 2 * c.handling_minutes * q
+                sur[s] -= q
+                dfc[d] -= q
+            score, longest, units = 0.0, 0.0, 0
+            for v, t in tours.items():
+                if not t['pairs']:
+                    continue
+                mins = self.minutes_for(t['km']) + t['serv']
+                longest = max(longest, mins)
+                u = sum(p['qty'] for p in t['pairs'])
+                units += u
+                score += u * self.unit_value - mult * (c.van_km_cost * t['km'] + c.van_minute_cost * mins)
+            return tours, score - c.makespan_weight * longest, units
+
+        pairs = priority_pairs()
+        order = []
+        for s, d in pairs[:c.max_candidates]:
+            copies = math.ceil(min(surplus[s], deficit[d]) / c.capacity)
+            order.extend([(s, d)] * min(copies, len(idle) * c.tour_pairs))
+        order = order[:c.max_candidates]
+        best_tours, best_score, units = decode(order)
+        if c.method == 'sa' and len(order) > 1 and best_score > 0:
+            rng = random.Random(f'{c.seed}:{self.epoch}')
+            scale = abs(best_score - units * self.unit_value)
+            current, score, temperature = order[:], best_score, max(1.0, scale * 0.05)
+            for _ in range(c.iterations):
+                cand = current[:]
+                i, j = rng.sample(range(len(cand)), 2)
+                if rng.random() < 0.5:
+                    cand[i], cand[j] = cand[j], cand[i]
+                else:
+                    cand.insert(j, cand.pop(i))
+                tours, cand_score, cu = decode(cand)
+                if cand_score >= score or rng.random() < math.exp(max(-700, (cand_score - score) / temperature)):
+                    current, score = cand, cand_score
+                if cand_score > best_score:
+                    best_tours, best_score = tours, cand_score
+        if best_score <= 0:
+            return {}
+        return {v: [dict(kind='tour', pairs=t['pairs'], stops=t['stops'])] for v, t in best_tours.items() if t['pairs']}
+
     # ---- planning ------------------------------------------------------------------
     def on_decide(self):
         self.decide_times.discard(self.now)
@@ -685,7 +943,8 @@ class Sim:
         for van in idle:
             jobs = plan.get(van.id, [])
             if jobs:
-                if not self.begin_job(van, dict(jobs[0])):
+                job = jobs[0]
+                if not (self.begin_tour(van, job) if job['kind'] == 'tour' else self.begin_job(van, dict(job))):
                     self.request_decision(self.now + 1)  # try another candidate shortly
             elif self.return_enabled and self.w.horizon - self.now <= self.c.return_window:
                 self.maybe_return(van)
@@ -750,7 +1009,11 @@ class Sim:
         targets = self.targets
         incoming = [0] * n
         for v in self.vans:
-            if v.job and v.job['kind'] != 'collect':
+            if v.job and v.job['kind'] == 'tour':
+                for kind, pi in v.job['stops'][v.job['k']:]:
+                    if kind == 'drop':
+                        incoming[v.job['pairs'][pi]['dst']] += v.job['pairs'][pi]['qty']
+            elif v.job and v.job['kind'] != 'collect':
                 incoming[v.job['dst']] += v.job['qty']
         surplus, deficit, low = [0] * n, [0] * n, [0] * n
         for z in range(n):
@@ -771,6 +1034,8 @@ class Sim:
         if c.mode == 'operations':
             limit = min(limit, c.plan_minutes)
         depot, dist = self.w.depot, self.w.distances
+        if c.multistop:
+            return self.plan_tours(idle, surplus, deficit)
         pairs = [('relocate', s, d) for s in range(n) if surplus[s] for d in range(n) if deficit[d] and s != d]
         if ready:
             pairs += [('deploy', depot, d) for d in range(n) if deficit[d]]

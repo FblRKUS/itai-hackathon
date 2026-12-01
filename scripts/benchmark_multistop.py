@@ -1,0 +1,111 @@
+"""Single-trip baseline vs multi-stop outings on identical task scenarios (does not touch other benchmarks).
+
+4 periods x 5 weekdays (2024-06-10..14) x environment seeds 2026-2028; none, greedy, SA seeds 42/43/44, each with
+multistop off and on. Every multi-stop result is replayed by backend.dispatch_routes.verify_trace.
+Writes data/processed/dispatch-multistop/{config.json,runs.json,summary.json,summary.csv,serial_timing.json,trace_*.json}.
+"""
+import csv
+from concurrent.futures import ProcessPoolExecutor
+import gzip
+import json
+from pathlib import Path
+from statistics import mean
+import sys
+from time import perf_counter
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from backend.dispatch import DispatchConfig, make_world, run_dispatch  # noqa: E402
+from backend.dispatch_routes import verify_trace  # noqa: E402
+
+OUT = ROOT / 'data/processed/dispatch-multistop'
+PERIODS = ['morning', 'daytime', 'evening', 'night']
+DATES = ['2024-06-10', '2024-06-11', '2024-06-12', '2024-06-13', '2024-06-14']
+ENVS = [2026, 2027, 2028]
+SA_SEEDS = [42, 43, 44]
+ITERATIONS = 200
+KEYS = ['remaining_imbalance', 'completed', 'makespan_minutes', 'distance_km', 'vehicle_minutes', 'relocated',
+        'replans', 'constraint_violations', 'objective']
+_bundle = None
+
+
+def bundle():
+    global _bundle
+    if _bundle is None:
+        with gzip.open(ROOT / 'data/processed/dispatch/bundle.json.gz', 'rt') as f:
+            _bundle = json.load(f)
+    return _bundle
+
+
+def variants():
+    yield 'none', 42, False
+    for ms in (False, True):
+        yield 'greedy', 42, ms
+        for seed in SA_SEEDS:
+            yield 'sa', seed, ms
+
+
+def one(spec):
+    period, date, env, method, seed, ms = spec
+    world = make_world(bundle(), date, 'task', period, 175, 1, env)
+    config = DispatchConfig(mode='task', method=method, iterations=ITERATIONS, seed=seed, environment_seed=env,
+                            multistop=ms)
+    started = perf_counter()
+    result = run_dispatch(world, config)
+    runtime = (perf_counter() - started) * 1000
+    bad = verify_trace(world, config, result) if method != 'none' else []
+    row = dict(period=period, date=date, environment_seed=env, method=method, optimizer_seed=seed, multistop=ms,
+               runtime_ms=round(runtime, 1), trace_violations=len(bad),
+               **{k: result['metrics'][k] for k in KEYS})
+    return row, result if (period, date, env, method, seed, ms) == ('morning', '2024-06-10', 2026, 'sa', 42, True) else None
+
+
+def summarize(rows):
+    out = []
+    for period in PERIODS:
+        for method, ms in sorted({(r['method'], r['multistop']) for r in rows}):
+            part = [r for r in rows if r['period'] == period and r['method'] == method and r['multistop'] == ms]
+            done = [r for r in part if r['completed']]
+            out.append(dict(period=period, method=method, multistop=ms, runs=len(part), completed=len(done),
+                            remaining_mean=round(mean(r['remaining_imbalance'] for r in part), 3),
+                            distance_km_mean=round(mean(r['distance_km'] for r in part), 2),
+                            vehicle_minutes_mean=round(mean(r['vehicle_minutes'] for r in part), 1),
+                            makespan_completed_mean=round(mean(r['makespan_minutes'] for r in done), 1) if done else None,
+                            runtime_ms_mean=round(mean(r['runtime_ms'] for r in part), 1),
+                            violations=sum(r['constraint_violations'] + r['trace_violations'] for r in part)))
+    return out
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    specs = [(p, d, e, m, s, ms) for p in PERIODS for d in DATES for e in ENVS for m, s, ms in variants()]
+    with ProcessPoolExecutor(4) as pool:
+        pairs = list(pool.map(one, specs, chunksize=6))
+    rows = [r for r, _ in pairs]
+    trace = next(t for _, t in pairs if t)
+    summary = summarize(rows)
+    (OUT / 'config.json').write_text(json.dumps(dict(periods=PERIODS, dates=DATES, environment_seeds=ENVS, sa_seeds=SA_SEEDS,
+        iterations=ITERATIONS, fleet=175, vehicles=3, capacity=10, speed_kmh=20, processes=4, base_commit='53bcbcc/6b105e4'), indent=1))
+    (OUT / 'runs.json').write_text(json.dumps(rows, indent=1))
+    (OUT / 'summary.json').write_text(json.dumps(summary, indent=1))
+    with open(OUT / 'summary.csv', 'w', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=list(summary[0]))
+        w.writeheader()
+        w.writerows(summary)
+    (OUT / 'trace_morning_2024-06-10_env2026_sa42_multistop.json').write_text(json.dumps(
+        dict(metrics=trace['metrics'], route_sheets=trace['route_sheets'], moves=[
+            {k: m[k] for k in ('id', 'truck_id', 'departure', 'arrival', 'origin', 'destination', 'action', 'quantity',
+                               'distance_km', 'completed')} for m in trace['moves']]), indent=1))
+    serial = []   # one scenario, run one after another in this process (no pool contention)
+    for m, s, ms in variants():
+        world = make_world(bundle(), '2024-06-10', 'task', 'morning', 175, 1, 2026)
+        t = perf_counter()
+        run_dispatch(world, DispatchConfig(mode='task', method=m, iterations=ITERATIONS, seed=s, environment_seed=2026, multistop=ms))
+        serial.append(dict(method=m, optimizer_seed=s, multistop=ms, runtime_ms=round((perf_counter() - t) * 1000, 1)))
+    (OUT / 'serial_timing.json').write_text(json.dumps(serial, indent=1))
+    for row in summary:
+        print(row)
+
+
+if __name__ == '__main__':
+    main()

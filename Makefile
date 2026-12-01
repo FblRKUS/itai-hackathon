@@ -1,4 +1,4 @@
-.PHONY: setup run dev test benchmark data build dispatch-data dispatch-benchmark dispatch-sensitivity charging-demo
+.PHONY: setup run dev test benchmark data build dispatch-data dispatch-benchmark dispatch-sensitivity dispatch-multistop charging-demo
 
 setup:
 	python3 -m venv .venv
@@ -32,6 +32,9 @@ dispatch-benchmark:
 
 dispatch-sensitivity:
 	.venv/bin/python scripts/dispatch_sensitivity.py
+
+dispatch-multistop:
+	.venv/bin/python scripts/benchmark_multistop.py
 
 charging-demo:
 	.venv/bin/python scripts/charging_demo.py

@@ -39,6 +39,7 @@
 | [docs/clean-clone-check.md](docs/clean-clone-check.md) | Проверка установки и тестов из чистого GitHub-клона на текущей машине |
 | [docs/dispatch-engine-update.md](docs/dispatch-engine-update.md) | Исправления надёжности, новые регрессии и измеренные ограничения утреннего планировщика |
 | [docs/dispatch-sensitivity.md](docs/dispatch-sensitivity.md) | Чувствительность к seed, бюджету, скорости и модельным ставкам |
+| [docs/dispatch-multistop.md](docs/dispatch-multistop.md) | Опциональные многоточечные рейсы: 540 сравнений, ограничения и незавершённый независимый аудит |
 | [docs/charging-demo.md](docs/charging-demo.md) | Отдельный синтетический стенд сбора, очереди, зарядки и следующей аренды |
 | [docs/demo-reserve.md](docs/demo-reserve.md) | Запасные скриншоты живого интерфейса с параметрами и ограничениями |
 | [docs/course-map.md](docs/course-map.md) | Алгоритмы курса с номерами страниц и предложения для прототипа |
@@ -70,6 +71,7 @@ make run
 make test                # backend, frontend-тесты и сборка UI
 make dispatch-benchmark  # новый benchmark; data/processed/dispatch-benchmark/
 make dispatch-sensitivity # расширенные сравнения, включая условные ставки и инфраструктуру
+make dispatch-multistop  # эксперимент False/True, 540 прогонов; в API/UI режим выключен
 make charging-demo       # synthetic цикл зарядки и проверки, без запуска UI
 make dispatch-data       # восстановление входов нового диспетчера
 make benchmark           # прежний benchmark replay; data/processed/benchmark/

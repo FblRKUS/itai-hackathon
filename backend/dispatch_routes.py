@@ -17,7 +17,16 @@ def verify_trace(world, config, result, tol=1e-3, closures=None):
     where the van stands, driven in the edge time at its departure traffic level, never entered while its road is closed
     (recovered from the event log, plus the optional `closures` argument), stops last at least one stop and happen at the zone node, per-zone stock replayed from
     the stop ledger equals the last frame, remaining_imbalance / completed / makespan claims are recomputed."""
-    bad, m, depot = [], result['metrics'], world.zone_nodes[world.depot]
+    m = result['metrics']
+    if config.mode != 'task' or config.battery or m.get('requests', 0) or world.requests or world.depot_stock:
+        return ['unsupported: the checker certifies task-mode traces without clients, batteries or a depot stock']
+    bad, depot = [], world.zone_nodes[world.depot]
+    ids = [x['truck_id'] for x in result['route_sheets']]
+    n_trucks = len(result['frames'][-1]['trucks'])
+    if len(set(ids)) != len(ids) or any(not isinstance(i, int) or not 0 <= i < n_trucks for i in ids) or len(ids) != n_trucks:
+        return [f'invalid truck ids in the route sheets: {ids} (frames have {n_trucks} trucks)']
+    if any(x['truck_id'] not in ids for x in result['moves']):
+        return ['a move belongs to an unknown truck']
     first = result['frames'][0]
     if first['in_vans'] or any(t['load'] for t in first['trucks']) or any(t['node'] != depot for t in first['trucks']):
         bad.append('vans do not start empty at the depot')
@@ -113,6 +122,17 @@ def verify_edges(world, config, result, tol=1e-3, closures=None):
         return [km / config.speed_kmh * 60 * (1 + sens * (traffic_level(x + offset) - 1)) for x in (t - tol2, t, t + tol2)]
 
     depot, ledger = world.zone_nodes[world.depot], []
+    nums = [x for m in result['moves'] for x in (m['departure'], m['distance_km'], *[v for sg in m['segments']
+            for v in (sg['departure'], sg['arrival'])])] + [st['minute'] for sh in result['route_sheets'] for st in sh['stops']]
+    nums += [m['arrival'] for m in result['moves'] if m['arrival'] is not None] + [f['minute'] for f in result['frames']]
+    if any(not isinstance(x, (int, float)) or not math.isfinite(x) or x < -tol2 for x in nums):
+        return ['a time or distance is not a finite non-negative number']
+    frames = [f['minute'] for f in result['frames']]
+    if frames != sorted(frames) or frames[-1] < horizon - tol2 or frames[-1] > horizon + tol2:
+        bad.append(f'frames must run in order up to the horizon {horizon} (last frame at {frames[-1]})')
+    for sh in result['route_sheets']:
+        if not -tol2 <= sh['vehicle_minutes'] <= horizon + tol2:
+            bad.append(f'van {sh["truck_id"]}: vehicle_minutes {sh["vehicle_minutes"]} outside 0..{horizon}')
     for sheet in result['route_sheets']:
         vid, cur, clock, timeline, km_total = sheet['truck_id'], depot, 0.0, [], 0.0
         for mv in sorted((m for m in result['moves'] if m['truck_id'] == vid), key=lambda m: m['id']):
@@ -121,7 +141,12 @@ def verify_edges(world, config, result, tol=1e-3, closures=None):
             if len(mv['roads']) != len(mv['segments']):
                 bad.append(f'van {vid} move {mv["id"]}: roads/segments length differ')
             km_move = 0.0
+            if mv['departure'] > horizon + tol2 or mv['completed'] and (mv['arrival'] is None or mv['arrival'] > horizon + tol2):
+                bad.append(f'van {vid} move {mv["id"]}: work after the horizon {horizon}')
             for rid, seg in zip(mv['roads'], mv['segments']):
+                if seg['departure'] > horizon + tol2 or seg['arrival'] < seg['departure'] - tol2:
+                    bad.append(f'van {vid} move {mv["id"]}: segment {rid} starts after the horizon or ends before it starts')
+                    break
                 hit = [e for e in out.get(cur, []) if e[3] == rid and e[2] == seg['path']]
                 if not hit:
                     bad.append(f'van {vid} move {mv["id"]}: segment {rid} is not an edge leaving node {cur}')
@@ -136,7 +161,7 @@ def verify_edges(world, config, result, tol=1e-3, closures=None):
                 if seg['arrival'] <= horizon + tol2:
                     km_move += km
                 else:
-                    km_move += km * (horizon - seg['departure']) / (seg['arrival'] - seg['departure'])
+                    km_move += km * max(0.0, min(1.0, (horizon - seg['departure']) / (seg['arrival'] - seg['departure'])))
                 timeline.append((seg['departure'], seg['arrival'], cur, b))
                 clock, cur = seg['arrival'], b
             if abs(km_move - mv['distance_km']) > 1e-2:
@@ -149,6 +174,8 @@ def verify_edges(world, config, result, tol=1e-3, closures=None):
         last_event = 0.0
         for st in sheet['stops']:
             t = st['minute']
+            if t > horizon + tol2:
+                bad.append(f'van {vid}: {st["action"]} at {t} after the horizon {horizon}')
             if any(d + tol2 < t < a - tol2 for d, a, _, _ in timeline):
                 bad.append(f'van {vid}: {st["action"]} at {t} while driving')
             before = [x for x in timeline if x[1] <= t + tol2]
@@ -157,8 +184,8 @@ def verify_edges(world, config, result, tol=1e-3, closures=None):
                 if node != world.zone_nodes[st['zone']]:
                     bad.append(f'van {vid}: {st["action"]} in zone {st["zone"]} at {t} but the van is at node {node}')
                 arrived = before[-1][1] if before else 0.0
-                if t + tol2 < max(arrived, last_event) + config.stop_minutes:
-                    bad.append(f'van {vid}: {st["action"]} at {t} shorter than one stop')
+                if t + tol2 < max(arrived, last_event) + config.stop_minutes + config.handling_minutes * st['quantity']:
+                    bad.append(f'van {vid}: {st["action"]} at {t} shorter than stop + handling x quantity')
                 last_event = t
                 ledger.append((t, 1 if st['action'] == 'dropoff' else 0, st['zone'],
                                st['quantity'] if st['action'] == 'dropoff' else -st['quantity']))
@@ -172,6 +199,8 @@ def verify_edges(world, config, result, tol=1e-3, closures=None):
     if stock != result['frames'][-1]['stock']:
         bad.append('per-zone stock replay differs from the last frame')
     m = result['metrics']
+    if m['completed'] and (m['makespan_minutes'] is None or m['makespan_minutes'] > horizon + tol2):
+        bad.append('completed run with a makespan after the horizon')
     rem = sum(max(0, t - s) for t, s in zip(world.target_schedule[0][1], stock))
     if rem != m['remaining_imbalance']:
         bad.append(f'remaining_imbalance {m["remaining_imbalance"]} != replay {rem}')

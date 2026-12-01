@@ -506,7 +506,7 @@ class Sim:
     def abort_job(self, van):
         job = van.job
         if job:
-            for s in job['ids']:
+            for s in self.scooters:      # every reservation of this van, including tour top-ups
                 if s.reserved == van.id:
                     s.reserved = None
             job['ids'] = []
@@ -520,7 +520,7 @@ class Sim:
         still has a deficit (fastest one). Units never teleport: the route must exist now. No such zone -> wait.
         Collected (low) units only go to the depot, so they are never diverted."""
         job, leg = van.job, van.leg
-        if not job or job['kind'] == 'collect' or not van.cargo:
+        if not job or job['kind'] in ('collect', 'tour') or not van.cargo:   # a tour's stops are fixed: it waits
             return False
         incoming = [0] * self.n
         for v in self.vans:
@@ -696,10 +696,11 @@ class Sim:
                 s.reserved = van.id
             p['ids'] = pool
             taken += pool
-        first = self.w.zone_nodes[pairs[0]['src']] if pairs else None
-        if ok and self.net.route(van.node, first, self.rt(self.now), self.c.speed_kmh) is None:
-            self.blocked.add(('node', van.node, pairs[0]['src']))
-            self.log('unreachable', f'Фургон {van.id}: район {pairs[0]["src"]} недостижим, рейс не назначен',
+        kind0, pi0 = tour['stops'][0]    # the actual first stop (always a pickup), not pairs[0]
+        zone0 = pairs[pi0]['src' if kind0 == 'pick' else 'dst']
+        if ok and self.net.route(van.node, self.w.zone_nodes[zone0], self.rt(self.now), self.c.speed_kmh) is None:
+            self.blocked.add(('node', van.node, zone0))
+            self.log('unreachable', f'Фургон {van.id}: район {zone0} недостижим, рейс не назначен',
                      truck_id=van.id)
             ok = False
         if not ok:
@@ -707,7 +708,7 @@ class Sim:
                 s.reserved = None
             return False
         van.job = dict(kind='tour', pairs=pairs, stops=[tuple(x) for x in tour['stops']], k=0, ids=taken,
-                       src=pairs[0]['src'], dst=pairs[-1]['dst'], qty=sum(p['qty'] for p in pairs))
+                       src=pairs[pi0]['src'], dst=pairs[-1]['dst'], qty=sum(p['qty'] for p in pairs))
         self.tour_next(van)
         return True
 

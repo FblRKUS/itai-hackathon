@@ -136,3 +136,76 @@ def test_closure_during_a_loaded_leg_replans_through_the_detour_and_completes():
     assert r['metrics']['completed'] and r['metrics']['replans'] >= 1
     assert r['metrics']['distance_km'] > base['metrics']['distance_km']        # the detour is driven, not teleported
     assert verify_trace(w, cfg, r) == [] and conserved(r, 4)
+
+
+# ---- review fixes: tours never use divert(), reservations are fully released ----------------
+def test_cut_off_loaded_tour_waits_instead_of_diverting_and_never_unloads_in_the_wrong_zone():
+    w = star(targets=(0, 1, 3))                       # zone C (2) has the larger deficit, B (1) is cut off
+    cfg = DispatchConfig(**MS)
+    r = run_dispatch(w, cfg, closures=[dict(road_id='b', minute=3, duration=1000)])
+    assert not [e for e in r['events'] if e['kind'] == 'diverted']
+    assert verify_trace(w, cfg, r) == []              # every stop is where the van physically is
+    assert conserved(r, 4) and r['metrics']['constraint_violations'] == 0
+    at = {}
+    for s in r['route_sheets'][0]['stops']:
+        if s['action'] == 'dropoff':
+            at[s['zone']] = at.get(s['zone'], 0) + s['quantity']
+    assert at.get(1, 0) == 0 or any(m['destination'] == 1 and m['completed'] for m in r['moves'])
+    assert not r['metrics']['completed'] and r['metrics']['makespan_minutes'] is None
+
+
+def test_verify_trace_catches_a_stop_in_a_zone_the_van_never_reached():
+    w = star(targets=(0, 1, 3))
+    cfg = DispatchConfig(**MS)
+    r = run_dispatch(w, cfg)
+    r['route_sheets'][0]['stops'][-1]['zone'] = 0     # forge a teleport
+    assert any('van is in zone' in b for b in verify_trace(w, cfg, r))
+
+
+def test_single_job_diversion_still_works_without_multistop():
+    w = star()
+    r = run_dispatch(w, DispatchConfig(vehicles=1, method='greedy'), closures=[dict(road_id='b', minute=3, duration=1000)])
+    assert [e for e in r['events'] if e['kind'] == 'diverted']
+
+
+def test_first_stop_is_the_preflight_target_not_an_arbitrary_pair():
+    w = fragments()
+    sim = Sim(w, DispatchConfig(**MS), [])
+    van = sim.vans[0]
+    pairs = [dict(src=0, dst=1, qty=1), dict(src=0, dst=2, qty=1)]
+    sim.net.close({'a'})                              # nothing leaves the depot node 0 ... but zone 0 is the depot itself
+    # first stop of pair 1 is zone 3? build an order whose first stop differs from pairs[0]
+    sim2 = Sim(fragments(initial=(0, 2, 2, 0), targets=(0, 0, 0, 4)), DispatchConfig(**MS), [])
+    sim2.net.close({'d'})                             # zone 3 (node 4) unreachable; zone 1 reachable
+    pairs = [dict(src=1, dst=3, qty=1), dict(src=2, dst=3, qty=1)]
+    tour = dict(kind='tour', pairs=pairs, stops=[('pick', 1), ('pick', 0), ('drop', 0), ('drop', 1)])
+    assert sim2.begin_tour(sim2.vans[0], tour)        # first stop is zone 2 (node 3), reachable
+    assert all(s.reserved in (None, 0) for s in sim2.scooters)
+
+
+def test_abort_releases_every_reservation_including_topped_up_units():
+    # B holds 4 units; clients take the unreserved ones and one reserved unit, a returning ride supplies a
+    # replacement that the van tops up; after the van delivers, the next (empty) leg is cut and the tour aborts.
+    w = star(initial=(0, 4, 2), targets=(2, 0, 0))
+    w.requests = [[0, 0.05, 5, 2, 1, 0.1],            # C -> B, returns at 5.05
+                  [1, 1.0, 5000, 1, 2, 0.1], [2, 1.1, 5000, 1, 2, 0.1], [3, 1.2, 5000, 1, 2, 0.1]]
+    cfg = DispatchConfig(**MS)
+    sim = Sim(w, cfg, [dict(road_id='c', minute=40, duration=5000)])
+    pairs = [dict(src=1, dst=0, qty=2), dict(src=2, dst=0, qty=1)]
+    tour = dict(kind='tour', pairs=pairs, stops=[('pick', 0), ('drop', 0), ('pick', 1), ('drop', 1)])
+    assert sim.begin_tour(sim.vans[0], tour)
+    r = sim.run()
+    assert sim.vans[0].job is None or sim.vans[0].status == 'blocked'
+    assert all(s.reserved is None for s in sim.scooters if not sim.vans[0].job)
+    assert conserved(r, 6)
+
+
+def test_reviewer_repro_fragments_cut_road_d_no_teleport_no_false_completion():
+    w = fragments()
+    cfg = DispatchConfig(**MS)
+    r = run_dispatch(w, cfg, closures=[dict(road_id='d', minute=3, duration=1000)])
+    assert not [e for e in r['events'] if e['kind'] == 'diverted']
+    assert verify_trace(w, cfg, r) == []
+    assert r['frames'][-1]['stock'][3] == 0                      # zone 3 (node 4) is cut off: nothing arrives
+    assert not r['metrics']['completed'] and r['metrics']['makespan_minutes'] is None
+    assert conserved(r, 4)

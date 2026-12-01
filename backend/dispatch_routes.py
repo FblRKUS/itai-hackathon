@@ -32,6 +32,17 @@ def verify_trace(world, config, result, tol=1e-3):
             if not 0 <= load <= config.capacity:
                 bad.append(f"van {sheet['truck_id']}: load {load} at minute {st['minute']}")
         mv = [x for x in result['moves'] if x['truck_id'] == sheet['truck_id']]
+        for st in sheet['stops']:       # a stop happens where the van physically is: the destination of its last finished move
+            here = world.depot
+            for x in sorted((x for x in mv if x['arrival'] is not None and x['arrival'] <= st['minute'] + tol),
+                            key=lambda x: x['arrival']):
+                here = x['destination']
+            if st['action'] in ('pickup', 'dropoff') and st['zone'] != here:
+                bad.append(f"van {sheet['truck_id']}: {st['action']} in zone {st['zone']} at minute {st['minute']} "
+                           f"but the van is in zone {here}")
+            if any(x['departure'] + tol < st['minute'] < (x['arrival'] if x['arrival'] is not None else math.inf) - tol
+                   for x in mv):
+                bad.append(f"van {sheet['truck_id']}: stop at minute {st['minute']} while moving")
         end, zone_at = 0.0, world.depot
         for x in mv:
             if x['departure'] < end - tol or x['origin'] != zone_at:

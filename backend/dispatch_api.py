@@ -46,6 +46,7 @@ class DispatchRequest(BaseModel):
     charge_minutes: Annotated[float, Field(ge=60, le=480)] = 240
     van_cost_multiplier: Annotated[float, Field(ge=1, le=3)] = 1.5
     return_weight: Annotated[float, Field(ge=0, le=3)] = 1.1
+    return_to_depot: bool = False
     closures: Annotated[list[Closure], Field(max_length=10)] = []
 
     @model_validator(mode='after')
@@ -103,7 +104,8 @@ def calculate(key):
                                 speed_kmh=request.speed_kmh, iterations=request.iterations, seed=request.seed,
                                 environment_seed=request.environment_seed, battery=request.battery,
                                 charging_places=request.charging_places, charge_minutes=request.charge_minutes,
-                                van_cost_multiplier=request.van_cost_multiplier, return_weight=request.return_weight)
+                                van_cost_multiplier=request.van_cost_multiplier, return_weight=request.return_weight,
+                                return_to_depot=request.return_to_depot)
         started = perf_counter()
         try:
             result = run_dispatch(world, config, closures)

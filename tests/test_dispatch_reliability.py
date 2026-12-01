@@ -186,7 +186,7 @@ def test_cut_off_destination_is_checked_before_reserving_or_driving_empty():
 
 def test_waiting_van_does_not_repeat_unreachable_events_for_unrelated_closures():
     from tests.test_dispatch_multistop import MS, fragments
-    w = fragments()
+    w = fragments(targets=(0, 0, 0, 1))      # one delivery only (to the cut-off zone D): the van can only wait
     r = run_dispatch(w, DispatchConfig(**MS), closures=[dict(road_id='d', minute=3, duration=1000),
                                                        dict(road_id='b', minute=20, duration=10)])
     assert [e['kind'] for e in r['events']].count('unreachable') == 1

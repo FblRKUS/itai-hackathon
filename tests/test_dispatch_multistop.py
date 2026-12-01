@@ -169,18 +169,14 @@ def test_single_job_diversion_still_works_without_multistop():
 
 
 def test_first_stop_is_the_preflight_target_not_an_arbitrary_pair():
-    w = fragments()
-    sim = Sim(w, DispatchConfig(**MS), [])
-    van = sim.vans[0]
-    pairs = [dict(src=0, dst=1, qty=1), dict(src=0, dst=2, qty=1)]
-    sim.net.close({'a'})                              # nothing leaves the depot node 0 ... but zone 0 is the depot itself
-    # first stop of pair 1 is zone 3? build an order whose first stop differs from pairs[0]
-    sim2 = Sim(fragments(initial=(0, 2, 2, 0), targets=(0, 0, 0, 4)), DispatchConfig(**MS), [])
-    sim2.net.close({'d'})                             # zone 3 (node 4) unreachable; zone 1 reachable
+    sim = Sim(fragments(initial=(0, 2, 2, 0), targets=(0, 0, 0, 4)), DispatchConfig(**MS), [])
+    sim.net.close({'b'})                              # zone 1 (node 2) is cut off, zone 2 (node 3) is reachable
     pairs = [dict(src=1, dst=3, qty=1), dict(src=2, dst=3, qty=1)]
     tour = dict(kind='tour', pairs=pairs, stops=[('pick', 1), ('pick', 0), ('drop', 0), ('drop', 1)])
-    assert sim2.begin_tour(sim2.vans[0], tour)        # first stop is zone 2 (node 3), reachable
-    assert all(s.reserved in (None, 0) for s in sim2.scooters)
+    assert sim.begin_tour(sim.vans[0], tour)          # pairs[0] is cut off, the actual first stop (pair 1) is not
+    job = sim.vans[0].job
+    assert [p['qty'] for p in job['pairs']] == [0, 1] and job['stops'][0] == ('pick', 1)
+    assert sum(1 for s in sim.scooters if s.reserved == 0) == 1
 
 
 def test_abort_releases_every_reservation_including_topped_up_units():

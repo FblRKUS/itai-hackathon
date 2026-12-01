@@ -97,6 +97,21 @@ def summarize(rows):
     return out
 
 
+def write_trace(trace):
+    """Full replayable trace of the sample run: geometry (path/roads/segments) and a reference to the exact World."""
+    moves = [{k: m[k] for k in ('id', 'truck_id', 'departure', 'arrival', 'origin', 'destination', 'action', 'quantity',
+                                'distance_km', 'completed', 'path', 'roads', 'segments')} for m in trace['moves']]
+    ref = dict(bundle='data/processed/dispatch/bundle.json.gz', bundle_sha256=sha256(ROOT / 'data/processed/dispatch/bundle.json.gz'),
+               world=dict(function='backend.dispatch.make_world', args=['<bundle>', '2024-06-10', 'task', 'morning', 175, 1, 2026]),
+               config=dict(method='sa', optimizer_seed=42, iterations=ITERATIONS, multistop=True, environment_seed=2026),
+               provenance=provenance(),
+               verify='backend.dispatch_routes.verify_trace(world, config, trace) (edge-level replay uses the world graph '
+                      'and the events below)')
+    (OUT / 'trace_morning_2024-06-10_env2026_sa42_multistop.json').write_text(json.dumps(dict(
+        reference=ref, metrics=trace['metrics'], events=trace['events'], route_sheets=trace['route_sheets'], moves=moves,
+        frames=[trace['frames'][0], trace['frames'][-1]]), indent=1))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     specs = [(p, d, e, m, s, ms) for p in PERIODS for d in DATES for e in ENVS for m, s, ms in variants()]
@@ -119,10 +134,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(summary[0]))
         w.writeheader()
         w.writerows(summary)
-    (OUT / 'trace_morning_2024-06-10_env2026_sa42_multistop.json').write_text(json.dumps(
-        dict(metrics=trace['metrics'], route_sheets=trace['route_sheets'], moves=[
-            {k: m[k] for k in ('id', 'truck_id', 'departure', 'arrival', 'origin', 'destination', 'action', 'quantity',
-                               'distance_km', 'completed')} for m in trace['moves']]), indent=1))
+    write_trace(trace)
     serial = []   # one scenario, run one after another in this process (no pool contention)
     for m, s, ms in variants():
         world = make_world(bundle(), '2024-06-10', 'task', 'morning', 175, 1, 2026)
@@ -135,4 +147,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if '--trace-only' in sys.argv:   # regenerate only the sample trace (does not touch runs/summary)
+        OUT.mkdir(parents=True, exist_ok=True)
+        write_trace(one(('morning', '2024-06-10', 2026, 'sa', 42, True))[1])
+    else:
+        main()

@@ -34,8 +34,8 @@ def bundle():
 
 
 def job(spec):
-    mode, date, period, env, days, battery, iterations = spec
-    world = make_world(bundle(), date, mode, period, 175, days, env, battery=battery)
+    mode, date, period, env, days, battery, iterations, target_model = spec
+    world = make_world(bundle(), date, mode, period, 175, days, env, battery=battery, target_model=target_model)
     rows = []
     for method in METHODS:
         config = DispatchConfig(mode=mode, method=method, battery=battery, iterations=iterations, seed=42,
@@ -44,6 +44,7 @@ def job(spec):
         result = run_dispatch(world, config)
         runtime = (perf_counter() - started) * 1000
         rows.append(dict(mode=mode, date=date, period=period, environment_seed=env, days=days, battery=battery,
+                         target_model=target_model,
                          method=method, runtime_ms=round(runtime, 1),
                          **{k: result['metrics'][k] for k in KEYS}))
     return rows
@@ -86,9 +87,9 @@ def main():
     args = parser.parse_args()
     dates = bundle()['dates']
     seeds = [2026 + i for i in range(args.seeds)]
-    task = [('task', d, p, e, 1, False, args.iterations) for p in PERIODS for d in dates for e in seeds]
-    ops = [('operations', dates[0], 'morning', e, args.ops_days, battery, args.ops_iterations)
-           for e in seeds for battery in (True, False)]
+    task = [('task', d, p, e, 1, False, args.iterations, 'forecast') for p in PERIODS for d in dates for e in seeds]
+    ops = [('operations', dates[0], 'morning', e, args.ops_days, battery, args.ops_iterations, target)
+           for e in seeds for battery in (True, False) for target in ('forecast', 'fleet')]
     started = perf_counter()
     with ProcessPoolExecutor(args.workers) as pool:
         results = list(pool.map(job, task + ops))
@@ -106,14 +107,16 @@ def main():
                       remaining_imbalance=paired(t_rows, 'sa', 'greedy', 'remaining_imbalance'),
                       distance_km=paired(t_rows, 'sa', 'greedy', 'distance_km'),
                       objective=paired(t_rows, 'sa', 'greedy', 'objective', lower_better=False))),
-        operations={('batteries' if b else 'no_batteries'): dict(
-            overall=summarize([r for r in o_rows if r['battery'] == b]),
-            paired_sa_vs_greedy_objective=paired([r for r in o_rows if r['battery'] == b], 'sa', 'greedy',
-                                                 'objective', lower_better=False),
-            paired_greedy_vs_none_objective=paired([r for r in o_rows if r['battery'] == b], 'greedy', 'none',
-                                                   'objective', lower_better=False)) for b in (True, False)},
+        operations={f"{'batteries' if b else 'no_batteries'}_{t}_targets": dict(
+            overall=summarize([r for r in o_rows if r['battery'] == b and r['target_model'] == t]),
+            paired_sa_vs_greedy_objective=paired([r for r in o_rows if r['battery'] == b and r['target_model'] == t],
+                                                 'sa', 'greedy', 'objective', lower_better=False),
+            paired_greedy_vs_none_objective=paired([r for r in o_rows if r['battery'] == b and r['target_model'] == t],
+                                                   'greedy', 'none', 'objective', lower_better=False))
+                    for b in (True, False) for t in ('forecast', 'fleet')},
         limitations=['No claim of optimality; greedy and SA are heuristics in a receding-horizon loop.',
                      'Task makespan exists only for fully completed runs; counts are in completed_runs.',
+                     'forecast targets: rounded 2-hour expected pickups of the training profile at fleet scale; fleet targets (legacy) spread all scooters every hour.',
                      'Operations demand is a scaled sample of observed requests; scooter batteries are synthetic.',
                      'Seeds only vary synthetic stock/requests/batteries; weekday traffic sensitivity is synthetic.',
                      'Differences between SA and greedy are small samples (see paired counts); no significance test.'])

@@ -16,6 +16,7 @@ from backend.routing import RoadNetwork, traffic_level
 # event priorities at equal time: closures first, decisions last
 P_CLOSE, P_OPEN, P_RETURN, P_VAN, P_CHARGE, P_REQUEST, P_DECIDE = range(7)
 METHODS = {'none', 'greedy', 'sa'}
+TASK_UNIT = 1e6  # task: one resolved unit outweighs any distance/time cost (lexicographic score)
 
 
 @dataclass
@@ -29,6 +30,7 @@ class World:
     horizon: float
     requests: list = field(default_factory=list)   # [id, minute, duration, origin, dest, km]
     depot_stock: int = 0           # fully charged scooters in the depot (part of the fleet)
+    forecast_schedule: list | None = None  # [(minute, expected pickups per zone over the next 2 h)], training only
     start_hour: int = 7
 
 
@@ -70,6 +72,7 @@ class DispatchConfig:
     max_jobs_per_van: int = 3
     unit_value: float | None = None  # planning value of one unit; default by mode
     makespan_weight: float = 2.0
+    return_to_depot: bool = False   # optional soft return of idle vans (never forced)
 
     def __post_init__(self):
         bad = (self.mode not in {'task', 'operations'} or self.method not in METHODS
@@ -113,6 +116,7 @@ class Van:
         self.finished_at = None
         self.stops = []
         self.waiting = False
+        self.service = None
 
 
 def validate(world, config):
@@ -160,8 +164,14 @@ class Sim:
         self.closed_count = {}
         self.version = 0
         self.blocked = set()
-        self.unit_value = config.unit_value if config.unit_value is not None else (
-            100.0 if config.mode == 'task' else 6.0)
+        if config.unit_value is not None:
+            self.unit_value = config.unit_value
+        elif config.mode == 'task':
+            self.unit_value = TASK_UNIT
+        elif world.forecast_schedule:   # expected margin of one ride (brief: 10-12 min average rental)
+            self.unit_value = config.ride_base + config.ride_per_minute * 11
+        else:
+            self.unit_value = 6.0
         self.zone_scooters = [[] for _ in range(self.n)]
         self.scooters = []
         self.build_scooters()
@@ -206,8 +216,15 @@ class Sim:
         if where == 'zone':
             self.zone_scooters[zone].append(s)
 
-    def audit(self, s):
-        return dict(id=s.id, soc=round(s.soc, 6), health=round(s.health, 6),
+    def eff_soc(self, s, minute):
+        """SOC including linear progress of an ongoing charge (rate 1/charge_minutes per minute)."""
+        if s.where == 'charging':
+            started, soc0 = s.charge_from
+            return min(1.0, soc0 + (minute - started) / self.c.charge_minutes)
+        return s.soc
+
+    def audit(self, s, minute=0.0):
+        return dict(id=s.id, soc=round(self.eff_soc(s, minute), 6), health=round(s.health, 6),
                     location=s.zone if s.where == 'zone' else s.where,
                     state=s.where, cycles=s.cycles, km=round(s.km, 3))
 
@@ -300,7 +317,7 @@ class Sim:
                   for v in self.vans]
         return dict(minute=round(minute, 6), stock=stock, targets=list(self.active_targets(minute)),
                     low_battery=low, in_transit=in_vans + self.rides, in_vans=in_vans, in_rides=self.rides,
-                    mean_soc=round(sum(s.soc for s in self.scooters) / max(1, len(self.scooters)), 6),
+                    mean_soc=round(sum(self.eff_soc(s, minute) for s in self.scooters) / max(1, len(self.scooters)), 6),
                     served=self.served, unserved=self.unserved, depot=depot, trucks=trucks,
                     closed_roads=sorted(self.net.closed))
 
@@ -308,14 +325,16 @@ class Sim:
     def on_close(self, road_id):
         self.closed_count[road_id] = self.closed_count.get(road_id, 0) + 1
         self.apply_closed()
-        self.log('road_closed', f'Дорога {road_id} закрыта (оба направления)', road_id=road_id)
+        if self.closed_count[road_id] == 1:   # log only a real availability change
+            self.log('road_closed', f'Дорога {road_id} закрыта (оба направления)', road_id=road_id)
         self.wake_waiting()
         self.request_decision()
 
     def on_open(self, road_id):
         self.closed_count[road_id] -= 1
         self.apply_closed()
-        self.log('road_opened', f'Дорога {road_id} открыта', road_id=road_id)
+        if self.closed_count[road_id] == 0:
+            self.log('road_opened', f'Дорога {road_id} открыта', road_id=road_id)
         self.wake_waiting()
         self.request_decision()
 
@@ -332,7 +351,8 @@ class Sim:
     def on_request(self, row):
         _, _, duration, origin, dest, km = row
         c = self.c
-        free = [s for s in self.zone_scooters[origin] if s.reserved is None]
+        # reservations are planning marks for other vans only: clients keep access until the actual pickup
+        free = list(self.zone_scooters[origin])
         if not free:
             self.unserved += 1
             self.empty_blocked += 1
@@ -343,10 +363,11 @@ class Sim:
                 self.unserved += 1
                 self.energy_blocked += 1
                 return
-            s = max(ok, key=lambda x: (x.range_km(c.nominal_range_km), x.id))
+            s = max(ok, key=lambda x: (x.reserved is None, x.range_km(c.nominal_range_km), x.id))
             s.soc = max(0.0, s.soc - km / (c.nominal_range_km * s.health))
         else:
-            s = free[0]
+            s = min(free, key=lambda x: (x.reserved is not None, x.id))
+        s.reserved = None            # a rented unit leaves any van reservation (the van revalidates on pickup)
         s.km += km
         self.zone_scooters[origin].remove(s)
         s.where, s.zone = 'ride', None
@@ -380,7 +401,8 @@ class Sim:
         s.soc, s.charge_from = 1.0, None
         self.depot_charging.remove(s)
         s.cycles += 1
-        s.health = max(self.c.health_floor, s.health - self.loss(s))
+        # one-sided even when health_min < health_floor: charging can never raise health
+        s.health = min(s.health, max(self.c.health_floor, s.health - self.loss(s)))
         self.charged += 1
         s.where = 'depot'
         self.depot_ready.append(s)
@@ -422,7 +444,7 @@ class Sim:
                 van.edge, van.waiting = None, True
                 self.log('unreachable', f'Фургон {van.id}: путь к цели недоступен', truck_id=van.id)
                 leg['stamp'] = None
-                if move['action'] == 'reposition':
+                if move['action'] in ('reposition', 'return'):
                     self.abort_job(van)
                 else:
                     van.status = 'blocked'
@@ -462,11 +484,20 @@ class Sim:
         job = van.job
         if job:
             for s in job['ids']:
-                s.reserved = None
+                if s.reserved == van.id:
+                    s.reserved = None
             job['ids'] = []
+        van.zone = self.nearest_zone(van.node)
         van.job, van.edge, van.leg, van.waiting = None, None, None, False
         van.status = 'idle'
         self.request_decision(self.now + 1)
+
+    def nearest_zone(self, node):
+        if node in self.w.zone_nodes:
+            return self.w.zone_nodes.index(node)
+        x, y = self.w.graph['nodes'][node]
+        return min(range(self.n), key=lambda z: (self.w.graph['nodes'][self.w.zone_nodes[z]][0] - x) ** 2 +
+                   ((self.w.graph['nodes'][self.w.zone_nodes[z]][1] - y) * 1.4) ** 2)
 
     def idle_vans(self):
         return [v for v in self.vans if v.job is None and v.leg is None and v.status == 'idle']
@@ -474,10 +505,12 @@ class Sim:
     def service(self, van, quantity, callback):
         van.status = 'service'
         minutes = self.c.stop_minutes + self.c.handling_minutes * quantity
-        van.minutes += minutes
+        van.service = (self.now, self.now + minutes)
         self.push(self.now + minutes, P_VAN, 'service_done', van, callback)
 
     def on_service_done(self, van, callback):
+        van.minutes += van.service[1] - van.service[0]   # counted only once actually elapsed
+        van.service = None
         callback()
 
     def begin_job(self, van, job):
@@ -519,6 +552,22 @@ class Sim:
             self.log('unreachable', f'Фургон {van.id}: путь {job["src"]}→{job["dst"]} недоступен', truck_id=van.id)
             self.abort_job(van)
             return
+        if job['kind'] != 'deploy':
+            ids = [s for s in job['ids'] if s.where == 'zone' and s.zone == job['src'] and s.reserved == van.id]
+            if len(ids) < job['qty']:   # clients rented some units meanwhile: top up, else clamp
+                pool = [s for s in self.zone_scooters[job['src']] if s.reserved is None and (
+                    self.is_low(s) if job['kind'] == 'collect' else self.usable(s))]
+                pool.sort(key=lambda s: (s.soc, s.id) if job['kind'] == 'collect' else (-s.soc, s.id))
+                ids += pool[:job['qty'] - len(ids)]
+            job['ids'] = ids
+            if not ids:
+                self.log('job_released', f'Фургон {van.id}: в районе {job["src"]} нет самокатов для погрузки',
+                         truck_id=van.id)
+                self.abort_job(van)
+                return
+            if len(ids) < job['qty']:
+                self.log('job_clamped', f'Фургон {van.id}: загружено {len(ids)} из {job["qty"]}', truck_id=van.id)
+                job['qty'] = len(ids)
         for s in job['ids']:
             if job['kind'] == 'deploy':
                 self.depot_ready.remove(s)
@@ -529,7 +578,6 @@ class Sim:
             van.cargo.append(s)
         van.stops.append(dict(minute=round(self.now, 3), zone=job['src'], action='pickup',
                               quantity=job['qty'], job=job['kind']))
-        van.finished_at = self.now
         self.start_leg(van, dst_node, job['kind'], job['src'], job['dst'], job['qty'], lambda: self.at_dest(van))
 
     def at_dest(self, van):
@@ -572,8 +620,65 @@ class Sim:
         plan = self.plan(idle)
         for van in idle:
             jobs = plan.get(van.id, [])
-            if jobs and not self.begin_job(van, dict(jobs[0])):
-                self.request_decision(self.now + 1)  # try another candidate shortly
+            if jobs:
+                if not self.begin_job(van, dict(jobs[0])):
+                    self.request_decision(self.now + 1)  # try another candidate shortly
+            elif self.c.return_to_depot:
+                self.maybe_return(van)
+
+    def maybe_return(self, van):
+        """Soft return: go to the depot only if the terminal-penalty saving exceeds the actual cost.
+
+        Leaving the van here costs return_weight * C at the horizon; driving now costs C. The delta
+        (return_weight - 1) * C must be positive, and the van must be able to arrive before the horizon.
+        Never forced: with return_weight <= 1 or no time left the van simply stays."""
+        c, w = self.c, self.w
+        depot_node = w.zone_nodes[w.depot]
+        if van.node == depot_node:
+            return
+        route = self.net.route(van.node, depot_node, self.rt(self.now), c.speed_kmh)
+        if route is None or self.now + route['minutes'] > w.horizon:
+            return
+        cost = c.van_cost_multiplier * (c.van_km_cost * route['distance_km'] + c.van_minute_cost * route['minutes'])
+        if (c.return_weight - 1) * cost <= 0:
+            return
+        origin = van.zone
+        self.start_leg(van, depot_node, 'return', origin, w.depot, 0, lambda: self.at_depot(van))
+
+    def at_depot(self, van):
+        van.zone, van.status = self.w.depot, 'idle'
+        van.stops.append(dict(minute=round(self.now, 3), zone=self.w.depot, action='return', quantity=0, job='return'))
+        self.request_decision()
+
+    def active_forecast(self, minute):
+        if not self.w.forecast_schedule:
+            return None
+        out = self.w.forecast_schedule[0][1]
+        for t, values in self.w.forecast_schedule:
+            if t <= minute:
+                out = values
+        return out
+
+    def gain(self, kind, s, d, q, st, forecast):
+        """Planning benefit of a job. With a training forecast it is bounded by expected rides
+        (marginal served rides) plus the avoided energy penalty of collecting a dead zone; without it
+        a flat per-unit value is used (task mode and legacy targets)."""
+        if forecast is None:
+            return self.unit_value * q
+        uv = self.unit_value
+
+        def served(have, expected):
+            return min(have, expected)
+        if kind == 'collect':
+            value = uv * min(q, st['need'])
+            if st['dead'][s]:   # every free scooter in s is flat: forecast requests there would be refused
+                value += self.c.energy_penalty * min(q, forecast[s])
+            return value
+        h = st['have']
+        value = uv * (served(h[d] + q, forecast[d]) - served(h[d], forecast[d]))
+        if kind == 'relocate':
+            value -= uv * (served(h[s], forecast[s]) - served(h[s] - q, forecast[s]))
+        return value
 
     def minutes_for(self, km):
         level = traffic_level(self.rt(self.now))
@@ -593,6 +698,13 @@ class Sim:
             low[z] = len(free) - ok
             surplus[z] = max(0, min(ok, ok + incoming[z] - targets[z]))
             deficit[z] = max(0, targets[z] - ok - incoming[z])
+        have = [0] * n
+        usable_zero = [False] * n
+        for z in range(n):
+            usable_zero[z] = low[z] > 0 and sum(
+                1 for s in self.zone_scooters[z] if s.reserved is None and self.usable(s)) == 0
+            have[z] = sum(1 for s in self.zone_scooters[z] if s.reserved is None and self.usable(s)) + incoming[z]
+        forecast = self.active_forecast(self.now)
         ready = sum(1 for s in self.depot_ready if s.reserved is None)
         pipeline = ready + len(self.depot_charging) + len(self.depot_wait) + sum(
             v.job['qty'] for v in self.vans if v.job and v.job['kind'] == 'collect')
@@ -604,10 +716,11 @@ class Sim:
         pairs = [('relocate', s, d) for s in range(n) if surplus[s] for d in range(n) if deficit[d] and s != d]
         if ready:
             pairs += [('deploy', depot, d) for d in range(n) if deficit[d]]
-        if need:
-            pairs += [('collect', s, depot) for s in range(n) if low[s]]
+        dead = [bool(forecast) and usable_zero[z] and forecast[z] > 0 for z in range(n)]
+        if need or any(dead):
+            pairs += [('collect', s, depot) for s in range(n) if low[s] and (need or dead[s])]
         pairs = [p for p in pairs if dist[p[1]][p[2]] is not None]
-        state = dict(surplus=surplus, deficit=deficit, low=low, ready=ready, need=need)
+        state = dict(surplus=surplus, deficit=deficit, low=low, ready=ready, need=need, dead=dead)
         vans = {v.id: v for v in idle}
 
         def room(kind, s, d, st):
@@ -615,7 +728,7 @@ class Sim:
                 return min(st['surplus'][s], st['deficit'][d])
             if kind == 'deploy':
                 return min(st['ready'], st['deficit'][d])
-            return min(st['low'][s], st['need'])
+            return min(st['low'][s], st['low'][s] if st['dead'][s] else st['need'])
 
         def take(kind, s, d, q, st):
             if kind == 'relocate':
@@ -626,10 +739,11 @@ class Sim:
                 st['deficit'][d] -= q
             else:
                 st['low'][s] -= q
-                st['need'] -= q
+                st['need'] = max(0, st['need'] - q)
 
         def decode(order):
-            st = dict(surplus=list(surplus), deficit=list(deficit), low=list(low), ready=ready, need=need)
+            st = dict(surplus=list(surplus), deficit=list(deficit), low=list(low), ready=ready, need=need,
+                      have=list(have), dead=dead)
             free = {v: 0.0 for v in vans}
             pos = {v: vans[v].zone for v in vans}
             count = {v: 0 for v in vans}
@@ -641,7 +755,8 @@ class Sim:
                 best = None
                 for v in vans:
                     first = dist[pos[v]][s]
-                    if count[v] >= c.max_jobs_per_van or first is None or (vans[v].node, s) in self.blocked \
+                    origin_node = vans[v].node if count[v] == 0 else self.w.zone_nodes[pos[v]]
+                    if count[v] >= c.max_jobs_per_van or first is None or (origin_node, s) in self.blocked \
                             or (s, d) in self.blocked:
                         continue
                     km = first + dist[s][d]
@@ -652,10 +767,14 @@ class Sim:
                     continue
                 finish, v, km, work = best
                 cost = c.van_cost_multiplier * (c.van_km_cost * km + c.van_minute_cost * work)
-                net = self.unit_value * q - cost
+                net = self.gain(kind, s, d, q, st, forecast) - cost
                 if net <= 0:           # uneconomic job: leave it out (empty plan stays possible)
                     continue
                 take(kind, s, d, q, st)
+                if kind != 'collect':
+                    st['have'][d] += q
+                    if kind == 'relocate':
+                        st['have'][s] -= q
                 free[v], pos[v] = finish, d
                 count[v] += 1
                 plan[v].append(dict(kind=kind, src=s, dst=d, qty=q))
@@ -680,7 +799,10 @@ class Sim:
         best_plan, best_score = decode(order)
         if c.method == 'sa' and len(order) > 1 and best_score > 0:
             rng = random.Random(f'{c.seed}:{self.epoch}')
-            current, score, temperature = order[:], best_score, max(1.0, abs(best_score) * 0.05)
+            # temperature follows the cost scale: in task mode the unit reward is a lexicographic constant
+            units = sum(j['qty'] for jobs in best_plan.values() for j in jobs)
+            scale = abs(best_score - units * self.unit_value) if c.mode == 'task' else abs(best_score)
+            current, score, temperature = order[:], best_score, max(1.0, scale * 0.05)
             for _ in range(c.iterations):
                 cand = current[:]
                 i, j = rng.sample(range(len(cand)), 2)
@@ -713,6 +835,9 @@ class Sim:
                 van.km += km
                 van.minutes += horizon - t0
                 van.leg['move']['distance_km'] += km
+        for van in self.vans:
+            if van.service and van.service[0] < horizon:
+                van.minutes += min(horizon, van.service[1]) - van.service[0]
         for s in self.depot_charging:
             started, soc0 = s.charge_from
             span = c.charge_minutes * (1 - soc0)
@@ -758,7 +883,7 @@ class Sim:
                        collected=v.collected, finished_at=r(v.finished_at) if v.finished_at is not None else None,
                        stops=v.stops) for v in self.vans]
         return dict(metrics=metrics, frames=self.frames, moves=self.moves, route_sheets=sheets, events=self.events,
-                    initial_scooters=self.initial_audit, final_scooters=[self.audit(s) for s in self.scooters],
+                    initial_scooters=self.initial_audit, final_scooters=[self.audit(s, horizon) for s in self.scooters],
                     depot_releases=self.releases)
 
 
@@ -796,7 +921,7 @@ def weights(bundle, kind, clock_hours):
 
 
 def make_world(bundle, date, mode='task', period='morning', fleet_size=175, days=1, environment_seed=2026,
-               reserve=RESERVE, battery=False):
+               reserve=RESERVE, battery=False, target_model='forecast'):
     """Build a deterministic World. Targets use training profiles only."""
     dates = bundle['dates']
     index = dates.index(date)
@@ -818,14 +943,26 @@ def make_world(bundle, date, mode='task', period='morning', fleet_size=175, days
                      requests=[], **base)
     city = fleet_size - reserve
     initial = largest_remainder(bundle['initial'], city)
-    schedule = []
+    schedule, forecast = [], []
+    scale = fleet_size / bundle['manifest']['source_initial']
+    rows = bundle['profiles']['weekday']['pickups']
     for k in range(24 * days):
         h = (7 + k) % 24
-        schedule.append((k * 60, largest_remainder(weights(bundle, 'pickups', hours(h + 1, h + 3)), city)))
+        window = hours(h + 1, h + 3)
+        # expected pickups of the next two hours at fleet scale (training profile only)
+        expected = [scale * sum(rows[x][z] for x in window) for z in range(len(rows[0]))]
+        forecast.append((k * 60, expected))
+        if target_model == 'forecast':   # rounded expectation plus a 0.25 safety buffer, no fleet-sum constraint
+            schedule.append((k * 60, [int(e + 0.75) for e in expected]))
+        elif target_model == 'fleet':    # legacy: spread the whole city fleet by expected demand every hour
+            schedule.append((k * 60, largest_remainder(weights(bundle, 'pickups', window), city)))
+        else:
+            raise ValueError('Unknown target model')
     rng = random.Random(f'{environment_seed}:requests')
     keep = fleet_size / bundle['manifest']['source_initial']
     low, high = index * 1440, (index + days) * 1440
     requests = [[r[0], r[1] - low, r[2], r[3], r[4], r[5]] for r in bundle['requests']
                 if low <= r[1] < high and rng.random() < keep]
     return World(initial=initial, target_schedule=schedule, horizon=1440 * days, requests=requests,
-                 depot_stock=reserve, start_hour=7, **base)
+                 depot_stock=reserve, start_hour=7,
+                 forecast_schedule=forecast if target_model == 'forecast' else None, **base)

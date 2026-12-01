@@ -819,10 +819,73 @@ class Sim:
             p = job['pairs'][pi]
             if p['qty'] <= 0:
                 continue
-            if kind == 'drop' and p['loaded'] or kind == 'pick' and not p['loaded'] and \
-                    len(van.cargo) + p['qty'] <= self.c.capacity:
+            if kind == 'drop' and p['loaded']:
                 out.append(m)
+            elif kind == 'pick' and not p['loaded'] and self.tour_profile_ok(
+                    van, [job['stops'][m]] + job['stops'][job['k']:m] + job['stops'][m + 1:]):
+                out.append(m)               # only if the REMAINING order, started with this pickup, never overloads
         return out
+
+    def tour_profile_ok(self, van, order):
+        """Simulate the load of the van over `order` from the units actually aboard: a pickup adds its quantity, a drop
+        unloads everything aboard destined to that zone (aggregated per destination). True if never above capacity.
+        Conservative: it assumes every drop in the order can be reached."""
+        job, aboard = van.job, {}
+        for s in van.cargo:
+            aboard[van.dest[s.id]] = aboard.get(van.dest[s.id], 0) + 1
+        load = len(van.cargo)
+        for kind, pi in order:
+            p = job['pairs'][pi]
+            if p['qty'] <= 0 or kind == 'pick' and p['loaded']:
+                continue
+            if kind == 'pick':
+                load += p['qty']
+                aboard[p['dst']] = aboard.get(p['dst'], 0) + p['qty']
+                if load > self.c.capacity:
+                    return False
+            else:
+                load -= aboard.pop(p['dst'], 0)
+        return True
+
+    def tour_postpone_or_clamp_commit(self, van, group):
+        """Last line of defence at loading time: never exceed the capacity, clamp the units that do not fit."""
+        free = self.c.capacity - len(van.cargo)
+        for q in group:
+            take = max(0, min(q['qty'], free))
+            for s in q['ids'][take:]:
+                if s.reserved == van.id:
+                    s.reserved = None
+            q['ids'], free = q['ids'][:take], free - take
+            if take < q['qty']:
+                self.log('job_clamped', f'Фургон {van.id}: по вместимости загружено {take} из {q["qty"]}', truck_id=van.id)
+            q['qty'] = take
+
+    def tour_postpone_or_clamp(self, van, group):
+        """The pickups of this zone do not fit in the free capacity (ONE shared budget for the whole group).
+        First choice: move them (with their drops) to the end of the outing, once, after the drops have freed room;
+        otherwise load only what fits: the quantity of the pairs is clamped in order, surplus units are released."""
+        job, c = van.job, self.c
+        free = c.capacity - len(van.cargo)
+        movable = [q for q in group if not q.get('postponed')]
+        if movable and any(pi_p['loaded'] for pi_p in job['pairs']):
+            for q in movable:
+                q['postponed'] = True
+                idx = job['pairs'].index(q)
+                tail = [x for x in job['stops'][job['k']:] if x[1] == idx]
+                job['stops'][job['k']:] = [x for x in job['stops'][job['k']:] if x[1] != idx]
+                job['stops'].extend(tail)               # pickup and then its drop, at the end
+            self.log('tour_pick_postponed', f'Фургон {van.id}: погрузка в районе {group[0]["src"]} отложена (нет места)',
+                     truck_id=van.id)
+            return
+        for q in group:
+            take = max(0, min(q['qty'], free))
+            for s in q['ids'][take:]:
+                if s.reserved == van.id:
+                    s.reserved = None
+            q['ids'], free = q['ids'][:take], free - take
+            if take < q['qty']:
+                self.log('job_clamped', f'Фургон {van.id}: по вместимости загружено {take} из {q["qty"]}', truck_id=van.id)
+            q['qty'] = take
 
     def tour_recover(self, van):
         """The next stop of the outing cannot be reached from the node where the van physically stands.
@@ -909,6 +972,17 @@ class Sim:
                 job['k'] += len(group)
                 self.tour_next(van)
                 return
+            if sum(q['qty'] for q in live) > self.c.capacity - len(van.cargo):    # one shared budget, before the service
+                before = list(job['stops'])
+                self.tour_postpone_or_clamp(van, live)
+                if job['stops'] != before:
+                    self.tour_next(van)             # postponed: the next stop of the (re-ordered) outing
+                    return
+                live = [q for q in live if q['qty'] > 0]
+                if not live:
+                    job['k'] += len(group)
+                    self.tour_next(van)
+                    return
             self.service(van, sum(q['qty'] for q in live), lambda: self.tour_picked(van, group), pick=live)
         else:
             van.zone = p['dst']
@@ -941,8 +1015,11 @@ class Sim:
 
     def tour_picked(self, van, group):
         total = 0
-        for p in group:
-            if p['qty'] <= 0 or not self.tour_check_pick(van, p):   # revalidate at the end of the service
+        live = [p for p in group if p['qty'] > 0 and self.tour_check_pick(van, p)]   # revalidate after the service
+        if sum(p['qty'] for p in live) > self.c.capacity - len(van.cargo):           # capacity at the physical commit
+            self.tour_postpone_or_clamp_commit(van, live)
+        for p in live:
+            if p['qty'] <= 0:
                 continue
             for s in p['ids']:
                 self.zone_scooters[p['src']].remove(s)

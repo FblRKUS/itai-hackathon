@@ -1,0 +1,943 @@
+{
+ "label": "SYNTHETIC deterministic stress fixture; not Minneapolis data and not a benchmark result",
+ "fixture": {
+  "scooters": 6,
+  "charging_places": 2,
+  "charge_minutes": 60,
+  "horizon": 600,
+  "start_soc": 0.0,
+  "nominal_range_km": 50,
+  "requests": [
+   [
+    "r_before",
+    5,
+    5,
+    1,
+    1,
+    3
+   ],
+   [
+    "r_after1",
+    400,
+    5,
+    1,
+    1,
+    5
+   ],
+   [
+    "r_after2",
+    420,
+    5,
+    1,
+    1,
+    5
+   ]
+  ],
+  "unit_value_planning": 60,
+  "why": "historical Minneapolis slice at 50 km range rarely needs charging; this isolates the cycle"
+ },
+ "none": {
+  "metrics": {
+   "requests": 3,
+   "served": 0,
+   "unserved": 3,
+   "service_rate": 0.0,
+   "empty_blocked": 0,
+   "energy_blocked": 3,
+   "maintenance_blocked": 0,
+   "initial_scooters": 6,
+   "relocated": 0,
+   "collected": 0,
+   "deployed": 0,
+   "charged": 0,
+   "distance_km": 0.0,
+   "vehicle_minutes": 0.0,
+   "constraint_violations": 0,
+   "remaining_imbalance": 6,
+   "completed": null,
+   "makespan_minutes": null,
+   "replans": 0,
+   "revenue": 0.0,
+   "van_cost": 0.0,
+   "charging_cost": 0.0,
+   "operating_profit": 0.0,
+   "energy_penalty": 300,
+   "terminal_return_cost": 0.0,
+   "objective": -300.0
+  }
+ },
+ "greedy": {
+  "metrics": {
+   "requests": 3,
+   "served": 2,
+   "unserved": 1,
+   "service_rate": 0.6667,
+   "empty_blocked": 0,
+   "energy_blocked": 1,
+   "maintenance_blocked": 0,
+   "initial_scooters": 6,
+   "relocated": 0,
+   "collected": 6,
+   "deployed": 6,
+   "charged": 6,
+   "distance_km": 30.0,
+   "vehicle_minutes": 104.0,
+   "constraint_violations": 0,
+   "remaining_imbalance": 0,
+   "completed": null,
+   "makespan_minutes": null,
+   "replans": 0,
+   "revenue": 4.0,
+   "van_cost": 105.6,
+   "charging_cost": 6.0,
+   "operating_profit": -107.6,
+   "energy_penalty": 100,
+   "terminal_return_cost": 68.31,
+   "objective": -275.91
+  },
+  "verification": {
+   "conservation_every_frame": true,
+   "queue_when_places_busy": true,
+   "no_instant_energy": true,
+   "soc_rise_bounded_by_places": true,
+   "charging_cost_equals_added_energy": true,
+   "released_only_full_and_after_charge": true,
+   "next_rental_from_released_unit": true,
+   "rented_after_release": true
+  },
+  "scooters": [
+   {
+    "id": "s000",
+    "soc_start": 0.0,
+    "charge_complete": 101.0,
+    "charge_start": 41.0,
+    "release_minute": 102.5,
+    "release_soc": 1.0,
+    "final_soc": 0.899968,
+    "final_health": 0.999683,
+    "final_km": 5.0,
+    "final_state": "zone",
+    "cycles": 1
+   },
+   {
+    "id": "s001",
+    "soc_start": 0.0,
+    "charge_complete": 101.0,
+    "charge_start": 41.0,
+    "release_minute": 102.5,
+    "release_soc": 1.0,
+    "final_soc": 1.0,
+    "final_health": 0.999579,
+    "final_km": 0.0,
+    "final_state": "zone",
+    "cycles": 1
+   },
+   {
+    "id": "s002",
+    "soc_start": 0.0,
+    "charge_complete": 161.0,
+    "charge_start": 101.0,
+    "release_minute": 162.5,
+    "release_soc": 1.0,
+    "final_soc": 0.899971,
+    "final_health": 0.999715,
+    "final_km": 5.0,
+    "final_state": "zone",
+    "cycles": 1
+   },
+   {
+    "id": "s003",
+    "soc_start": 0.0,
+    "charge_complete": 161.0,
+    "charge_start": 101.0,
+    "release_minute": 162.5,
+    "release_soc": 1.0,
+    "final_soc": 1.0,
+    "final_health": 0.999525,
+    "final_km": 0.0,
+    "final_state": "zone",
+    "cycles": 1
+   },
+   {
+    "id": "s004",
+    "soc_start": 0.0,
+    "charge_complete": 221.0,
+    "charge_start": 161.0,
+    "release_minute": 222.5,
+    "release_soc": 1.0,
+    "final_soc": 1.0,
+    "final_health": 0.999117,
+    "final_km": 0.0,
+    "final_state": "zone",
+    "cycles": 1
+   },
+   {
+    "id": "s005",
+    "soc_start": 0.0,
+    "charge_complete": 221.0,
+    "charge_start": 161.0,
+    "release_minute": 222.5,
+    "release_soc": 1.0,
+    "final_soc": 1.0,
+    "final_health": 0.999359,
+    "final_km": 0.0,
+    "final_state": "zone",
+    "cycles": 1
+   }
+  ],
+  "depot_arrivals": [
+   41.0
+  ],
+  "releases": [
+   {
+    "minute": 102.5,
+    "id": "s000",
+    "soc": 1.0,
+    "truck_id": 0
+   },
+   {
+    "minute": 102.5,
+    "id": "s001",
+    "soc": 1.0,
+    "truck_id": 0
+   },
+   {
+    "minute": 162.5,
+    "id": "s002",
+    "soc": 1.0,
+    "truck_id": 1
+   },
+   {
+    "minute": 162.5,
+    "id": "s003",
+    "soc": 1.0,
+    "truck_id": 1
+   },
+   {
+    "minute": 222.5,
+    "id": "s004",
+    "soc": 1.0,
+    "truck_id": 2
+   },
+   {
+    "minute": 222.5,
+    "id": "s005",
+    "soc": 1.0,
+    "truck_id": 2
+   }
+  ],
+  "moves": [
+   {
+    "truck_id": 0,
+    "action": "reposition",
+    "departure": 0,
+    "arrival": 18.0,
+    "quantity": 0,
+    "distance_km": 6.0
+   },
+   {
+    "truck_id": 0,
+    "action": "collect",
+    "departure": 20.5,
+    "arrival": 38.5,
+    "quantity": 6,
+    "distance_km": 6.0
+   },
+   {
+    "truck_id": 0,
+    "action": "reposition",
+    "departure": 101.0,
+    "arrival": 101.0,
+    "quantity": 0,
+    "distance_km": 0.0
+   },
+   {
+    "truck_id": 0,
+    "action": "deploy",
+    "departure": 102.5,
+    "arrival": 120.5,
+    "quantity": 2,
+    "distance_km": 6.0
+   },
+   {
+    "truck_id": 1,
+    "action": "reposition",
+    "departure": 161.0,
+    "arrival": 161.0,
+    "quantity": 0,
+    "distance_km": 0.0
+   },
+   {
+    "truck_id": 1,
+    "action": "deploy",
+    "departure": 162.5,
+    "arrival": 180.5,
+    "quantity": 2,
+    "distance_km": 6.0
+   },
+   {
+    "truck_id": 2,
+    "action": "reposition",
+    "departure": 221.0,
+    "arrival": 221.0,
+    "quantity": 0,
+    "distance_km": 0.0
+   },
+   {
+    "truck_id": 2,
+    "action": "deploy",
+    "departure": 222.5,
+    "arrival": 240.5,
+    "quantity": 2,
+    "distance_km": 6.0
+   }
+  ],
+  "timeline": [
+   {
+    "minute": 0.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.0
+   },
+   {
+    "minute": 15.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.0
+   },
+   {
+    "minute": 30.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     0
+    ],
+    "in_vans": 6,
+    "in_rides": 0,
+    "mean_soc": 0.0
+   },
+   {
+    "minute": 45.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 4
+    },
+    "stock": [
+     0,
+     0
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.022222
+   },
+   {
+    "minute": 60.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 4
+    },
+    "stock": [
+     0,
+     0
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.105556
+   },
+   {
+    "minute": 75.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 4
+    },
+    "stock": [
+     0,
+     0
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.188889
+   },
+   {
+    "minute": 90.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 4
+    },
+    "stock": [
+     0,
+     0
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.272222
+   },
+   {
+    "minute": 105.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 2
+    },
+    "stock": [
+     0,
+     0
+    ],
+    "in_vans": 2,
+    "in_rides": 0,
+    "mean_soc": 0.355556
+   },
+   {
+    "minute": 120.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 2
+    },
+    "stock": [
+     0,
+     0
+    ],
+    "in_vans": 2,
+    "in_rides": 0,
+    "mean_soc": 0.438889
+   },
+   {
+    "minute": 135.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 2
+    },
+    "stock": [
+     0,
+     2
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.522222
+   },
+   {
+    "minute": 150.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 2
+    },
+    "stock": [
+     0,
+     2
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.605556
+   },
+   {
+    "minute": 165.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     2
+    ],
+    "in_vans": 2,
+    "in_rides": 0,
+    "mean_soc": 0.688889
+   },
+   {
+    "minute": 180.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     2
+    ],
+    "in_vans": 2,
+    "in_rides": 0,
+    "mean_soc": 0.772222
+   },
+   {
+    "minute": 195.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     4
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.855556
+   },
+   {
+    "minute": 210.0,
+    "depot": {
+     "ready": 0,
+     "charging": 2,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     4
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.938889
+   },
+   {
+    "minute": 225.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     4
+    ],
+    "in_vans": 2,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 240.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     4
+    ],
+    "in_vans": 2,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 255.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 270.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 285.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 300.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 315.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 330.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 345.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 360.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 375.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 390.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 1.0
+   },
+   {
+    "minute": 405.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.983329
+   },
+   {
+    "minute": 420.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     5
+    ],
+    "in_vans": 0,
+    "in_rides": 1,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 435.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 450.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 465.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 480.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 495.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 510.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 525.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 540.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 555.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 570.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 585.0,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   },
+   {
+    "minute": 600,
+    "depot": {
+     "ready": 0,
+     "charging": 0,
+     "queued": 0
+    },
+    "stock": [
+     0,
+     6
+    ],
+    "in_vans": 0,
+    "in_rides": 0,
+    "mean_soc": 0.966657
+   }
+  ]
+ },
+ "greedy_default_unit_value": {
+  "metrics": {
+   "requests": 3,
+   "served": 0,
+   "unserved": 3,
+   "service_rate": 0.0,
+   "empty_blocked": 0,
+   "energy_blocked": 3,
+   "maintenance_blocked": 0,
+   "initial_scooters": 6,
+   "relocated": 0,
+   "collected": 0,
+   "deployed": 0,
+   "charged": 0,
+   "distance_km": 0.0,
+   "vehicle_minutes": 0.0,
+   "constraint_violations": 0,
+   "remaining_imbalance": 6,
+   "completed": null,
+   "makespan_minutes": null,
+   "replans": 0,
+   "revenue": 0.0,
+   "van_cost": 0.0,
+   "charging_cost": 0.0,
+   "operating_profit": 0.0,
+   "energy_penalty": 300,
+   "terminal_return_cost": 0.0,
+   "objective": -300.0
+  }
+ }
+}

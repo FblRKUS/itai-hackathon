@@ -12,6 +12,7 @@ import {
   trafficLevel,
   validateRun,
   DEFAULT_REQUEST,
+  energyRefusals,
 } from "./lib";
 import type { DFrame, DMove } from "./types";
 
@@ -146,5 +147,18 @@ describe("метрики operations", () => {
     const run = validateRun({ results: { none: ops, greedy: ops, sa: ops } });
     expect(run.results.sa.metrics.completed).toBeNull();
     expect(run.results.sa.metrics.makespan_minutes).toBeNull();
+  });
+});
+
+describe("return_to_depot и отказы по энергии", () => {
+  it("по умолчанию запрос включает return_to_depot: true и сериализуется в JSON", () => {
+    const r = normalizeRequest(DEFAULT_REQUEST, WEEK);
+    expect(JSON.parse(JSON.stringify(r)).return_to_depot).toBe(true);
+    expect(normalizeRequest({ ...DEFAULT_REQUEST, return_to_depot: false }, WEEK).return_to_depot).toBe(false);
+  });
+  it("энергетические отказы = energy + maintenance, поле может отсутствовать", () => {
+    expect(energyRefusals({ energy_blocked: 4, maintenance_blocked: 3 })).toBe(7);
+    expect(energyRefusals({ energy_blocked: 4 })).toBe(4);
+    expect(energyRefusals({ energy_blocked: 4, maintenance_blocked: null })).toBe(4);
   });
 });

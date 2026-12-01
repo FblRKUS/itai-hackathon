@@ -48,6 +48,7 @@ export const DEFAULT_REQUEST: RunRequest = {
   charge_minutes: 240,
   van_cost_multiplier: 1.5,
   return_weight: 1.1,
+  return_to_depot: true,
   closures: [],
 };
 
@@ -234,3 +235,7 @@ export function validateRun(data: unknown): DispatchRun {
   }
   return run;
 }
+
+/** Отказы из-за энергии: энергия + самокаты, собранные на зарядку, но ещё не заменённые. */
+export const energyRefusals = (m: { energy_blocked: number; maintenance_blocked?: number | null }) =>
+  m.energy_blocked + (m.maintenance_blocked ?? 0);

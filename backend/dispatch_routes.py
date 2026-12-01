@@ -40,16 +40,20 @@ def verify_trace(world, config, result, tol=1e-3):
             if st['action'] in ('pickup', 'dropoff') and st['zone'] != here:
                 bad.append(f"van {sheet['truck_id']}: {st['action']} in zone {st['zone']} at minute {st['minute']} "
                            f"but the van is in zone {here}")
-            if any(x['departure'] + tol < st['minute'] < (x['arrival'] if x['arrival'] is not None else math.inf) - tol
-                   for x in mv):
+            # an aborted leg (arrival None) ends where the next leg of this van starts; the last one never ended
+            ends = [x['arrival'] if x['arrival'] is not None else (mv[i + 1]['departure'] if i + 1 < len(mv) else math.inf)
+                    for i, x in enumerate(mv)]
+            if any(x['departure'] + tol < st['minute'] < e - tol for x, e in zip(mv, ends)):
                 bad.append(f"van {sheet['truck_id']}: stop at minute {st['minute']} while moving")
         end, zone_at = 0.0, world.depot
         for x in mv:
-            if x['departure'] < end - tol or x['origin'] != zone_at:
+            # after an aborted leg the van stands at an unrecorded mid-graph node: only the time order is checkable
+            if x['departure'] < end - tol or (zone_at is not None and x['origin'] != zone_at):
                 bad.append(f"van {sheet['truck_id']}: move {x['id']} is not contiguous")
             if x['arrival'] is not None:
-                end = x['arrival']
-            zone_at = x['destination']
+                end, zone_at = x['arrival'], x['destination']
+            else:
+                end, zone_at = x['departure'], None
         if not math.isclose(sum(x['distance_km'] for x in mv), sheet['distance_km'], abs_tol=1e-2):
             bad.append(f"van {sheet['truck_id']}: distance differs from the sum of moves")
         if sheet['stops'] and load != result['frames'][-1]['trucks'][sheet['truck_id']]['load']:

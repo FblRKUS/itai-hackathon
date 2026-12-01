@@ -274,7 +274,7 @@ export default function DispatchApp() {
                   <li key={t.id}>
                     <i style={{ background: TRUCK_COLORS[t.id % TRUCK_COLORS.length] }} />
                     <b>Фургон {t.id + 1}</b> {t.status} · {t.load === 0 ? "пусто 0" : t.load}/10
-                    {t.next_road_id && <small> · дальше {t.next_road_id}</small>}
+                    {t.next_road_id && <small> · проезжает сейчас {t.next_road_id}</small>}
                   </li>
                 ))}
               </ul>

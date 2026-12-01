@@ -102,10 +102,35 @@ describe("кадры и перекрытия", () => {
       { departure: 20, arrival: 30, path: [[2, 0], [3, 0]] },
     ],
   };
-  it("кандидаты: ближайшая дорога первой, пройденные исключены", () => {
+  it("кандидаты: пройденный сегмент исключён, предстоящий первым, занятый сейчас — последним", () => {
     const list = closureCandidates(frame(12), [move], 12);
-    expect(list.map((c) => c.road_id)).toEqual(["r2", "r3"]);
-    expect(list[0].kind).toBe("next");
+    expect(list.map((c) => [c.road_id, c.kind])).toEqual([["r3", "route"], ["r2", "current"]]);
+    // в момент 25 r1 и r2 пройдены, r3 уже занята: предстоящих нет
+    expect(closureCandidates({ ...frame(25), trucks: [{ ...frame(25).trucks[0], next_road_id: "r3" }] }, [move], 25).map((c) => [c.road_id, c.kind])).toEqual([["r3", "current"]]);
+  });
+  it("общая дорога сохраняется за каждым фургоном; повтор внутри фургона схлопывается", () => {
+    const seg = (d: number, a: number) => ({ departure: d, arrival: a, path: [[0, 0], [1, 0]] as [number, number][] });
+    const shared = (id: string, truck: number, roads: string[], dep: number): DMove => ({
+      ...move, id, truck_id: truck, departure: dep, arrival: dep + 30, roads, segments: roads.map((_, i) => seg(dep + 10 * i, dep + 10 * i + 10)),
+    });
+    const moves = [shared("a", 0, ["x", "y"], 100), shared("b", 1, ["x", "z", "x"], 100), shared("c", 1, ["x"], 200)];
+    const list = closureCandidates(undefined, moves, 0);
+    expect(list.map((c) => `${c.truck_id}|${c.road_id}`)).toEqual(["0|x", "0|y", "1|x", "1|z"]);
+    expect(filterCandidates(list, "", 1).shown.map((c) => c.road_id)).toEqual(["x", "z"]);
+    expect(filterCandidates(list, "x", 0).shown).toHaveLength(1);
+    // для карты/закрытия ID по-прежнему уникальны
+    expect(new Set(list.map((c) => c.road_id)).size).toBe(3);
+  });
+  it("занятое сейчас ребро без timed-сегментов тоже помечено current и не дублируется", () => {
+    const flat: DMove = { ...move, segments: undefined, departure: 0 };
+    const list = closureCandidates(frame(12), [flat], 12);
+    expect(list.map((c) => [c.road_id, c.kind])).toEqual([["r1", "route"], ["r3", "route"], ["r2", "current"]]);
+  });
+  it("весь список общих дорог остаётся стабильным и ограниченным при фильтре", () => {
+    const list = Array.from({ length: 60 }, (_, i) => [0, 1].map((t) => ({ road_id: `s${i}`, truck_id: t, kind: "route" as const }))).flat();
+    expect(filterCandidates(list, "", 1)).toMatchObject({ total: 60 });
+    expect(filterCandidates(list, "", 1).shown).toHaveLength(CANDIDATE_LIMIT);
+    expect(filterCandidates(list, "s7", 1).shown.map((c) => c.road_id)).toEqual(["s7"]);
   });
   it("геометрия дорог берётся из выровненных segments", () => {
     expect(roadGeometry([], [move]).get("r3")).toEqual([[2, 0], [3, 0]]);
@@ -117,7 +142,7 @@ describe("кадры и перекрытия", () => {
     expect(moveStatus(move, 30)).toBe("done");
     expect(moveStatus(move, 12)).toBe("active");
     // пройденный сегмент r1 исключён, непройденные остаются, хотя arrival этапа неизвестен
-    expect(closureCandidates(frame(12), [open], 12).map((c) => c.road_id)).toEqual(["r2", "r3"]);
+    expect(closureCandidates(frame(12), [open], 12).map((c) => c.road_id)).toEqual(["r3", "r2"]);
     // без segments все дороги этапа — кандидаты
     expect(closureCandidates(undefined, [{ ...open, segments: undefined }], 100).map((c) => c.road_id)).toEqual(["r1", "r2", "r3"]);
   });
@@ -157,6 +182,15 @@ describe("метрики operations", () => {
   });
 });
 
+describe("вес возврата", () => {
+  it("значение веса не меняется при смене режима и явном выборе возврата", () => {
+    for (const mode of ["task", "operations"] as const) {
+      const r = normalizeRequest({ ...DEFAULT_REQUEST, mode, return_weight: 0.8, return_to_depot: true }, WEEK);
+      expect([r.return_weight, r.return_to_depot]).toEqual([0.8, true]);
+    }
+  });
+});
+
 describe("return_to_depot: умолчание API и явный выбор", () => {
   const norm = (r: Partial<typeof DEFAULT_REQUEST>) => normalizeRequest({ ...DEFAULT_REQUEST, ...r }, WEEK).return_to_depot;
   it("без выбора — как у API: task выкл., operations вкл.", () => {
@@ -193,7 +227,7 @@ describe("границы перекрытия", () => {
 });
 
 describe("выбор дороги", () => {
-  const list = Array.from({ length: 100 }, (_, i) => ({ road_id: `road-${i}`, truck_id: i % 3, kind: i === 0 ? ("next" as const) : ("route" as const) }));
+  const list = Array.from({ length: 100 }, (_, i) => ({ road_id: `road-${i}`, truck_id: i % 3, kind: i === 0 ? ("current" as const) : ("route" as const) }));
   it("ограничивает длинный список и сообщает общее число", () => {
     const r = filterCandidates(list, "", null);
     expect([r.shown.length, r.total]).toEqual([CANDIDATE_LIMIT, 100]);

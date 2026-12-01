@@ -178,36 +178,48 @@ export function trafficLevel(hour: number): { level: 0 | 1 | 2; label: string; f
   return { level: 0, label: "Вне пика ×1", factor: 1 };
 }
 
-export type ClosureCandidate = { road_id: string; truck_id: number; kind: "next" | "route" };
+/**
+ * Одна запись на пару (фургон, дорога): общая дорога остаётся у каждого фургона, который по ней поедет.
+ * current — ребро, на котором фургон находится сейчас (backend: truck.next_road_id = занятое ребро);
+ * route — участок, в который фургон ещё не въехал.
+ */
+export type ClosureCandidate = { road_id: string; truck_id: number; kind: "current" | "route" };
+export const candidateKey = (c: Pick<ClosureCandidate, "road_id" | "truck_id">) => `${c.truck_id}|${c.road_id}`;
 
 /**
- * Дороги, которые ещё предстоит проехать фургонам: ближайшая (frame.trucks[].next_road_id)
- * и остаток маршрута из moves[].roads. Уже пройденные сегменты исключаются, если они заданы.
+ * Дороги фургонов для перекрытия: сначала ещё не пройденные и не начатые участки по времени
+ * (moves[].segments, если выровнены с roads), затем занятое сейчас ребро. Пройденные исключаются.
  */
 export function closureCandidates(frame: DFrame | undefined, moves: DMove[], minute: number): ClosureCandidate[] {
-  const out: ClosureCandidate[] = [];
-  const seen = new Set<string>();
-  const add = (road_id: string | null | undefined, truck_id: number, kind: ClosureCandidate["kind"]) => {
-    if (!road_id || seen.has(road_id)) return;
-    seen.add(road_id);
-    out.push({ road_id, truck_id, kind });
+  const future = new Map<string, ClosureCandidate>();
+  const current = new Map<string, ClosureCandidate>();
+  const put = (map: Map<string, ClosureCandidate>, road_id: string, truck_id: number, kind: ClosureCandidate["kind"]) => {
+    const c = { road_id, truck_id, kind };
+    if (!map.has(candidateKey(c))) map.set(candidateKey(c), c);
   };
-  for (const truck of frame?.trucks ?? []) add(truck.next_road_id, truck.id, "next");
-  const ids = new Set((frame?.trucks ?? []).map((t) => t.id));
-  for (const move of moves) ids.add(move.truck_id);
+  const occupied = new Map<number, string>();
+  for (const truck of frame?.trucks ?? []) if (truck.next_road_id) occupied.set(truck.id, truck.next_road_id);
+  const ids = new Set([...(frame?.trucks ?? []).map((t) => t.id), ...moves.map((m) => m.truck_id)]);
   for (const id of [...ids].sort((a, b) => a - b)) {
     const upcoming = moves
       .filter((m) => m.truck_id === id && (m.arrival == null || m.arrival > minute))
       .sort((a, b) => a.departure - b.departure);
     for (const move of upcoming) {
-      const aligned = move.segments && move.segments.length === move.roads.length;
+      const aligned = !!move.segments && move.segments.length === move.roads.length;
       move.roads.forEach((road, i) => {
-        if (aligned && move.segments![i].arrival <= minute) return;
-        add(road, id, "route");
+        if (aligned) {
+          const seg = move.segments![i];
+          if (seg.arrival <= minute) return; // пройден
+          if (seg.departure <= minute) return put(current, road, id, "current");
+        } else if (move.departure <= minute && road === occupied.get(id)) return put(current, road, id, "current");
+        put(future, road, id, "route");
       });
     }
+    const road = occupied.get(id);
+    if (road) put(current, road, id, "current");
   }
-  return out;
+  // участок, ещё предстоящий в маршруте, важнее: он закрывается до въезда
+  return [...future.values(), ...[...current].filter(([k]) => !future.has(k)).map(([, c]) => c)];
 }
 
 export function activeClosures(closures: Closure[], minute: number): Closure[] {

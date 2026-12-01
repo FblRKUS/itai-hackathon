@@ -6,6 +6,7 @@ import {
   PERIOD_LABEL,
   TRUCK_COLORS,
   CANDIDATE_LIMIT,
+  candidateKey,
   dateLabel,
   effectiveReturn,
   energyRefusals,
@@ -168,6 +169,8 @@ export function Controls(p: {
           <input type="checkbox" checked={effectiveReturn(req)} onChange={(e) => set("return_to_depot", e.target.checked)} />
           Предпочитать возврат в депо
         </label>
+        <Range id="dv-return" label="Вес возврата в депо" unit="×" min={0} max={3} step={0.1} value={req.return_weight} onChange={(v) => set("return_weight", v)} />
+        <p className="field-help dv-help">Вес ≤ 1: возврат не выгоднее остановки, и фургон может предпочесть остаться на месте; чтобы возврат влиял на маршрут, нужен вес больше 1. Значение общее для обоих режимов и не сбрасывается при смене режима.</p>
         <p className="field-help dv-help">Мягкая цель: возврат не обязателен, учитываем затраты и оставшееся время. {req.return_to_depot == null ? `Сейчас — умолчание API для режима «${operations ? "Операции" : "Задача на слот"}»: ${operations ? "включено" : "выключено"}.` : "Значение выбрано вручную и сохраняется при смене режима."}</p>
 
         {operations && (
@@ -184,7 +187,6 @@ export function Controls(p: {
               </>
             )}
             <Range id="dv-cost" label="Множитель стоимости фургона" unit="×" min={1} max={3} step={0.1} value={req.van_cost_multiplier} onChange={(v) => set("van_cost_multiplier", v)} />
-            <Range id="dv-return" label="Вес возврата в депо к концу смены" unit="×" min={0} max={3} step={0.1} value={req.return_weight} onChange={(v) => set("return_weight", v)} />
           </>
         )}
 
@@ -460,7 +462,7 @@ export function ClosurePanel(p: {
       <p className="field-help dv-help">
         Событие добавляется на текущую минуту ({p.minuteLabel}) и пересчитывается тем же seed: прошлое остаётся, меняется будущее. Это перерасчёт на сервере по запросу, а не поток событий в реальном времени.
       </p>
-      <label className="field-label" htmlFor={selectId}>Дорога на пути фургонов<span>{p.candidates.length} впереди</span></label>
+      <label className="field-label" htmlFor={selectId}>Дорога на пути фургонов<span>{new Set(p.candidates.map((c) => c.road_id)).size} дорог впереди</span></label>
       <div className="dv-pair">
         <input id={selectId} type="search" className="dv-select" placeholder="ID дороги" value={query} disabled={p.busy || !p.candidates.length} onChange={(e) => setQuery(e.target.value)} />
         <select className="dv-select" aria-label="Фильтр по фургону" value={truck ?? ""} disabled={p.busy || !p.candidates.length} onChange={(e) => setTruck(e.target.value === "" ? null : +e.target.value)}>
@@ -472,9 +474,9 @@ export function ClosurePanel(p: {
       {p.candidates.length ? (
         <ul className="dv-roads" aria-label="Предстоящие дороги фургонов">
           {shown.map((c) => (
-            <li key={c.road_id}>
+            <li key={candidateKey(c)}>
               <button type="button" aria-pressed={p.picked === c.road_id} className={p.picked === c.road_id ? "active" : ""} disabled={p.busy} onClick={() => p.setPicked(c.road_id)}>
-                Фургон {vanNo(c.truck_id)} · {c.road_id}{c.kind === "next" ? " · ближайшая" : ""}
+                Фургон {vanNo(c.truck_id)} · {c.road_id}{c.kind === "current" ? " · проезжает сейчас" : ""}
               </button>
             </li>
           ))}
@@ -482,6 +484,9 @@ export function ClosurePanel(p: {
         </ul>
       ) : (
         <p className="field-help dv-help">Нет предстоящих дорог. Выберите сегмент маршрута на карте.</p>
+      )}
+      {p.candidates.some((c) => c.kind === "current") && (
+        <p className="field-help dv-help">«Проезжает сейчас» — ребро, на котором фургон уже находится: он может закончить его после закрытия, а перепланирование начнётся в следующем узле. Закрытие такого ребра не обязательно меняет маршрут.</p>
       )}
       {total > shown.length && <p className="field-help dv-help" role="status">Показано {shown.length} из {total}: уточните поиск, чтобы увидеть остальные (до {CANDIDATE_LIMIT} за раз).</p>}
       <label className="field-label" htmlFor="dv-dur">Длительность<span>{p.duration} мин</span></label>

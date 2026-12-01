@@ -1,4 +1,17 @@
 {
+ "provenance": {
+  "git_revision": "6bca9396307e78dfbdac87d55e83e8d8f2716bef",
+  "git_branch": "FblRKUS/dispatch-v2-engine",
+  "tracked_changes": [],
+  "sha256": {
+   "backend/dispatch.py": "176c4e84525d8669dc36d3a46b769224fe78b554ebef264176ef59a371c5f6e5",
+   "backend/dispatch_routes.py": "e1850b78b136ea96519b7d34b3c0ba5fe039e4d429bce86b13a9fee188a394c3",
+   "backend/routing.py": "4837d31c6f27fd545af10f18a95909ecbb8ec7ca11e28f3f037758c6225c9398",
+   "scripts/benchmark_multistop.py": "e6b73c3f62cb037f685bdd350bff0b720e42dc6f251031e82a8f30916647b19d",
+   "data/processed/dispatch/bundle.json.gz": "f45a506944970c752dd89aa53b614874be34e6bdb82cfc383dffc881c0b89da1"
+  },
+  "python": "3.14.2"
+ },
  "periods": [
   "morning",
   "daytime",
@@ -27,6 +40,19 @@
  "vehicles": 3,
  "capacity": 10,
  "speed_kmh": 20,
+ "mode": "task",
  "processes": 4,
- "base_commit": "53bcbcc/6b105e4"
+ "variants": {
+  "single_trip": {
+   "multistop": false
+  },
+  "multistop": {
+   "multistop": true,
+   "tour_pairs": 6
+  }
+ },
+ "original_baseline_reference": {
+  "commits": "53bcbcc/6b105e4",
+  "note": "single-trip rows of the original benchmark; kept separately, never overwritten by this run; this run re-measures single-trip on the current engine"
+ }
 }

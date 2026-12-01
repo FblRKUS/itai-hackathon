@@ -209,3 +209,37 @@ def test_reviewer_repro_fragments_cut_road_d_no_teleport_no_false_completion():
     assert r['frames'][-1]['stock'][3] == 0                      # zone 3 (node 4) is cut off: nothing arrives
     assert not r['metrics']['completed'] and r['metrics']['makespan_minutes'] is None
     assert conserved(r, 4)
+
+
+def test_multistop_sa_cools_the_temperature_like_the_single_trip_planner(monkeypatch):
+    """Toy: two feasible pairs but one pair per outing, so greedy takes the cheaper pair and every swap is worse by the
+    same amount. With a rejected swap each time, the acceptance exponent delta/T must become more negative as T cools."""
+    import math as real_math
+    import random as real_random
+    import backend.dispatch as dispatch
+    w = star(initial=(2, 0, 0), targets=(0, 1, 1))
+    w.distances = [[0, 6, 12], [6, 0, 6], [12, 6, 0]]            # (A->B) is cheaper than (A->C)
+    cfg = DispatchConfig(vehicles=1, method='sa', iterations=40, multistop=True, tour_pairs=1)
+    sim = Sim(w, cfg, [])
+    sim.targets, sim.epoch = w.target_schedule[0][1], 1
+
+    class Rng:                                                   # swap pair 0/1 every time; acceptance draw 0.99
+        def __init__(self, *a):
+            self.draws = 0
+
+        def sample(self, population, k):
+            return [0, 1]
+
+        def random(self):
+            self.draws += 1
+            return 0.0 if self.draws % 2 else 0.99
+
+    exps, real_exp = [], real_math.exp
+    monkeypatch.setattr(real_random, 'Random', Rng)
+    monkeypatch.setattr(dispatch.math, 'exp', lambda x: exps.append(x) or real_exp(x))
+    plan = sim.plan(sim.vans)
+    monkeypatch.undo()
+    assert plan[0][0]['pairs'][0]['dst'] == 1                    # the cheaper pair is still the plan (all swaps rejected)
+    assert len(exps) == 40 and all(x < 0 for x in exps)
+    assert all(b < a - 1e-9 for a, b in zip(exps, exps[1:]))     # same worsening, falling T -> ever more negative
+    assert exps[-1] / exps[0] > 1.5                              # cooled substantially over 40 iterations

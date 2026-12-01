@@ -7,8 +7,11 @@ Writes data/processed/dispatch-multistop/{config.json,runs.json,summary.json,sum
 import csv
 from concurrent.futures import ProcessPoolExecutor
 import gzip
+import hashlib
 import json
 from pathlib import Path
+import platform
+import subprocess
 from statistics import mean
 import sys
 from time import perf_counter
@@ -27,6 +30,24 @@ ITERATIONS = 200
 KEYS = ['remaining_imbalance', 'completed', 'makespan_minutes', 'distance_km', 'vehicle_minutes', 'relocated',
         'replans', 'constraint_violations', 'objective']
 _bundle = None
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def git(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def provenance():
+    """Exact code state of the run. `tracked_changes` must be empty for a clean, reproducible artifact."""
+    files = ['backend/dispatch.py', 'backend/dispatch_routes.py', 'backend/routing.py', 'scripts/benchmark_multistop.py',
+             'data/processed/dispatch/bundle.json.gz']
+    return dict(git_revision=git('rev-parse', 'HEAD'), git_branch=git('rev-parse', '--abbrev-ref', 'HEAD'),
+                tracked_changes=[l for l in git('status', '--porcelain', '--untracked-files=no').splitlines()
+                                 if 'data/processed/dispatch-multistop' not in l],
+                sha256={f: sha256(ROOT / f) for f in files}, python=platform.python_version())
 
 
 def bundle():
@@ -84,8 +105,14 @@ def main():
     rows = [r for r, _ in pairs]
     trace = next(t for _, t in pairs if t)
     summary = summarize(rows)
-    (OUT / 'config.json').write_text(json.dumps(dict(periods=PERIODS, dates=DATES, environment_seeds=ENVS, sa_seeds=SA_SEEDS,
-        iterations=ITERATIONS, fleet=175, vehicles=3, capacity=10, speed_kmh=20, processes=4, base_commit='53bcbcc/6b105e4'), indent=1))
+    flags = dict(single_trip=dict(multistop=False), multistop=dict(multistop=True, tour_pairs=DispatchConfig().tour_pairs))
+    defaults = DispatchConfig()
+    (OUT / 'config.json').write_text(json.dumps(dict(
+        provenance=provenance(), periods=PERIODS, dates=DATES, environment_seeds=ENVS, sa_seeds=SA_SEEDS,
+        iterations=ITERATIONS, fleet=175, vehicles=defaults.vehicles, capacity=defaults.capacity,
+        speed_kmh=defaults.speed_kmh, mode='task', processes=4, variants=flags,
+        original_baseline_reference=dict(commits='53bcbcc/6b105e4', note='single-trip rows of the original benchmark; '
+        'kept separately, never overwritten by this run; this run re-measures single-trip on the current engine')), indent=1))
     (OUT / 'runs.json').write_text(json.dumps(rows, indent=1))
     (OUT / 'summary.json').write_text(json.dumps(summary, indent=1))
     with open(OUT / 'summary.csv', 'w', newline='') as f:

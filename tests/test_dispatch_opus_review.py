@@ -256,3 +256,104 @@ def test_public_api_rejects_multistop_fields_and_always_runs_single_trip(monkeyp
     dispatch_api.calculate.cache_clear()
     assert r.status_code == 200 and [c.method for c in seen] == ['none', 'greedy', 'sa']
     assert all(c.multistop is False and c.tour_pairs == 6 for c in seen)
+
+
+# ==== Follow-up review of the fixes on cddf4ab (docs/review-dispatch-opus-followup.md) ==================================
+def spokes(n_spokes, initial, targets, horizon=600):
+    """Depot node 0 -a- hub node 1; zone k (1..n) sits on node k+1 behind road 'r{k}'; every road 3 km both ways."""
+    from backend.dispatch import World
+
+    def edge(u, v, rid, km=3):
+        return [u, v, km, [[-93 + u * .01, 45 + v * .001], [-93 + v * .01, 45 + u * .001]], rid, 0]
+    edges = []
+    for u, v, rid in [(0, 1, 'a')] + [(1, k + 1, f'r{k}') for k in range(1, n_spokes + 1)]:
+        edges += [edge(u, v, rid), edge(v, u, rid)]
+    n = n_spokes + 1
+    return World(graph=dict(nodes=[[-93 + i * .01, 45 + (i % 3) * .01] for i in range(n + 1)], edges=edges),
+                 zone_nodes=[0] + [k + 1 for k in range(1, n)],
+                 distances=[[0 if i == j else 6 for j in range(n)] for i in range(n)], initial=list(initial),
+                 target_schedule=[(0, list(targets))], depot=0, horizon=horizon)
+
+
+def test_fixed_h1_loaded_tour_skips_a_cut_drop_serves_the_others_and_returns_after_reopening():
+    w = fragments()
+    cfg = DispatchConfig(vehicles=1, method='greedy', multistop=True)
+    cl = [dict(road_id='b', minute=3, duration=60)]           # zone 1 (node 2) cut right after loading, reopens at 63
+    sim = Sim(w, cfg, cl)
+    r = sim.run()
+    assert physical(w, cfg, r, cl) == [] and verify_trace(w, cfg, r, closures=cl) == []
+    assert r['metrics']['completed'] and r['metrics']['remaining_imbalance'] == 0
+    drops = [(s['minute'], s['zone']) for s in r['route_sheets'][0]['stops'] if s['action'] == 'dropoff']
+    assert [z for _, z in drops][-1] == 1 and all(t >= 63 for t, z in drops if z == 1)     # served after reopening
+    assert sum(e['kind'] == 'unreachable' for e in r['events']) <= 2
+    assert all(s.reserved is None for s in sim.scooters)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (followup H-2): tour_recover moves a pickup forward '
+                   'when it fits NOW, the rest of the original order is then loaded without a capacity re-check')
+def test_recovery_reorder_never_exceeds_capacity_after_a_reopening():
+    w = spokes(5, initial=(5, 0, 8, 0, 3, 0), targets=(0, 5, 0, 8, 0, 3))
+    cfg = DispatchConfig(vehicles=1, method='greedy', multistop=True)
+    cl = [dict(road_id='r1', minute=3, duration=12)]          # the first drop (zone 1) is cut 3..15
+    sim = Sim(w, cfg, cl)
+    pairs = [dict(src=0, dst=1, qty=5), dict(src=2, dst=3, qty=8), dict(src=4, dst=5, qty=3)]
+    stops = [('pick', 0), ('drop', 0), ('pick', 1), ('drop', 1), ('pick', 2), ('drop', 2)]   # planner-feasible, peak 8
+    assert sim.begin_tour(sim.vans[0], dict(kind='tour', pairs=pairs, stops=stops))
+    r = sim.run()
+    load, peak = 0, 0
+    for s in r['route_sheets'][0]['stops']:
+        load += s['quantity'] if s['action'] == 'pickup' else -s['quantity']
+        peak = max(peak, load)
+    assert peak <= cfg.capacity and r['metrics']['constraint_violations'] == 0   # actual: peak 11, 5 violations
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (followup M-3): begin_tour records a van-specific '
+                   'failure (van node -> src) as the global key (zone, src, dst): a trapped van poisons pairs for all vans')
+def test_a_trapped_van_does_not_blacklist_pairs_that_another_van_can_serve():
+    w = spokes(3, initial=(0, 2, 0, 0), targets=(0, 0, 2, 0))
+    w.distances[3][1] = w.distances[1][3] = 0.5                # the static matrix makes the trapped van look closest
+    cl = [dict(road_id='r3', minute=0, duration=1000)]
+    out = {}
+    for ms in (False, True):
+        cfg = DispatchConfig(vehicles=2, method='greedy', multistop=ms)
+        sim = Sim(w, cfg, cl)
+        sim.vans[0].node, sim.vans[0].zone = w.zone_nodes[3], 3   # van 0 stands in zone 3, cut off by r3
+        out[ms] = sim.run()['metrics']['remaining_imbalance']
+    assert out[False] == 0
+    assert out[True] <= out[False]                                # actual: 2 (van 1 never gets pair 1->2)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (followup M-4): verify_trace has no horizon bound: '
+                   'stops/arrivals after the horizon (and negative partial km) certify a completion that never happened')
+def test_verify_trace_rejects_work_after_the_horizon():
+    cfg = DispatchConfig(vehicles=1, method='greedy', multistop=True)
+    short = fragments(horizon=30)
+    assert verify_trace(short, cfg, run_dispatch(short, cfg)) == []          # honest: unfinished at 30
+    forged = run_dispatch(fragments(horizon=600), cfg)                        # finishes at 41.5
+    roads = {e[4]: e[2] for e in short.graph['edges']}
+    for m in forged['moves']:                                                 # distances recomputed the verifier's way
+        m['distance_km'] = sum(roads[rid] if s['arrival'] <= 30 else roads[rid] * (30 - s['departure']) /
+                               (s['arrival'] - s['departure']) for rid, s in zip(m['roads'], m['segments']))
+    forged['route_sheets'][0]['distance_km'] = forged['metrics']['distance_km'] = sum(m['distance_km'] for m in forged['moves'])
+    assert forged['metrics']['completed'] and forged['metrics']['makespan_minutes'] > 30
+    assert verify_trace(short, cfg, forged)                                   # actual: [] (accepted)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (followup L-3/L-4): stop length checked only against '
+                   'stop_minutes (not stop + handling x quantity); an unknown truck id raises IndexError instead of a violation')
+@pytest.mark.parametrize('forgery', ['handling', 'truck_id'])
+def test_verify_trace_rejects_short_handling_and_unknown_truck_ids(forgery):
+    w = star(initial=(0, 2, 2), targets=(4, 0, 0))
+    cfg = DispatchConfig(vehicles=1, method='greedy')
+    r = run_dispatch(w, cfg)
+    if forgery == 'handling':                     # 2 units need 1 + 0.25 x 2 = 1.5 min, forged to 1.0
+        r['route_sheets'][0]['stops'][0]['minute'] = r['moves'][0]['arrival'] + 1.0
+    else:
+        r['route_sheets'][0]['truck_id'] = 5
+    try:
+        bad = verify_trace(w, cfg, r)
+    except Exception as error:                    # a malformed trace must be reported, not crash the checker
+        bad, crashed = [repr(error)], True
+    else:
+        crashed = False
+    assert bad and not crashed

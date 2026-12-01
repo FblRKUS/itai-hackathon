@@ -22,6 +22,48 @@ sys.path.insert(0, str(ROOT))
 import prepare_experiment as source
 
 
+HIGH, LOCAL = {'A10', 'A15'}, {'A25', 'A30', 'A40'}
+XFIELDS = ['F_XSTREET_1', 'F_XSTREET_2', 'F_XSTREET_3', 'T_XSTREET_1', 'T_XSTREET_2', 'T_XSTREET_3']
+
+
+def road_parts(roads, project):
+    """Yield (properties, part, start, end) with ends rounded to 1 m, as in the graph."""
+    for feature in roads:
+        p = feature['properties']
+        if p['RuleID'] == 5 or p['ONEWAY'] not in {'B', 'F', 'T'}:
+            continue
+        geometry = transform(project, shape(feature['geometry']))
+        for part in (list(geometry.geoms) if geometry.geom_type == 'MultiLineString' else [geometry]):
+            points = list(part.coords)
+            a, b = tuple(round(v) for v in points[0][:2]), tuple(round(v) for v in points[-1][:2])
+            if a != b:
+                yield p, part, a, b
+
+
+def mixed_nodes(roads, project):
+    """Nodes where a freeway/ramp class (A10/A15) meets A25/A30/A40; flat 2D data has no Z_LEVEL.
+
+    Returns {node: [(GBSID, STREETALL, F_CLASS, 'F'|'T' end prefix)]}.
+    """
+    at = {}
+    for p, _, a, b in road_parts(roads, project):
+        at.setdefault(a, []).append((p['GBSID'], p['STREETALL'], p['F_CLASS'], 'F'))
+        at.setdefault(b, []).append((p['GBSID'], p['STREETALL'], p['F_CLASS'], 'T'))
+    return {n: l for n, l in at.items()
+            if {x[2] for x in l} & HIGH and {x[2] for x in l} & LOCAL}
+
+
+def corroborated(segments, cross):
+    """True if the city's own cross-street attributes at this node name the other side."""
+    for gid, name, cls, end in segments:
+        row = cross[str(gid)]
+        mentioned = {row[f'{end}_XSTREET_{i}'] for i in (1, 2, 3)} - {None}
+        others = {n for g, n, c, _ in segments if (c in HIGH) != (cls in HIGH)}
+        if mentioned & others:
+            return True
+    return False
+
+
 def prepare():
     output = ROOT / 'data/processed/dispatch'
     output.mkdir(parents=True, exist_ok=True)
@@ -31,28 +73,27 @@ def prepare():
     unproject = Transformer.from_crs(26915, 4326, always_xy=True).transform
     geo = ROOT / 'data/processed/geography'
     roads = json.loads((geo / 'streets.geojson').read_text())['features']
+    cross_path = geo / 'cross_streets.json'
+    cross_file = json.loads(cross_path.read_text())
+    cross = cross_file['segments']
+    mixed = mixed_nodes(roads, project)
+    split = {n for n, segs in mixed.items() if not corroborated(segs, cross)}
     graph = nx.DiGraph()
-    for feature in roads:
-        p = feature['properties']
-        if p['RuleID'] == 5 or p['ONEWAY'] not in {'B', 'F', 'T'}:
-            continue
-        geometry = transform(project, shape(feature['geometry']))
-        parts = list(geometry.geoms) if geometry.geom_type == 'MultiLineString' else [geometry]
-        for part in parts:
-            points = list(part.coords)
-            a, b = tuple(round(v) for v in points[0][:2]), tuple(round(v) for v in points[-1][:2])
-            if a == b:
+    for p, part, a, b in road_parts(roads, project):
+        points = list(part.coords)
+        # Unconfirmed freeway/local junction: local side gets its own node (no turn between them).
+        if p['F_CLASS'] in LOCAL:
+            a, b = (a + (1,) if a in split else a), (b + (1,) if b in split else b)
+        road_id = str(p['GBSID'])
+        coordinates = [list(unproject(*point[:2])) for point in points]
+        # Spatially varying, deterministic synthetic traffic sensitivity.
+        sensitivity = 0.3 + (int(hashlib.sha256(road_id.encode()).hexdigest()[:4], 16) % 71) / 100
+        for start, end, line in [(a, b, coordinates), (b, a, coordinates[::-1])]:
+            if (start == a and p['ONEWAY'] == 'T') or (start == b and p['ONEWAY'] == 'F'):
                 continue
-            road_id = str(p['GBSID'])
-            coordinates = [list(unproject(*point[:2])) for point in points]
-            # Spatially varying, deterministic synthetic traffic sensitivity.
-            sensitivity = 0.3 + (int(hashlib.sha256(road_id.encode()).hexdigest()[:4], 16) % 71) / 100
-            for start, end, line in [(a, b, coordinates), (b, a, coordinates[::-1])]:
-                if (start == a and p['ONEWAY'] == 'T') or (start == b and p['ONEWAY'] == 'F'):
-                    continue
-                km = part.length / 1000
-                if not graph.has_edge(start, end) or graph[start][end]['km'] > km:
-                    graph.add_edge(start, end, km=km, coords=line, road_id=road_id, sensitivity=sensitivity)
+            km = part.length / 1000
+            if not graph.has_edge(start, end) or graph[start][end]['km'] > km:
+                graph.add_edge(start, end, km=km, coords=line, road_id=road_id, sensitivity=sensitivity)
     component = max(nx.strongly_connected_components(graph), key=len)
     graph = graph.subgraph(component).copy()
     nodes = sorted(graph.nodes)
@@ -114,12 +155,15 @@ def prepare():
                     demand_pool_start=beginning.isoformat(), demand_pool_end=end.isoformat(),
                     request_pool_rows=len(requests), demand_audit=dict(audit),
                     graph_nodes=len(nodes), graph_edges=len(edges),
+                    junction_rule=dict(mixed_nodes=len(mixed), kept_confirmed=len(mixed) - len(split), split_unconfirmed=len(split),
+                                       split_node_xy_epsg26915=sorted(list(n) for n in split), cross_streets_sha256=hashlib.sha256(cross_path.read_bytes()).hexdigest(),
+                                       rule='A10/A15 meets A25/A30/A40: keep if city F_/T_XSTREET at that end names the other side; empty = unknown, local side split (conservative model assumption, not proof of grade separation)'),
                     synthetic=['initial individual battery state', 'battery degradation', 'depot location and capacity',
                                'traffic and closures', 'fares and operating costs', 'scaled demand'],
                     depot_selection='Minimum training-demand-weighted round-trip centerline distance among zones with >=10% industrial land use',
                     depot_is_real=False, distance_units='TripDistance in meters, converted to km',
                     closed_city=True, training_dates=old['manifest']['training_dates'])
-    data = dict(graph=dict(nodes=[list(unproject(*node)) for node in nodes], edges=edges),
+    data = dict(graph=dict(nodes=[list(unproject(*node[:2])) for node in nodes], edges=edges),
                 zone_nodes=zone_nodes, zones=old['zones'], profiles=old['profiles'],
                 initial=old['scenarios']['2024-06-10']['initial'], distances=old['distances'],
                 requests=requests, dates=[f'2024-06-{day:02d}' for day in range(10, 15)],

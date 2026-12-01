@@ -149,3 +149,36 @@ def test_train_test_disjoint_weekdays_and_depot_selection_rule(bundle, manifest)
         key=lambda z: sum(w * (bundle["distances"][z][i] + bundle["distances"][i][z]) for i, w in enumerate(weights)),
     )
     assert depot == expected_depot
+
+
+def _node_roads(bundle):
+    """{rounded EPSG:26915 xy: set of GBSID strings} for every node of the bundle graph."""
+    proj = Transformer.from_crs(4326, 26915, always_xy=True).transform
+    keys = [tuple(round(v) for v in proj(*n)) for n in bundle["graph"]["nodes"]]
+    at = {}
+    for u, v, _, _, road_id, _ in bundle["graph"]["edges"]:
+        at.setdefault(keys[u], set()).add(road_id)
+        at.setdefault(keys[v], set()).add(road_id)
+    return at
+
+
+def test_freeway_local_junction_rule(bundle, manifest):
+    # GEO-06: coordinates/road ids, not node numbers. Hi = A10/A15, local = A30/A40 (+A25).
+    rule = manifest["junction_rule"]
+    assert (rule["mixed_nodes"], rule["kept_confirmed"], rule["split_unconfirmed"]) == (7, 5, 2)
+    assert rule["split_node_xy_epsg26915"] == [[476718, 4980005], [476734, 4980017]]
+    at = _node_roads(bundle)
+    # Unconfirmed DUNWOODY TO 394 HOV <-> VAN WHITE: no node shares both sides.
+    hov, van_white = {"26129", "22275"}, {"26124", "26128", "26130", "26152"}
+    for roads in at.values():
+        assert not (roads & hov and roads & van_white)
+    # Confirmed by the city's own cross streets: I-394/Washington/3rd, I-94/Butler Pl stay connected.
+    assert {"25862", "17869"} <= at[(478520, 4981265)]
+    assert {"19419", "17077"} <= at[(481930, 4979069)]
+
+
+def test_split_keeps_service_points_and_strong_connectivity(bundle):
+    graph = nx.DiGraph()
+    graph.add_edges_from((u, v) for u, v, *_ in bundle["graph"]["edges"])
+    assert nx.is_strongly_connected(graph)
+    assert len(set(bundle["zone_nodes"])) == len(bundle["zone_nodes"]) == 87

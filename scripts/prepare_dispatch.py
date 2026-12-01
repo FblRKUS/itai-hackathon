@@ -167,7 +167,7 @@ def prepare():
                     graph_nodes=len(nodes), graph_edges=len(edges),
                     junction_rule=dict(mixed_nodes=len(mixed), kept_confirmed=len(mixed) - len(split), split_unconfirmed=len(split),
                                        split_node_xy_epsg26915=sorted(list(n) for n in split), cross_streets_sha256=hashlib.sha256(cross_path.read_bytes()).hexdigest(),
-                                       rule='A10/A15 meets A25/A30/A40: keep if city F_/T_XSTREET at that end names the other side; empty = unknown, local side split (conservative model assumption, not proof of grade separation)'),
+                                       rule='A10/A15 meets A25/A30/A40: keep if some A10/A15 segment and some A25/A30/A40 segment at that node name each other in city F_/T_XSTREET at that end (mutual); empty = unknown, local side split (conservative model assumption, not proof of grade separation)'),
                     synthetic=['initial individual battery state', 'battery degradation', 'depot location and capacity',
                                'traffic and closures', 'fares and operating costs', 'scaled demand'],
                     depot_selection='Minimum training-demand-weighted round-trip centerline distance among zones with >=10% industrial land use',

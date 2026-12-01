@@ -27,7 +27,7 @@
       ]
     ],
     "cross_streets_sha256": "e9c4eeac6fd2075b4013a16678f3c162145a8f2cdc697d1c406b91cd8eae99e0",
-    "rule": "A10/A15 meets A25/A30/A40: keep if city F_/T_XSTREET at that end names the other side; empty = unknown, local side split (conservative model assumption, not proof of grade separation)"
+    "rule": "A10/A15 meets A25/A30/A40: keep if some A10/A15 segment and some A25/A30/A40 segment at that node name each other in city F_/T_XSTREET at that end (mutual); empty = unknown, local side split (conservative model assumption, not proof of grade separation)"
   },
   "synthetic": [
     "initial individual battery state",
@@ -50,5 +50,5 @@
     "2024-06-08",
     "2024-06-09"
   ],
-  "bundle_sha256": "cde3a888d788fc7351457f21700b8549f86383a53646272baa0d61eae902768f"
+  "bundle_sha256": "10e93423c6737fd9a7b5542852aa00544aa67ce1938e9b6159474c590f866b30"
 }

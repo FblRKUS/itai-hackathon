@@ -6,9 +6,9 @@
 
 Диспетчер для **Миннеаполиса**: **175 самокатов, три фургона по 10 мест**, направленный дорожный граф, меняющееся время проезда и закрытие дорог с перепланированием. Сравниваются отсутствие перераспределения, greedy и simulated annealing. Карта и шрифты локальные; после установки интернет для демо не нужен.
 
-Два режима: **задача перераспределения** с фиксированными целями, маршрутными листами и makespan; **операционная симуляция** на 1–3 последовательных будня с клиентами, батареями, автоматической зарядкой и экономикой. Заряд и износ сохраняются между днями; из депо выдаются только полностью заряженные самокаты. [Устройство и ограничения](docs/dispatch.md), [требования](docs/requirements.md), [задачи](docs/table.md).
+Два режима: **задача перераспределения** с фиксированными целями, маршрутными листами и makespan; **операционная симуляция** на 1–3 последовательных будня с клиентами, батареями, автоматической зарядкой и экономикой. Заряд и износ сохраняются между днями; из депо выдаются только полностью заряженные самокаты. [Устройство и ограничения](docs/model.md), [требования](docs/requirements.md), [задачи](docs/table.md).
 
-Реальные геометрии и поездки 2024 служат основой сценариев: обучающие профили 3–9 июня, оценочные будни 10–14 июня. Парк и спрос масштабированы, батареи/трафик/депо/стоимости синтетические. Одно модельное депо North Loop, 20 зарядных мест; реальные адреса и мощности складов [не подтверждены](docs/depot-research.md). Старый replay на полном наблюдаемом парке доступен по `/legacy`.
+Реальные геометрии и поездки 2024 служат основой сценариев: обучающие профили 3–9 июня, оценочные будни 10–14 июня. Парк и спрос масштабированы, батареи/трафик/депо/стоимости синтетические. Одно модельное депо North Loop, 20 зарядных мест; реальные адреса и мощности складов [не подтверждены](docs/references/depot-research.md). Старый replay на полном наблюдаемом парке доступен по `/legacy`.
 
 Эвристики не гарантируют оптимальность и завершение каждого сценария в срок. Незавершённая задача показывает остаток и отсутствие makespan; прибыльность оценивается в условных единицах отдельно от обязательной задачи маршрутизации.
 
@@ -18,38 +18,26 @@
 2. Проверить [известные требования и сроки](docs/requirements.md).
 3. Найти или добавить задачу в [таблице работы](docs/table.md) и указать себя исполнителем.
 4. Свериться с [открытыми вопросами и решениями](docs/decisions.md).
-5. Перед планированием реализации прочитать [карту курса](docs/course-map.md) и раздел о правилах использования ИИ.
+5. Перед планированием реализации прочитать [карту курса](docs/course.md) и раздел о правилах использования ИИ.
 
 ## Документы
 
+Индекс — [docs/README.md](docs/README.md).
+
 | Файл | Содержание |
 | --- | --- |
-| [AGENTS.md](AGENTS.md) | Правила для следующих агентов |
+| [AGENTS.md](AGENTS.md) | Правила для агентов (в том числе запрет коммитить внутренние отчёты) |
 | [docs/requirements.md](docs/requirements.md) | Бриф, сроки, оценивание и источники |
 | [docs/table.md](docs/table.md) | Задачи, исполнители, состояние и результаты |
-| [docs/decisions.md](docs/decisions.md) | Открытые вопросы и принятые решения |
-| [docs/research.md](docs/research.md) | Начальные внешние источники для изучения |
-| [docs/datasets.md](docs/datasets.md) | Сравнение открытых данных пяти городов и рекомендация |
-| [docs/geography.md](docs/geography.md) | Улицы, границы районов, землепользование и воспроизводимая подготовка карты |
-| [docs/dispatch.md](docs/dispatch.md) | Новый диспетчер: режимы, алгоритмы, батареи, экономика и benchmark |
-| [docs/dispatch-ui.md](docs/dispatch-ui.md) | Интерфейс и управление перекрытиями |
-| [docs/review-dispatch-inputs.md](docs/review-dispatch-inputs.md) | Независимая проверка входов и ограничения дорожного графа |
-| [docs/review-dispatch-final.md](docs/review-dispatch-final.md) | Финальный аудит Carbon: подтверждённые проверки и пограничные случаи |
-| [docs/review-dispatch-v2.md](docs/review-dispatch-v2.md) | Независимый Carbon Stage A по обновлению и воспроизведения найденных ошибок |
-| [docs/review-dispatch-opus.md](docs/review-dispatch-opus.md) | Следующий независимый аудит: многоточечные рейсы и физическая проверка трасс |
-| [docs/dispatch-opus-fixes.md](docs/dispatch-opus-fixes.md) | Исправления H1/M1/M2, независимые воспроизведения и полный экспорт трассы |
-| [docs/verification-v2.md](docs/verification-v2.md) | Проверки объединённой версии, исправления аудита и границы завершённости |
-| [docs/deployment.md](docs/deployment.md) | Замер CPU/RAM backend и план Docker/развёртывания на сервере |
-| [docs/demo.md](docs/demo.md) | Сценарий показа task, перекрытий и многодневного режима |
-| [docs/clean-clone-check.md](docs/clean-clone-check.md) | Проверка установки и тестов из чистого GitHub-клона на текущей машине |
-| [docs/dispatch-engine-update.md](docs/dispatch-engine-update.md) | Исправления надёжности, новые регрессии и измеренные ограничения утреннего планировщика |
-| [docs/dispatch-sensitivity.md](docs/dispatch-sensitivity.md) | Чувствительность к seed, бюджету, скорости и модельным ставкам |
-| [docs/dispatch-multistop.md](docs/dispatch-multistop.md) | Опциональные многоточечные рейсы: 540 сравнений, ограничения и незавершённый независимый аудит |
-| [docs/charging-demo.md](docs/charging-demo.md) | Отдельный синтетический стенд сбора, очереди, зарядки и следующей аренды |
-| [docs/demo-reserve.md](docs/demo-reserve.md) | Запасные скриншоты живого интерфейса с параметрами и ограничениями |
-| [docs/course-map.md](docs/course-map.md) | Алгоритмы курса с номерами страниц и предложения для прототипа |
-| [docs/materials.md](docs/materials.md) | Каталог полученных лекций, расположение оригиналов и SHA-256 |
-| [data/README.md](data/README.md) | Готовая карта, GeoJSON улиц/районов и CSV долей землепользования |
+| [docs/decisions.md](docs/decisions.md) | Решения и открытые вопросы |
+| [docs/model.md](docs/model.md) | Модель, алгоритмы, батареи, экономика, ограничения |
+| [docs/api.md](docs/api.md) | Публичный API диспетчера |
+| [docs/benchmarks.md](docs/benchmarks.md) | Общий benchmark v2 и данные экспериментов |
+| [docs/demo.md](docs/demo.md) | Сценарий показа, интерфейс, стенд зарядки, скриншоты |
+| [docs/deployment.md](docs/deployment.md) | Ресурсы сервера (1 CPU / 2 GiB) и план Docker |
+| [docs/course.md](docs/course.md) | Алгоритмы курса со страницами |
+| [docs/references/](docs/references/) | Данные, география, лекции, прежний replay, исходные решения |
+| [data/README.md](data/README.md) | Готовая карта, GeoJSON и CSV |
 
 ## Ближайшие сроки
 
@@ -74,6 +62,8 @@ make run
 
 ```sh
 make test                # backend, frontend-тесты и сборка UI
+make shared-smoke        # 21 общий контрольный/представительный случай; результат в /tmp
+make shared-benchmark    # все 1000 общих случаев v2, 5 методов; около 10,5 мин на 4 процессах
 make dispatch-benchmark  # новый benchmark; data/processed/dispatch-benchmark/
 make dispatch-sensitivity # расширенные сравнения, включая условные ставки и инфраструктуру
 make dispatch-multistop  # эксперимент False/True, 540 прогонов; в API/UI режим выключен
@@ -83,8 +73,17 @@ make benchmark           # прежний benchmark replay; data/processed/bench
 make data                # восстановление исходного двухнедельного среза
 ```
 
-Для изменения интерфейса: `make dev` в одном терминале, `cd frontend && npm run dev` в другом; Vite проксирует API на порт 8000. Подготовка географии отдельно описана в [docs/geography.md](docs/geography.md).
+Для изменения интерфейса: `make dev` в одном терминале, `cd frontend && npm run dev` в другом; Vite проксирует API на порт 8000. Подготовка географии отдельно описана в [docs/references/geography.md](docs/references/geography.md).
 
-[Описание прежнего replay](docs/experiment.md) и [его benchmark](docs/benchmark.md) сохранены для воспроизводимости. Они используют другую модель и напрямую не сравниваются с новым диспетчером.
+Общие входы v2 и исходный оценщик уже в репозитории. Можно решить один случай и проверить экспорт:
+
+```sh
+.venv/bin/python scripts/run_shared_benchmark.py solve edge_closure_detour --method sa --output /tmp/shared-solution.json
+.venv/bin/python scripts/run_shared_benchmark.py evaluate edge_closure_detour /tmp/shared-solution.json
+```
+
+Основная таблица использует наши явные `edge_ids`; режим автоматического маршрутизатора оценщика опубликован отдельно. Полные решения greedy/SA валидны и завершают 1000/1000 случаев; средний пробег 77.7/59.9 км, SA лучше по пробегу в 975 случаях и равен в 25. Это результаты синтетического набора, а не гарантия оптимальности. [Методика и ограничения](docs/benchmarks.md).
+
+[Описание прежнего replay](docs/references/experiment.md) и [его benchmark](docs/references/benchmark.md) сохранены для воспроизводимости. Они используют другую модель и напрямую не сравниваются с новым диспетчером.
 
 Работа должна вестись в GitHub/GitLab-репозитории. Текущий origin: [FblRKUS/itai-hackathon](https://github.com/FblRKUS/itai-hackathon).

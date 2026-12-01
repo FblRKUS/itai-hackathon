@@ -1,4 +1,4 @@
-.PHONY: setup run dev test benchmark data build dispatch-data dispatch-benchmark dispatch-sensitivity dispatch-multistop charging-demo
+.PHONY: setup run dev test benchmark data build dispatch-data dispatch-benchmark dispatch-sensitivity dispatch-multistop charging-demo shared-benchmark shared-smoke
 
 setup:
 	python3 -m venv .venv
@@ -38,3 +38,9 @@ dispatch-multistop:
 
 charging-demo:
 	.venv/bin/python scripts/charging_demo.py
+
+shared-benchmark:
+	.venv/bin/python scripts/run_shared_benchmark.py run
+
+shared-smoke:
+	.venv/bin/python scripts/run_shared_benchmark.py run --smoke --out /tmp/itai-shared-benchmark-smoke

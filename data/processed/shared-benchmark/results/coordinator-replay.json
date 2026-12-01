@@ -1,0 +1,33 @@
+{
+  "source_revision": "167b5859f30c0fdd8c84ec8cd8d27520250a3ae4",
+  "archive_sha256": "7dd6c9f8ff074483a3a477e8caa593c422783af6204f1bae64c200c528e63d7d",
+  "evaluator_sha256": "20aafab6e95d3930856facebdc01c571ba0c60bfcc03573743e2cca2ec432e09",
+  "original_cases_identical": 1000,
+  "replayed_solutions": 5000,
+  "explicit_primary_solutions": 4000,
+  "metric_differences": 0,
+  "methods": {
+    "none": {
+      "valid": 1000,
+      "complete": 1
+    },
+    "greedy": {
+      "valid": 1000,
+      "complete": 1000
+    },
+    "sa": {
+      "valid": 1000,
+      "complete": 1000
+    },
+    "official_greedy_adapted": {
+      "valid": 1000,
+      "complete": 1000
+    },
+    "official_greedy_auto": {
+      "valid": 1000,
+      "complete": 1000
+    }
+  },
+  "wall_seconds": 4.36,
+  "note": "Coordinator replayed saved solutions using evaluator bytes from the downloaded original ZIP, without running our planners."
+}

@@ -1,0 +1,255 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Maximize2, Minus, Plus } from "lucide-react";
+import type { Geometry } from "../types";
+import { TRUCK_COLORS, isRoadFeature, moveStatus } from "./lib";
+import type { Closure, DFrame, DMove, DispatchBootstrap, Position } from "./types";
+
+// Тот же равноугольный упрощённый масштаб, что и в старой карте: градусы → условные единицы.
+const project = ([lon, lat]: Position): Position => [(lon + 93.34) * 79000, (45.08 - lat) * 111000];
+const line = (points: Position[], close = false) =>
+  points.map((p, i) => `${i ? "L" : "M"}${project(p).map((n) => n.toFixed(1)).join(",")}`).join("") + (close ? "Z" : "");
+
+function geometryPath(g: Geometry): string {
+  const c = g.coordinates;
+  if (g.type === "Polygon") return (c as Position[][]).map((r) => line(r, true)).join("");
+  if (g.type === "MultiPolygon") return (c as Position[][][]).flatMap((p) => p.map((r) => line(r, true))).join("");
+  if (g.type === "LineString") return line(c as Position[]);
+  if (g.type === "MultiLineString") return (c as Position[][]).map((r) => line(r)).join("");
+  return "";
+}
+
+const LANDUSE: Record<string, string> = {
+  residential: "#e4ddc1",
+  industrial: "#c9c4d2",
+  institutional: "#d3c9e1",
+  recreation: "#bdd6c6",
+  mixed: "#d7dddf",
+};
+
+type Props = {
+  bootstrap: DispatchBootstrap;
+  moves: DMove[];
+  frame?: DFrame;
+  minute: number;
+  selectedZone: number | null;
+  onSelectZone: (id: number) => void;
+  closures: Closure[];
+  activeRoadIds: Set<string>;
+  roadGeom: Map<string, Position[]>;
+  pickedRoad: string | null;
+  onPickRoad: (road: string) => void;
+  showLanduse: boolean;
+  dimmed: boolean;
+};
+
+export default function MapView(p: Props) {
+  const { bootstrap, moves, frame, minute } = p;
+  const base = useMemo(() => {
+    const pts = bootstrap.zones.map((z) => project(z.properties.service_point));
+    const xs = pts.map((q) => q[0]);
+    const ys = pts.map((q) => q[1]);
+    const pad = 700;
+    const x = Math.min(...xs) - pad;
+    const y = Math.min(...ys) - pad;
+    return [x, y, Math.max(...xs) - x + pad, Math.max(...ys) - y + pad];
+  }, [bootstrap]);
+  const [view, setView] = useState(base);
+  useEffect(() => setView(base), [base]);
+  const svg = useRef<SVGSVGElement>(null);
+  const drag = useRef<{ x: number; y: number; start: number[]; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+
+  const roads = useMemo(
+    () =>
+      bootstrap.map.roads.map((r) => (isRoadFeature(r) ? line(r.path) : geometryPath(r as Geometry))).join(""),
+    [bootstrap],
+  );
+  const water = useMemo(() => bootstrap.map.water.map(geometryPath).join(""), [bootstrap]);
+  const zones = useMemo(
+    () => bootstrap.zones.map((z) => ({ zone: z, path: geometryPath(z.geometry) })),
+    [bootstrap],
+  );
+
+  const zoom = (factor: number, cx = 0.5, cy = 0.5) =>
+    setView(([x, y, w, h]) => [x + w * cx * (1 - factor), y + h * cy * (1 - factor), w * factor, h * factor]);
+  // Колесо мыши: нужен неpassive-обработчик, чтобы страница не прокручивалась.
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const b = el.getBoundingClientRect();
+      zoomRef.current(e.deltaY > 0 ? 1.15 : 1 / 1.15, (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const trucks = frame?.trucks ?? [];
+  const depot = frame?.depot;
+  const [dx, dy] = project(bootstrap.depot_position);
+  const closedNow = new Set([...p.activeRoadIds, ...(frame?.closed_roads ?? [])]);
+
+  const routeLayer = moves.map((move) => {
+    const status = moveStatus(move, minute);
+    const color = TRUCK_COLORS[move.truck_id % TRUCK_COLORS.length];
+    const aligned = move.segments && move.segments.length === move.roads.length;
+    const cls = `dv-route ${status}`;
+    if (aligned)
+      return move.segments!.map((seg, i) => {
+        const road = move.roads[i];
+        const picked = p.pickedRoad === road;
+        const pickable = seg.arrival > minute;
+        return (
+          <g key={`${move.id}-${i}`}>
+            <path
+              d={line(seg.path)}
+              className={`${cls} ${seg.arrival <= minute ? "done" : ""} ${picked ? "picked" : ""}`}
+              stroke={picked ? "#101828" : color}
+              style={{ pointerEvents: "none" }}
+            />
+            {pickable && (
+              <path
+                d={line(seg.path)}
+                className="dv-hit"
+                onClick={() => !dragged.current && p.onPickRoad(road)}
+              >
+                <title>{`Дорога ${road} · нажмите, чтобы выбрать для перекрытия`}</title>
+              </path>
+            )}
+          </g>
+        );
+      });
+    return <path key={String(move.id)} d={line(move.path)} className={cls} stroke={color} />;
+  });
+
+  return (
+    <div className={`map-canvas dv-map ${p.dimmed ? "dimmed" : ""}`} data-testid="map">
+      <svg
+        ref={svg}
+        className="city-map"
+        viewBox={view.join(" ")}
+        role="group"
+        aria-label="Карта районов и улиц Миннеаполиса, маршруты фургонов"
+        onPointerDown={(e) => {
+          drag.current = { x: e.clientX, y: e.clientY, start: view, moved: false };
+          dragged.current = false;
+        }}
+        onPointerMove={(e) => {
+          const s = drag.current;
+          if (!s) return;
+          const ddx = e.clientX - s.x;
+          const ddy = e.clientY - s.y;
+          if (Math.abs(ddx) + Math.abs(ddy) > 4) {
+            if (!s.moved) e.currentTarget.setPointerCapture(e.pointerId);
+            s.moved = true;
+            dragged.current = true;
+          }
+          if (s.moved) {
+            const b = e.currentTarget.getBoundingClientRect();
+            const k = Math.max(s.start[2] / b.width, s.start[3] / b.height);
+            setView([s.start[0] - ddx * k, s.start[1] - ddy * k, s.start[2], s.start[3]]);
+          }
+        }}
+        onPointerUp={() => {
+          drag.current = null;
+          setTimeout(() => (dragged.current = false), 0);
+        }}
+        onPointerCancel={() => (drag.current = null)}
+      >
+        <rect x="-30000" y="-30000" width="80000" height="80000" fill="#edf2f3" />
+        {zones.map(({ zone, path }) => (
+          <path
+            key={zone.properties.id}
+            d={path}
+            fillRule="evenodd"
+            className={`zone-shape ${p.selectedZone === zone.properties.id ? "selected" : ""}`}
+            fill={p.showLanduse ? (LANDUSE[zone.properties.area_based_label] ?? "#dfe6e5") : "#e5eceb"}
+            onClick={() => !dragged.current && p.onSelectZone(zone.properties.id)}
+          >
+            <title>{zone.properties.name}</title>
+          </path>
+        ))}
+        <path d={water} fill="#b4d4e0" fillRule="evenodd" pointerEvents="none" />
+        <path d={roads} fill="none" stroke="#fff" strokeWidth="9" opacity="0.92" pointerEvents="none" />
+        {routeLayer}
+        {[...closedNow].map((road) => {
+          const geom = p.roadGeom.get(road);
+          return geom ? (
+            <path key={`c-${road}`} d={line(geom)} className="dv-closed" pointerEvents="none">
+              <title>{`Дорога ${road} закрыта`}</title>
+            </path>
+          ) : null;
+        })}
+        {frame &&
+          bootstrap.zones.map((z) => {
+            const id = z.properties.id;
+            const stock = frame.stock[id] ?? 0;
+            const target = frame.targets[id] ?? 0;
+            const low = frame.low_battery?.[id] ?? 0;
+            const [x, y] = project(z.properties.service_point);
+            const r = Math.min(170, 70 + Math.sqrt(Math.max(0, stock)) * 14);
+            const deficit = stock < target;
+            return (
+              <g
+                key={id}
+                className="dv-zone-marker"
+                tabIndex={0}
+                role="button"
+                aria-label={`${z.properties.name}: запас ${stock}, цель ${target}${low ? `, низкий заряд ${low}` : ""}`}
+                onClick={() => !dragged.current && p.onSelectZone(id)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && p.onSelectZone(id)}
+              >
+                <circle cx={x} cy={y} r={r} fill={deficit ? "#df7847" : "#2c7a7b"} opacity="0.88" stroke="#fff" strokeWidth="14" />
+                <text x={x} y={y + 38} textAnchor="middle" fontSize="105" fill="#fff" fontWeight="800">
+                  {stock}
+                </text>
+                {low > 0 && (
+                  <g>
+                    <circle cx={x + r * 0.8} cy={y - r * 0.8} r="58" fill="#b42318" stroke="#fff" strokeWidth="10" />
+                    <text x={x + r * 0.8} y={y - r * 0.8 + 28} textAnchor="middle" fontSize="76" fill="#fff" fontWeight="800">
+                      {low}
+                    </text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+        <g aria-label="Модельное депо (синтетическое)">
+          <rect x={dx - 90} y={dy - 90} width="180" height="180" transform={`rotate(45 ${dx} ${dy})`} fill="#183c50" stroke="#fff" strokeWidth="14" />
+          <text x={dx + 150} y={dy - 110} fontSize="125" fontWeight="800" fill="#183c50" stroke="#fff" strokeWidth="28" paintOrder="stroke">
+            Депо (модель)
+          </text>
+        </g>
+        {trucks.map((t) => {
+          const [x, y] = project(t.position);
+          const color = TRUCK_COLORS[t.id % TRUCK_COLORS.length];
+          return (
+            <g key={t.id} className="dv-truck">
+              <title>{`Фургон ${t.id + 1}: ${t.status}, загружено ${t.load}`}</title>
+              <rect x={x - 110} y={y - 80} width="220" height="160" rx="40" fill={color} stroke="#fff" strokeWidth="16" />
+              <text x={x} y={y + 40} textAnchor="middle" fontSize="120" fontWeight="800" fill="#fff">
+                {t.id + 1}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <div className="map-controls">
+        <button aria-label="Приблизить карту" onClick={() => zoom(0.8)}><Plus size={17} /></button>
+        <button aria-label="Отдалить карту" onClick={() => zoom(1.25)}><Minus size={17} /></button>
+        <button aria-label="Вся карта" onClick={() => setView(base)}><Maximize2 size={15} /></button>
+      </div>
+      <div className="map-legend dv-legend" aria-hidden="true">
+        <span><i className="dot-deficit" />запас ниже цели</span>
+        <span><i className="dot-ok" />запас не ниже цели</span>
+        <span><i className="dot-low" />низкий заряд</span>
+        <span><i className="dot-closed" />закрытая дорога</span>
+        {depot && <span>◆ депо: готово {depot.ready} · зарядка {depot.charging} · очередь {depot.queued}</span>}
+      </div>
+      <span className="map-attribution">Геометрия улиц и районов Миннеаполиса, без внешних тайлов</span>
+    </div>
+  );
+}

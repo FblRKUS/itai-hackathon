@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import {
+  activeClosures,
+  closureCandidates,
+  describeError,
+  localTime,
+  maxDays,
+  nearestFrame,
+  normalizeRequest,
+  roadGeometry,
+  trafficLevel,
+  validateRun,
+  DEFAULT_REQUEST,
+} from "./lib";
+import type { DFrame, DMove } from "./types";
+
+const WEEK = ["2024-06-10", "2024-06-11", "2024-06-12", "2024-06-13", "2024-06-14"];
+
+describe("периоды операций", () => {
+  it("3 суток нельзя начать в четверг и пятницу", () => {
+    expect(maxDays(WEEK, "2024-06-10")).toBe(3);
+    expect(maxDays(WEEK, "2024-06-12")).toBe(3);
+    expect(maxDays(WEEK, "2024-06-13")).toBe(2);
+    expect(maxDays(WEEK, "2024-06-14")).toBe(1);
+  });
+  it("режим task сбрасывает сутки и батареи, capacity всегда 10", () => {
+    const r = normalizeRequest(
+      { ...DEFAULT_REQUEST, mode: "task", days: 3, battery: true, capacity: 20 },
+      WEEK,
+    );
+    expect([r.days, r.battery, r.capacity]).toEqual([1, false, 10]);
+  });
+  it("operations ограничивает сутки концом недели", () => {
+    const r = normalizeRequest(
+      { ...DEFAULT_REQUEST, mode: "operations", days: 3, date: "2024-06-13" },
+      WEEK,
+    );
+    expect(r.days).toBe(2);
+  });
+});
+
+describe("время", () => {
+  it("местное время и сдвиг дня", () => {
+    expect(localTime(7, 0)).toMatchObject({ dayOffset: 0, clock: "07:00" });
+    expect(localTime(22, 150)).toMatchObject({ dayOffset: 1, clock: "00:30" });
+    expect(localTime(7, 24 * 60 + 15).dayOffset).toBe(1);
+  });
+  it("индикатор трафика по часу", () => {
+    expect(trafficLevel(8).level).toBe(2);
+    expect(trafficLevel(12).level).toBe(1);
+    expect(trafficLevel(2).level).toBe(0);
+  });
+});
+
+const frame = (minute: number): DFrame => ({
+  minute,
+  stock: [],
+  targets: [],
+  served: 0,
+  unserved: 0,
+  trucks: [{ id: 0, position: [0, 0], load: 0, status: "driving", next_road_id: "r2" }],
+});
+
+describe("кадры и перекрытия", () => {
+  it("nearestFrame берёт ближайшую реальную минуту", () => {
+    const frames = [0, 5, 10, 15].map(frame);
+    expect(nearestFrame(frames, 7)?.minute).toBe(5);
+    expect(nearestFrame(frames, 8)?.minute).toBe(10);
+    expect(nearestFrame(frames, 99)?.minute).toBe(15);
+    expect(nearestFrame([], 3)).toBeUndefined();
+  });
+  const move: DMove = {
+    id: "m1",
+    truck_id: 0,
+    departure: 0,
+    arrival: 30,
+    origin: 1,
+    destination: 2,
+    action: "dropoff",
+    quantity: 3,
+    distance_km: 4,
+    path: [],
+    roads: ["r1", "r2", "r3"],
+    segments: [
+      { departure: 0, arrival: 10, path: [[0, 0], [1, 0]] },
+      { departure: 10, arrival: 20, path: [[1, 0], [2, 0]] },
+      { departure: 20, arrival: 30, path: [[2, 0], [3, 0]] },
+    ],
+  };
+  it("кандидаты: ближайшая дорога первой, пройденные исключены", () => {
+    const list = closureCandidates(frame(12), [move], 12);
+    expect(list.map((c) => c.road_id)).toEqual(["r2", "r3"]);
+    expect(list[0].kind).toBe("next");
+  });
+  it("геометрия дорог берётся из выровненных segments", () => {
+    expect(roadGeometry([], [move]).get("r3")).toEqual([[2, 0], [3, 0]]);
+  });
+  it("активные перекрытия по текущей минуте", () => {
+    const c = [{ road_id: "r2", minute: 10, duration: 120 }];
+    expect(activeClosures(c, 5)).toHaveLength(0);
+    expect(activeClosures(c, 10)).toHaveLength(1);
+    expect(activeClosures(c, 130)).toHaveLength(0);
+  });
+});
+
+describe("ответы API", () => {
+  it("описывает 422 FastAPI", () => {
+    expect(describeError({ detail: [{ loc: ["body", "days"], msg: "слишком много" }] }, "x")).toBe(
+      "days: слишком много",
+    );
+    expect(describeError({}, "запасной текст")).toBe("запасной текст");
+  });
+  it("не скрывает нарушение контракта", () => {
+    expect(() => validateRun({})).toThrow(/results/);
+    expect(() => validateRun({ results: { none: {}, greedy: {}, sa: {} } })).toThrow(/frames/);
+  });
+});

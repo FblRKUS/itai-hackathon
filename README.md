@@ -33,6 +33,8 @@
 | [docs/dispatch-ui.md](docs/dispatch-ui.md) | Интерфейс и управление перекрытиями |
 | [docs/review-dispatch-inputs.md](docs/review-dispatch-inputs.md) | Независимая проверка входов и ограничения дорожного графа |
 | [docs/review-dispatch-final.md](docs/review-dispatch-final.md) | Финальный аудит Carbon: подтверждённые проверки и пограничные случаи |
+| [docs/review-dispatch-v2.md](docs/review-dispatch-v2.md) | Независимый Carbon Stage A по обновлению и воспроизведения найденных ошибок |
+| [docs/verification-v2.md](docs/verification-v2.md) | Проверки объединённой версии, исправления аудита и границы завершённости |
 | [docs/demo.md](docs/demo.md) | Сценарий показа task, перекрытий и многодневного режима |
 | [docs/clean-clone-check.md](docs/clean-clone-check.md) | Проверка установки и тестов из чистого GitHub-клона на текущей машине |
 | [docs/dispatch-engine-update.md](docs/dispatch-engine-update.md) | Исправления надёжности, новые регрессии и измеренные ограничения утреннего планировщика |

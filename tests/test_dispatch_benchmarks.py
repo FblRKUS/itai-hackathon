@@ -151,11 +151,11 @@ def test_job_shares_one_world_across_methods_and_marks_brief_scope():
     rows = ds.job(('task', dates[0], 'night', 2026, 1, False, 'forecast', 'cap15', cond, (42, 43)))
     assert [r['method'] for r in rows] == ['none', 'greedy', 'sa', 'sa']
     assert len({r['world_sha'] for r in rows}) == 1
-    assert {r['scope'] for r in rows} == {'infrastructure_not_brief'} and rows[0]['capacity'] == 15
+    assert {r['scope'] for r in rows} == {'outside_brief'} and rows[0]['capacity'] == 15
     assert [r['sa_seed'] for r in rows] == [None, None, 42, 43]
     assert all(isinstance(r['runtime_ms'], float) and r['constraint_violations'] == 0 for r in rows)
     brief = ds.job(('task', dates[0], 'night', 2026, 1, False, 'forecast', 'base', ds.TASK_BASE, (42,)))
-    assert {r['scope'] for r in brief} == {'brief'}
+    assert {r['scope'] for r in brief} == {'brief_default'}
     assert brief[0]['world_sha'] == rows[0]['world_sha']          # capacity does not alter the scenario input
     assert ds.paired_vs(rows, 'sa', 'greedy', 'remaining_imbalance')['pairs'] == 2
     with pytest.raises(RuntimeError):
@@ -169,8 +169,10 @@ def test_build_jobs_is_bounded_and_marks_every_condition():
     assert len(jobs) == len(ds.TASK_CONDITIONS) * 4 * 2 * 2 + len(ds.OPS_CONDITIONS) * 2 * 3
     names = {j[7] for j in jobs}
     assert names == set(ds.TASK_CONDITIONS) | set(ds.OPS_CONDITIONS)
-    assert {ds.scope_of(j[8]) for j in jobs if j[7] in ('cap15', 'cap20', 'veh4', 'veh5')} == {'infrastructure_not_brief'}
-    assert {ds.scope_of(j[8]) for j in jobs if j[7] in ('base', 'iter50', 'iter800', 'speed15', 'speed25')} == {'brief'}
+    assert {ds.scope_of(j[8]) for j in jobs if j[7] in ('cap15', 'cap20')} == {'outside_brief'}
+    assert {ds.scope_of(j[8]) for j in jobs if j[7] in ('veh4', 'veh5')} == {'brief_alternative'}
+    assert {ds.scope_of(j[8]) for j in jobs if j[7] in ('base', 'iter50', 'iter800', 'speed15', 'speed25')} == {'brief_default'}
+    assert ds.scope_of({**ds.TASK_BASE, 'vehicles': 6}) == 'outside_brief'
 
 
 @needs_data

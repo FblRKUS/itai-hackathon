@@ -462,7 +462,7 @@ export function ClosurePanel(p: {
       </p>
       <label className="field-label" htmlFor={selectId}>Дорога на пути фургонов<span>{p.candidates.length} впереди</span></label>
       <div className="dv-pair">
-        <input id={selectId} type="search" className="dv-select" placeholder="Поиск по ID дороги" value={query} disabled={p.busy || !p.candidates.length} onChange={(e) => setQuery(e.target.value)} />
+        <input id={selectId} type="search" className="dv-select" placeholder="ID дороги" value={query} disabled={p.busy || !p.candidates.length} onChange={(e) => setQuery(e.target.value)} />
         <select className="dv-select" aria-label="Фильтр по фургону" value={truck ?? ""} disabled={p.busy || !p.candidates.length} onChange={(e) => setTruck(e.target.value === "" ? null : +e.target.value)}>
           <option value="">Все фургоны</option>
           {trucks.map((id) => <option key={id} value={id}>Фургон {vanNo(id)}</option>)}

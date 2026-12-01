@@ -2,7 +2,7 @@
 
 Получено 1 декабря 2026 из `/Users/fblrkus/Downloads/itai-lectures/`.
 
-Оригиналы остаются вне Git: каталог ниже позволяет найти нужный файл и проверить его версию. На другом компьютере запросите у команды эту папку или её новое расположение; не считайте абсолютные пути переносимыми. Слайды хакатона с фотографий в этой папке не обнаружены.
+Оригиналы остаются вне Git: каталог ниже позволяет найти нужный файл и проверить его версию. На другом компьютере запросите у команды эту папку или её новое расположение; не считайте абсолютные пути переносимыми. Добавлены два новых PDF: теперь 29 PDF (828 страниц) и один HTML. Полный регламент хакатона найден в `Week 14 Lecture Slides.pdf`, стр. 15–25; старые фотографии больше не единственный источник.
 
 Номера в [карте курса](course-map.md) — страницы PDF с единицы, включая титульную. HTML цитируется по заголовкам разделов. Это навигация по курсу, а не утверждение, что каждый упомянутый метод разобран одинаково подробно.
 
@@ -34,6 +34,8 @@
 | `Week 7 Lecture.pdf` | 39 | Introduction to Artificial IntelligenceWeek 7 |
 | `Week 9 Lecture.pdf` | 55 | Introduction to Artificial IntelligenceWeek 9 |
 | `Week_04_Lab_solutions.pdf` | 27 | Introduction to Artificial  Intelligence Week 4 – Introduction to Prolog |
+| `Week 14 Lecture Slides.pdf` | 26 | Generative AI; полный регламент и бриф хакатона, стр. 15–25 |
+| `IntroAI - Week 14 Tutorial (LLM).pdf` | 15 | LLM, tokenization, Transformer, attention/QKV; внутри титул Tutorial 13 |
 | `week1 lecture.pdf` | 30 | Introduction to Artificial IntelligenceWeek 1 |
 | `Tutorial · Introduction to Neural Networks.html` | HTML | Нейроны, активации, backpropagation, XOR, train/validation/test |
 
@@ -42,6 +44,8 @@
 SHA-256 исходных файлов на момент разбора. Если файл изменился, заново проверьте номера страниц и выводы.
 
 ```text
+83011e3aeab01fa1becf0213b249cca0cf5da3be69ecde11f88cc6a8055b0eeb  IntroAI - Week 14 Tutorial (LLM).pdf
+adc4ac6876e1d466d2e614e4e45e0e63e4ca3e7e0358818c5e8dc2b5487d756a  Week 14 Lecture Slides.pdf
 e92999d4ceb2152774c6efa55e3bf9725dba1698f205333ca5c85d9e83b33678  IntroAI - Lecture 11 (PDDL).pdf
 38cdc351a9efd8648d9aaf5f48e785229721a32f3ae03b553edd48fd3e80b33d  IntroAI - Tutorial 10.pdf
 cac4f38317a87ad8dcf0c100ac4b5323c314eb02765f48292264e4e12887b4e4  IntroAI - Tutorial 11 (PDDL).pdf

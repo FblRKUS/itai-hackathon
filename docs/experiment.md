@@ -1,5 +1,7 @@
 # Эксперимент и устройство MVP
 
+Описание текущей реализации по первоначально неполному брифу. Полный Week 14 требует дополнений: [requirements.md](requirements.md), CORE-01–03 в [table.md](table.md). Новые батареи/3 фургона/экономика пока только [спецификация](battery-economics.md).
+
 ## Данные и воспроизведение
 
 [Скрипт подготовки](../scripts/prepare_experiment.py), [manifest](../data/processed/experiment/manifest.json) и [описание источников](datasets.md) фиксируют запросы, даты, контрольные суммы и исключения. City of Minneapolis публикует поездки и запасы с CC0 в metadata. Первичные таблицы: [Trips 2024](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Motorized_Foot_Scooter_and_eBike_Trips_2024/FeatureServer/0) и [Availability 2024](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Scooter_and_Bike_Availability_2024/FeatureServer/0).

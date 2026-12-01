@@ -265,6 +265,8 @@ class Sim:
             self.request_decision(0)
             for minute, _ in w.target_schedule[1:]:
                 self.request_decision(minute)
+            if self.return_enabled:   # explicit wake-up when the soft-return window opens
+                self.request_decision(max(0.0, w.horizon - c.return_window))
             if c.mode == 'operations':
                 t = c.decision_interval
                 while t <= w.horizon:
@@ -458,6 +460,8 @@ class Sim:
                 leg['stamp'] = None
                 if move['action'] in ('reposition', 'return'):
                     self.abort_job(van)
+                elif self.divert(van):
+                    self.advance(van)
                 else:
                     van.status = 'blocked'
                 return
@@ -504,6 +508,39 @@ class Sim:
         van.status = 'idle'
         self.request_decision(self.now + 1)
 
+    def divert(self, van):
+        """A loaded van cannot reach its destination: deliver the same cargo to another reachable zone that
+        still has a deficit (fastest one). Units never teleport: the route must exist now. No such zone -> wait.
+        Collected (low) units only go to the depot, so they are never diverted."""
+        job, leg = van.job, van.leg
+        if not job or job['kind'] == 'collect' or not van.cargo:
+            return False
+        incoming = [0] * self.n
+        for v in self.vans:
+            if v.job and v.job['kind'] != 'collect' and v is not van:
+                incoming[v.job['dst']] += v.job['qty']
+        targets = self.active_targets(self.now)
+        best = None
+        for z in range(self.n):
+            if z == job['dst']:
+                continue
+            have = sum(1 for s in self.zone_scooters[z] if self.usable(s)) + incoming[z]
+            if targets[z] - have <= 0:
+                continue
+            route = self.net.route(van.node, self.w.zone_nodes[z], self.rt(self.now), self.c.speed_kmh)
+            if route is not None and (best is None or (route['minutes'], z) < best[:2]):
+                best = (route['minutes'], z)
+        if best is None:
+            return False
+        old, new = job['dst'], best[1]
+        job['dst'] = new
+        leg['target'], leg['stamp'] = self.w.zone_nodes[new], None
+        leg['move']['destination'] = new
+        self.log('diverted', f'Фургон {van.id}: район {old} недостижим, груз ({len(van.cargo)}) везём в район {new}',
+                 truck_id=van.id)
+        van.waiting = False
+        return True
+
     def nearest_zone(self, node):
         if node in self.w.zone_nodes:
             return self.w.zone_nodes.index(node)
@@ -541,7 +578,7 @@ class Sim:
             return False
         src_node = self.w.zone_nodes[src]
         if self.net.route(van.node, src_node, self.rt(self.now), self.c.speed_kmh) is None:
-            self.blocked.add((van.node, src))
+            self.blocked.add(('node', van.node, src))
             self.log('unreachable', f'Фургон {van.id}: район {src} недостижим, задание не назначено', truck_id=van.id)
             return False
         for s in ids:
@@ -553,17 +590,20 @@ class Sim:
 
     def at_source(self, van):
         van.zone = van.job['src']
-        self.service(van, van.job['qty'], lambda: self.picked(van))
+        # revalidate quantity and route BEFORE charging service time; clients keep access until the physical pickup
+        if self.revalidate(van):
+            self.service(van, van.job['qty'], lambda: self.picked(van))
 
-    def picked(self, van):
+    def revalidate(self, van):
+        """Check the route to the destination and the units still available at the source.
+        Returns False (job released, nothing loaded) if the job cannot proceed; may clamp the quantity."""
         job = van.job
         dst_node = self.w.zone_nodes[job['dst']]
-        # the route must exist before units are loaded
         if self.net.route(van.node, dst_node, self.rt(self.now), self.c.speed_kmh) is None:
-            self.blocked.add((job['src'], job['dst']))
+            self.blocked.add(('zone', job['src'], job['dst']))
             self.log('unreachable', f'Фургон {van.id}: путь {job["src"]}→{job["dst"]} недоступен', truck_id=van.id)
             self.abort_job(van)
-            return
+            return False
         if job['kind'] != 'deploy':
             ids = [s for s in job['ids'] if s.where == 'zone' and s.zone == job['src'] and s.reserved == van.id]
             if len(ids) < job['qty']:   # clients rented some units meanwhile: top up, else clamp
@@ -571,15 +611,23 @@ class Sim:
                     self.is_low(s) if job['kind'] == 'collect' else self.usable(s))]
                 pool.sort(key=lambda s: (s.soc, s.id) if job['kind'] == 'collect' else (-s.soc, s.id))
                 ids += pool[:job['qty'] - len(ids)]
+                for s in ids:
+                    s.reserved = van.id
             job['ids'] = ids
             if not ids:
                 self.log('job_released', f'Фургон {van.id}: в районе {job["src"]} нет самокатов для погрузки',
                          truck_id=van.id)
                 self.abort_job(van)
-                return
+                return False
             if len(ids) < job['qty']:
                 self.log('job_clamped', f'Фургон {van.id}: загружено {len(ids)} из {job["qty"]}', truck_id=van.id)
                 job['qty'] = len(ids)
+        return True
+
+    def picked(self, van):
+        job = van.job
+        if not self.revalidate(van):   # clients may have rented units during the service
+            return
         for s in job['ids']:
             if job['kind'] == 'deploy':
                 self.depot_ready.remove(s)
@@ -592,7 +640,8 @@ class Sim:
                 self.maint[job['src']] += 1
         van.stops.append(dict(minute=round(self.now, 3), zone=job['src'], action='pickup',
                               quantity=job['qty'], job=job['kind']))
-        self.start_leg(van, dst_node, job['kind'], job['src'], job['dst'], job['qty'], lambda: self.at_dest(van))
+        self.start_leg(van, self.w.zone_nodes[job['dst']], job['kind'], job['src'], job['dst'], job['qty'],
+                       lambda: self.at_dest(van))
 
     def at_dest(self, van):
         van.zone = van.job['dst']
@@ -779,8 +828,8 @@ class Sim:
                 for v in vans:
                     first = dist[pos[v]][s]
                     origin_node = vans[v].node if count[v] == 0 else self.w.zone_nodes[pos[v]]
-                    if count[v] >= c.max_jobs_per_van or first is None or (origin_node, s) in self.blocked \
-                            or (s, d) in self.blocked:
+                    if count[v] >= c.max_jobs_per_van or first is None or ('node', origin_node, s) in self.blocked \
+                            or ('zone', s, d) in self.blocked:
                         continue
                     km = first + dist[s][d]
                     work = self.minutes_for(km) + 2 * c.stop_minutes + 2 * c.handling_minutes * q

@@ -198,6 +198,7 @@ function simulate(method: Method, req: RunRequest, horizon: number, startHour: n
             truck_id: t,
             departure: moveSegs[0].departure,
             arrival: clock,
+            completed: true,
             origin,
             destination: zone,
             action,

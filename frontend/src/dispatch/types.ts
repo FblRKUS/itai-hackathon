@@ -64,7 +64,9 @@ export type DMove = {
   id: string | number;
   truck_id: number;
   departure: number;
-  arrival: number;
+  /** null — этап ещё не завершён к концу расчёта. */
+  arrival: number | null;
+  completed: boolean;
   origin: number | null;
   destination: number;
   action: string;
@@ -95,7 +97,8 @@ export type DMetrics = {
   requests: number;
   served: number;
   unserved: number;
-  service_rate: number;
+  /** null, если запросов не было. */
+  service_rate: number | null;
   empty_blocked: number;
   energy_blocked: number;
   relocated: number;
@@ -106,7 +109,8 @@ export type DMetrics = {
   runtime_ms: number;
   constraint_violations: number;
   remaining_imbalance: number;
-  completed: boolean;
+  /** null в operations: статическая задача там не ставится. */
+  completed: boolean | null;
   makespan_minutes: number | null;
   replans: number;
   revenue: number;

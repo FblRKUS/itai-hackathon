@@ -4,6 +4,7 @@ import {
   closureCandidates,
   describeError,
   localTime,
+  moveStatus,
   maxDays,
   nearestFrame,
   normalizeRequest,
@@ -45,10 +46,15 @@ describe("время", () => {
     expect(localTime(22, 150)).toMatchObject({ dayOffset: 1, clock: "00:30" });
     expect(localTime(7, 24 * 60 + 15).dayOffset).toBe(1);
   });
-  it("индикатор трафика по часу", () => {
-    expect(trafficLevel(8).level).toBe(2);
-    expect(trafficLevel(12).level).toBe(1);
-    expect(trafficLevel(2).level).toBe(0);
+  it("индикатор трафика совпадает с backend traffic_level", () => {
+    expect(trafficLevel(7).factor).toBe(1.7);
+    expect(trafficLevel(9.9).factor).toBe(1.7);
+    expect(trafficLevel(10).factor).toBe(1);
+    expect(trafficLevel(16.5).factor).toBe(1);
+    expect(trafficLevel(17).factor).toBe(1.9);
+    expect(trafficLevel(19.99).factor).toBe(1.9);
+    expect(trafficLevel(20).factor).toBe(1);
+    expect(trafficLevel(2).factor).toBe(1);
   });
 });
 
@@ -79,6 +85,7 @@ describe("кадры и перекрытия", () => {
     action: "dropoff",
     quantity: 3,
     distance_km: 4,
+    completed: true,
     path: [],
     roads: ["r1", "r2", "r3"],
     segments: [
@@ -94,6 +101,17 @@ describe("кадры и перекрытия", () => {
   });
   it("геометрия дорог берётся из выровненных segments", () => {
     expect(roadGeometry([], [move]).get("r3")).toEqual([[2, 0], [3, 0]]);
+  });
+  it("незавершённый этап (arrival null) не считается выполненным и даёт кандидатов", () => {
+    const open: DMove = { ...move, id: "m2", arrival: null, completed: false, departure: 5 };
+    expect(moveStatus(open, 100)).toBe("active");
+    expect(moveStatus(open, 2)).toBe("future");
+    expect(moveStatus(move, 30)).toBe("done");
+    expect(moveStatus(move, 12)).toBe("active");
+    // пройденный сегмент r1 исключён, непройденные остаются, хотя arrival этапа неизвестен
+    expect(closureCandidates(frame(12), [open], 12).map((c) => c.road_id)).toEqual(["r2", "r3"]);
+    // без segments все дороги этапа — кандидаты
+    expect(closureCandidates(undefined, [{ ...open, segments: undefined }], 100).map((c) => c.road_id)).toEqual(["r1", "r2", "r3"]);
   });
   it("активные перекрытия по текущей минуте", () => {
     const c = [{ road_id: "r2", minute: 10, duration: 120 }];
@@ -113,5 +131,20 @@ describe("ответы API", () => {
   it("не скрывает нарушение контракта", () => {
     expect(() => validateRun({})).toThrow(/results/);
     expect(() => validateRun({ results: { none: {}, greedy: {}, sa: {} } })).toThrow(/frames/);
+  });
+});
+
+describe("метрики operations", () => {
+  const ops = {
+    metrics: { completed: null, makespan_minutes: null, service_rate: null, requests: 0 },
+    frames: [{ minute: 0 }],
+    moves: [],
+    route_sheets: [],
+    events: [],
+  };
+  it("completed/makespan/service_rate = null — допустимый ответ, не ошибка контракта", () => {
+    const run = validateRun({ results: { none: ops, greedy: ops, sa: ops } });
+    expect(run.results.sa.metrics.completed).toBeNull();
+    expect(run.results.sa.metrics.makespan_minutes).toBeNull();
   });
 });

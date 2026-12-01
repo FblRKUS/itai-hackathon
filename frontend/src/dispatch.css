@@ -595,7 +595,21 @@
   .dv-card {
     padding: 16px;
   }
-  .timeline {
+}
+@media (max-width: 700px) {
+  .dv-app .timeline {
     flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  .dv-app .timeline-track {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .dv-app .current-time {
+    margin-left: auto;
+  }
+  /* Оставляем только начало и конец шкалы: внутренние метки при такой ширине налезают друг на друга. */
+  .dv-app .time-labels span:not(:first-child):not(:last-child) {
+    display: none;
   }
 }

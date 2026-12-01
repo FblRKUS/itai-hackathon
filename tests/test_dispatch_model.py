@@ -314,7 +314,7 @@ def test_real_graph_closure_on_moving_route_replans_without_closed_edges(bundle)
 
 @needs_data
 def test_operations_two_days_carry_state_and_stay_consistent(bundle):
-    w = make_world(bundle, '2024-06-10', 'operations', days=2, fleet_size=160)
+    w = make_world(bundle, '2024-06-10', 'operations', days=2, fleet_size=160, target_model='fleet')
     assert sum(w.initial) + w.depot_stock == 160 and w.depot_stock == 15 and w.horizon == 2880
     c = DispatchConfig(mode='operations', battery=True, iterations=30)
     out = {m: run_dispatch(w, replace(c, method=m)) for m in ('none', 'greedy', 'sa')}
@@ -371,7 +371,8 @@ def test_service_minutes_count_only_actual_elapsed_time():
 
 
 def test_partial_charge_is_visible_in_snapshots_and_final_audit_without_double_accounting():
-    w = two_zone(initial=(1, 0), targets=(1, 0), horizon=60)
+    # horizon 102: the collection passes the redeployment-time gate (2.5 + 100 + 2 stops) but charging ends after 102.5
+    w = two_zone(initial=(1, 0), targets=(1, 0), horizon=102)
     c = DispatchConfig(mode='operations', method='greedy', battery=True, soc_min=0, soc_max=0, charge_minutes=100,
                        unit_value=100)
     r = run_dispatch(w, c)
@@ -380,7 +381,7 @@ def test_partial_charge_is_visible_in_snapshots_and_final_audit_without_double_a
     assert mid['depot']['charging'] == 1
     assert mid['mean_soc'] == pytest.approx((30 - start) / 100, abs=1e-4)
     final = r['final_scooters'][0]
-    assert final['soc'] == pytest.approx((60 - start) / 100, abs=1e-4) and final['state'] == 'charging'
+    assert final['soc'] == pytest.approx((102 - start) / 100, abs=1e-4) and final['state'] == 'charging'
     assert r['metrics']['charged'] == 0
     assert r['metrics']['charging_cost'] == pytest.approx(final['soc'], abs=1e-3)   # cost equals energy added
     socs = [f['mean_soc'] for f in r['frames']]
@@ -399,7 +400,7 @@ def test_completed_charge_costs_one_full_equivalent_once():
 def test_soft_return_is_optional_and_improves_objective_only_by_the_penalty_delta():
     w = two_zone()
     base = run_dispatch(w, DispatchConfig(method='greedy'))
-    back = run_dispatch(w, DispatchConfig(method='greedy', return_to_depot=True))
+    back = run_dispatch(w, DispatchConfig(method='greedy', return_to_depot=True, return_window=240))
     ret = [m for m in back['moves'] if m['action'] == 'return']
     assert len(ret) == 1 and ret[0]['completed'] and ret[0]['destination'] == 0
     assert back['metrics']['completed'] == base['metrics']['completed'] is True
@@ -410,18 +411,18 @@ def test_soft_return_is_optional_and_improves_objective_only_by_the_penalty_delt
     assert back['metrics']['distance_km'] == pytest.approx(base['metrics']['distance_km'] + ret[0]['distance_km'])
     assert back['route_sheets'][0]['stops'][-1]['action'] == 'return'
     # never forced: weight <= 1 or no time left leaves the van where it is
-    assert not [m for m in run_dispatch(w, DispatchConfig(method='greedy', return_to_depot=True, return_weight=1))
+    assert not [m for m in run_dispatch(w, DispatchConfig(method='greedy', return_to_depot=True, return_weight=1, return_window=240))
                 ['moves'] if m['action'] == 'return']
     late = run_dispatch(replace(w, horizon=base['metrics']['makespan_minutes'] + 3),
-                        DispatchConfig(method='greedy', return_to_depot=True))
+                        DispatchConfig(method='greedy', return_to_depot=True, return_window=240))
     assert not [m for m in late['moves'] if m['action'] == 'return']
 
 
 def test_return_blocked_by_closure_is_abandoned_and_van_stays():
     w = two_zone()
-    base = run_dispatch(w, DispatchConfig(method='greedy', return_to_depot=True))
+    base = run_dispatch(w, DispatchConfig(method='greedy', return_to_depot=True, return_window=240))
     start = [m for m in base['moves'] if m['action'] == 'return'][0]['departure']
-    r = run_dispatch(w, DispatchConfig(method='greedy', return_to_depot=True), closures=[
+    r = run_dispatch(w, DispatchConfig(method='greedy', return_to_depot=True, return_window=240), closures=[
         dict(road_id='a', minute=start + 1, duration=400)])
     ret = [m for m in r['moves'] if m['action'] == 'return'][0]
     assert r['metrics']['completed'] and r['metrics']['constraint_violations'] == 0
@@ -454,14 +455,64 @@ def test_forecast_utility_is_bounded_by_expected_rides_and_donor_loss():
     assert run_dispatch(forecast_world([3, 3]), cfg)['metrics']['relocated'] == 0
 
 
-def test_dead_zone_collection_uses_forecast_and_separate_energy_penalty():
-    base = dict(mode='operations', method='greedy', battery=True, soc_min=0, soc_max=0)
-    w = forecast_world([5, 0], stock=(2, 0), targets=(0, 0), horizon=100)
-    r = run_dispatch(w, DispatchConfig(**base))
-    assert r['metrics']['collected'] == 2           # penalty avoided (100 per expected refusal) beats the cost
-    assert r['metrics']['energy_penalty'] == 0
-    none = run_dispatch(forecast_world([0, 0], stock=(2, 0), targets=(0, 0), horizon=100), DispatchConfig(**base))
-    assert none['metrics']['collected'] == 0         # no forecast demand: waiting is free, no-op
+def test_collection_has_no_value_just_for_emptying_a_dead_zone():
+    base = dict(mode='operations', battery=True, soc_min=0, soc_max=0, unit_value=100)
+    # expected demand in the dead zone, but nothing to redeploy to: collecting would only convert refusals
+    w = forecast_world([5, 0], stock=(2, 0), targets=(0, 0), horizon=200)
+    w.requests = [['r', 150, 5, 0, 1, 1]]
+    none = run_dispatch(w, DispatchConfig(method='none', **base))
+    for method in ('greedy', 'sa'):
+        r = run_dispatch(w, DispatchConfig(method=method, iterations=20, **base))
+        assert r['metrics']['collected'] == 0 and r['metrics']['distance_km'] == 0
+        assert r['metrics']['objective'] == none['metrics']['objective']
+
+
+def maintenance_world(targets):
+    return two_zone(initial=(1, 0), targets=targets, horizon=200, requests=[['r', 150, 5, 0, 1, 1]])
+
+
+MAINT = dict(mode='operations', battery=True, soc_min=0, soc_max=0, charge_minutes=40, unit_value=100)
+
+
+def test_collected_but_not_replaced_unit_cannot_game_the_energy_penalty():
+    w = maintenance_world((0, 1))        # the dead unit is collected, charged, and redeployed to ANOTHER zone
+    none = run_dispatch(w, DispatchConfig(method='none', **MAINT))
+    got = run_dispatch(w, DispatchConfig(method='greedy', **MAINT))
+    assert none['metrics']['energy_blocked'] == 1 and none['metrics']['empty_blocked'] == 0
+    assert got['metrics']['collected'] == 1 and got['metrics']['deployed'] == 1
+    # physical refusal metrics change, the attribution proxy restores the penalty
+    assert got['metrics']['energy_blocked'] == 0 and got['metrics']['empty_blocked'] == 1
+    assert got['metrics']['maintenance_blocked'] == 1
+    assert got['metrics']['unserved'] == none['metrics']['unserved'] == 1
+    assert got['metrics']['energy_penalty'] == none['metrics']['energy_penalty'] == 100
+
+
+def test_replacing_the_collected_unit_in_the_same_zone_clears_the_deficit():
+    w = maintenance_world((1, 0))
+    got = run_dispatch(w, DispatchConfig(method='greedy', **MAINT))
+    assert got['metrics']['collected'] == 1 and got['metrics']['deployed'] == 1
+    assert got['metrics']['served'] == 1 and got['metrics']['unserved'] == 0
+    assert got['metrics']['maintenance_blocked'] == 0 and got['metrics']['energy_penalty'] == 0
+    none = run_dispatch(w, DispatchConfig(method='none', **MAINT))
+    assert none['metrics']['energy_penalty'] == 100 and got['metrics']['objective'] > none['metrics']['objective']
+
+
+def test_maintenance_deficit_changes_only_on_actual_collection_and_usable_arrival():
+    sim = Sim(two_zone(initial=(0, 0), targets=(0, 0)), DispatchConfig(mode='operations', battery=True), [])
+    sim.maint[0] = 2
+    from backend.dispatch import Scooter
+    good, dead = Scooter('g', 1.0, 1.0, None, 'ride'), Scooter('d', 0.02, 1.0, None, 'ride')
+    sim.rides = 2
+    sim.on_return(dead, 0)
+    assert sim.maint[0] == 2                  # a flat unit returning is not a replacement
+    sim.on_return(good, 1)
+    assert sim.maint[0] == 2                  # arrival in another zone is not a replacement either
+    sim.on_return(good, 0)
+    assert sim.maint[0] == 1
+    sim.maint[0] = 0
+    sim.rides = 1
+    sim.on_return(Scooter('g2', 1.0, 1.0, None, 'ride'), 0)
+    assert sim.maint[0] == 0                  # never negative
 
 
 @needs_data
@@ -497,7 +548,7 @@ def three_zone(initial, target, requests, horizon=120):
 
 def test_remote_reservation_does_not_block_clients_before_pickup():
     w = three_zone([0, 1, 0], [0, 0, 1], [['req', 15.0, 10.0, 1, 2, 2.0]], horizon=400)
-    cfg = dict(mode='operations', vehicles=1, unit_value=100.0)
+    cfg = dict(mode='operations', vehicles=1, unit_value=1000.0)
     none = run_dispatch(w, DispatchConfig(method='none', **cfg))
     greedy = run_dispatch(w, DispatchConfig(method='greedy', **cfg))
     assert none['metrics']['served'] == greedy['metrics']['served'] == 1
@@ -511,7 +562,7 @@ def test_remote_reservation_does_not_block_clients_before_pickup():
 def test_pickup_clamps_quantity_and_tops_up_from_other_units():
     # three units (20 km, 90 min window) are assigned at the end of the rush (minute 180), pickup ~210: client at 200
     w = three_zone([0, 3, 0], [0, 0, 3], [['req', 200.0, 10.0, 1, 2, 2.0]], horizon=400)
-    r = run_dispatch(w, DispatchConfig(mode='operations', method='greedy', vehicles=1, unit_value=100.0))
+    r = run_dispatch(w, DispatchConfig(mode='operations', method='greedy', vehicles=1, unit_value=1000.0))
     assert r['metrics']['served'] == 1
     pick = [s for s in r['route_sheets'][0]['stops'] if s['action'] == 'pickup'][0]
     assert pick['quantity'] == 2 and r['metrics']['relocated'] == 2   # the third unit went to the client
@@ -523,7 +574,7 @@ def test_pickup_clamps_quantity_and_tops_up_from_other_units():
 def test_client_prefers_unreserved_unit_and_never_false_energy_refusal():
     w = three_zone([0, 2, 0], [0, 0, 1], [['req', 15.0, 10.0, 1, 2, 5.0]], horizon=400)
     for method in ('none', 'greedy'):
-        sim = Sim(w, DispatchConfig(mode='operations', method=method, vehicles=1, battery=True, unit_value=100.0), [])
+        sim = Sim(w, DispatchConfig(mode='operations', method=method, vehicles=1, battery=True, unit_value=1000.0), [])
         sim.zone_scooters[1][0].soc = 1.0
         sim.zone_scooters[1][1].soc = 0.05
         r = sim.run()
@@ -556,3 +607,28 @@ def test_aborted_reposition_updates_the_van_zone_for_planning():
     assert r['metrics']['constraint_violations'] == 0
     assert not r['metrics']['completed']
     assert any(e['kind'] == 'unreachable' for e in r['events'])
+
+
+def test_terminal_return_delta_is_part_of_the_plan_score():
+    def moved(weight):
+        w = three_zone([0, 1, 0], [0, 0, 1], [], horizon=400)
+        cfg = DispatchConfig(mode='operations', method='greedy', vehicles=1, unit_value=100, return_weight=weight)
+        return run_dispatch(w, cfg)['metrics']['relocated']
+    # a job that pays without any terminal cost stops paying once the far end-position is priced in
+    assert moved(0) == 1 and moved(1.1) == 0 and moved(3) == 0
+
+
+def test_soft_return_happens_only_in_the_final_window_and_defaults_by_mode():
+    w = two_zone(initial=(4, 0), targets=(0, 4), horizon=240)
+    ops = run_dispatch(w, DispatchConfig(mode='operations', method='greedy', unit_value=100))
+    ret = [m for m in ops['moves'] if m['action'] == 'return']
+    assert len(ret) == 1 and ret[0]['departure'] >= 240 - 60 and ret[0]['completed']
+    assert [m for m in ops['moves'] if m['action'] == 'relocate'][0]['arrival'] < 100   # idle long before the window
+    off = run_dispatch(w, DispatchConfig(mode='operations', method='greedy', unit_value=100, return_to_depot=False))
+    assert not [m for m in off['moves'] if m['action'] == 'return']
+    task = run_dispatch(w, DispatchConfig(method='greedy'))                       # task default: no return
+    assert not [m for m in task['moves'] if m['action'] == 'return']
+    wide = run_dispatch(w, DispatchConfig(mode='operations', method='greedy', unit_value=100, return_window=240))
+    assert [m for m in wide['moves'] if m['action'] == 'return'][0]['departure'] < 100
+    cheap = run_dispatch(w, DispatchConfig(mode='operations', method='greedy', unit_value=100, return_weight=1))
+    assert not [m for m in cheap['moves'] if m['action'] == 'return']            # never forced

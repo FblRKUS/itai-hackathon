@@ -46,7 +46,7 @@ class DispatchRequest(BaseModel):
     charge_minutes: Annotated[float, Field(ge=60, le=480)] = 240
     van_cost_multiplier: Annotated[float, Field(ge=1, le=3)] = 1.5
     return_weight: Annotated[float, Field(ge=0, le=3)] = 1.1
-    return_to_depot: bool = False
+    return_to_depot: bool | None = None   # None: soft return on in operations, off in task
     closures: Annotated[list[Closure], Field(max_length=10)] = []
 
     @model_validator(mode='after')
@@ -114,7 +114,8 @@ def calculate(key):
         result['metrics']['runtime_ms'] = round((perf_counter() - started) * 1000, 2)
         results[method] = result
     return dict(date=request.date, mode=request.mode, period=request.period, start_hour=world.start_hour,
-                horizon=world.horizon, config={**asdict(config), 'method': 'all', 'fleet_size': request.fleet_size,
+                horizon=world.horizon, config={**asdict(config), 'method': 'all', 'return_to_depot': request.return_to_depot if request.return_to_depot is not None
+                                              else request.mode == 'operations', 'fleet_size': request.fleet_size,
                                               'days': request.days, 'closures': [c.model_dump() for c in request.closures]},
                 results=results)
 

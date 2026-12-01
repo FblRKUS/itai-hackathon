@@ -19,7 +19,7 @@ from backend.dispatch import PERIODS, DispatchConfig, make_world, run_dispatch  
 
 METHODS = ('none', 'greedy', 'sa')
 KEYS = ['remaining_imbalance', 'completed', 'makespan_minutes', 'distance_km', 'vehicle_minutes', 'relocated',
-        'collected', 'deployed', 'charged', 'served', 'unserved', 'empty_blocked', 'energy_blocked',
+        'collected', 'deployed', 'charged', 'served', 'unserved', 'empty_blocked', 'energy_blocked', 'maintenance_blocked',
         'service_rate', 'revenue', 'van_cost', 'charging_cost', 'operating_profit', 'energy_penalty',
         'terminal_return_cost', 'objective', 'replans', 'constraint_violations']
 _bundle = None

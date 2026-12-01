@@ -15,6 +15,8 @@
 
 ## Срез эксперимента и результаты
 
+Новый диспетчер использует [dispatch/bundle.json.gz](processed/dispatch/bundle.json.gz), [manifest](processed/dispatch/manifest.json) и отдельный [benchmark](processed/dispatch-benchmark/summary.json). Внутри реальный направленный граф, профили и пул заявок будних дней; 175 виртуальных самокатов, батареи, депо и экономические параметры моделируются. Подготовка — `make dispatch-data`, описание — [docs/dispatch.md](../docs/dispatch.md). Ниже перечислены файлы прежнего replay, сохранённого по `/legacy`.
+
 - [bundle.json.gz](processed/experiment/bundle.json.gz): события, исходные запасы, цели, расстояния и пути; train 3–9 июня, test 10–16 июня 2024.
 - [map.json](processed/experiment/map.json): упрощённая подложка интерфейса.
 - [manifest.json](processed/experiment/manifest.json): запросы, SHA-256, число строк и аудит фильтров/join.

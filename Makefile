@@ -16,7 +16,7 @@ build:
 
 test:
 	.venv/bin/python -m pytest --cov=backend --cov-report=term-missing
-	cd frontend && npm run build
+	cd frontend && npm test && npm run build
 
 benchmark:
 	.venv/bin/python scripts/benchmark.py

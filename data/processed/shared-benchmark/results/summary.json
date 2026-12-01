@@ -17,7 +17,7 @@
   "objective": "lexicographic: complete/unmet, then distance_km, then makespan_minutes"
  },
  "provenance": {
-  "git_commit": "718d211f1dc892a37cecc4e8d03af26417523512",
+  "git_commit": "a08bf012858a4995760b211d36111b717636eb6b",
   "git_dirty_code": false,
   "source_archive_sha256": "7dd6c9f8ff074483a3a477e8caa593c422783af6204f1bae64c200c528e63d7d",
   "rules_sha256": "52026633e62d9f617e93577156daa4ea9b5dd2962076df2305ca862f2dbbe1ef",

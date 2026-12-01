@@ -1,6 +1,6 @@
 {
  "provenance": {
-  "git_revision": "6bca9396307e78dfbdac87d55e83e8d8f2716bef",
+  "git_revision": "6c0cdfe36b5e89a1ae4465bb0b1d170ece14d920",
   "git_branch": "FblRKUS/dispatch-v2-engine",
   "tracked_changes": [],
   "sha256": {
@@ -52,7 +52,7 @@
   }
  },
  "original_baseline_reference": {
-  "commits": "53bcbcc/6b105e4",
+  "commits": "652d001/6b105e4",
   "note": "single-trip rows of the original benchmark; kept separately, never overwritten by this run; this run re-measures single-trip on the current engine"
  }
 }

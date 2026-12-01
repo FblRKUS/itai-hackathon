@@ -229,3 +229,6 @@ frontend/playwright-report/
 
 # локальные отчёты и черновики агентов; в Git не коммитить
 .work/
+/reports/
+/docs/review-*.md
+/docs/*-fixes.md

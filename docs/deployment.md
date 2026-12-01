@@ -4,7 +4,7 @@
 
 ## Измерение, 01.12.2026
 
-Рецепт: `.venv/bin/python scripts/profile_backend.py`. Скрипт запускает свой процесс на свободном loopback-порту, делает 22 обращения к dispatch API, отслеживает RSS через ps каждые 250 мс и затем завершает свой сервер. Исходный backend — 97a46fc (код ec596c4); точные SHA-256 backend/данных и среда — в [summary.json](../data/processed/backend-profile/summary.json). Скрипт закреплён коммитом 791ce39. Другие работы на ноутбуке могли влиять на задержки.
+Рецепт: `.venv/bin/python scripts/profile_backend.py`. Скрипт запускает свой процесс на свободном loopback-порту, делает 22 обращения к dispatch API, отслеживает RSS через ps каждые 250 мс и затем завершает свой сервер. Исходный backend — e1c467c (код e937d37); точные SHA-256 backend/данных и среда — в [summary.json](../data/processed/backend-profile/summary.json). Скрипт закреплён коммитом 190f19d. Другие работы на ноутбуке могли влиять на задержки.
 
 | Этап | Наблюдаемый пик RSS |
 | --- | ---: |

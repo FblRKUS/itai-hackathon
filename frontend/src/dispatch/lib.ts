@@ -34,7 +34,7 @@ export const PERIOD_LABEL: Record<Period, string> = {
 export const DEFAULT_REQUEST: RunRequest = {
   date: "2024-06-10",
   mode: "task",
-  period: "morning",
+  period: "daytime",
   fleet_size: 175,
   vehicles: 3,
   capacity: 10,

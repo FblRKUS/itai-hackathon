@@ -161,9 +161,9 @@ export function Controls(p: {
 
         <label className="dv-check">
           <input type="checkbox" checked={req.return_to_depot} onChange={(e) => set("return_to_depot", e.target.checked)} />
-          Вернуть фургоны в депо к концу окна
+          Предпочитать возврат в депо
         </label>
-        <p className="field-help dv-help">Мягкая цель: возврат учитывается в штрафе, но не мешает закончить задания.</p>
+        <p className="field-help dv-help">Мягкая цель: возврат не обязателен, учитываем затраты и оставшееся время.</p>
 
         {operations && (
           <>

@@ -154,6 +154,7 @@ describe("return_to_depot и отказы по энергии", () => {
   it("по умолчанию запрос включает return_to_depot: true и сериализуется в JSON", () => {
     const r = normalizeRequest(DEFAULT_REQUEST, WEEK);
     expect(JSON.parse(JSON.stringify(r)).return_to_depot).toBe(true);
+    expect([r.mode, r.period]).toEqual(["task", "daytime"]);
     expect(normalizeRequest({ ...DEFAULT_REQUEST, return_to_depot: false }, WEEK).return_to_depot).toBe(false);
   });
   it("энергетические отказы = energy + maintenance, поле может отсутствовать", () => {

@@ -65,10 +65,24 @@ def summarize(rows):
     return out
 
 
+NON_IDENTITY = set(KEYS) | {'method', 'runtime_ms', 'sa_seed'}
+
+
+def pair_key(row):
+    """Scenario identity independent of method: every row field except method, optimizer seed, runtime and metrics.
+
+    A new scenario dimension (battery, target model, speed, ...) therefore joins the key automatically;
+    the old fixed 4-field key silently merged battery/target variants."""
+    return tuple(sorted((k, v) for k, v in row.items() if k not in NON_IDENTITY))
+
+
 def paired(rows, a, b, key, lower_better=True):
     pairs = {}
     for r in rows:
-        pairs.setdefault((r['mode'], r['date'], r['period'], r['environment_seed']), {})[r['method']] = r[key]
+        slot = pairs.setdefault(pair_key(r), {})
+        if r['method'] in slot:
+            raise ValueError(f"Duplicate {r['method']} row for one scenario: {dict(pair_key(r))}")
+        slot[r['method']] = r[key]
     diffs = [v[a] - v[b] for v in pairs.values() if v.get(a) is not None and v.get(b) is not None]
     better = sum(1 for d in diffs if (d < 0 if lower_better else d > 0))
     worse = sum(1 for d in diffs if (d > 0 if lower_better else d < 0))

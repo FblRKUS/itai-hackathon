@@ -32,6 +32,8 @@
 | [docs/dispatch.md](docs/dispatch.md) | Новый диспетчер: режимы, алгоритмы, батареи, экономика и benchmark |
 | [docs/dispatch-ui.md](docs/dispatch-ui.md) | Интерфейс и управление перекрытиями |
 | [docs/review-dispatch-inputs.md](docs/review-dispatch-inputs.md) | Независимая проверка входов и ограничения дорожного графа |
+| [docs/review-dispatch-final.md](docs/review-dispatch-final.md) | Финальный аудит Carbon: подтверждённые проверки и пограничные случаи |
+| [docs/demo.md](docs/demo.md) | Сценарий показа task, перекрытий и многодневного режима |
 | [docs/course-map.md](docs/course-map.md) | Алгоритмы курса с номерами страниц и предложения для прототипа |
 | [docs/materials.md](docs/materials.md) | Каталог полученных лекций, расположение оригиналов и SHA-256 |
 | [data/README.md](data/README.md) | Готовая карта, GeoJSON улиц/районов и CSV долей землепользования |

@@ -1,0 +1,255 @@
+{
+ "unmet_target": 0,
+ "target_coverage": 1.0,
+ "makespan_minutes": 30.21,
+ "distance_km": 15.279999999999998,
+ "vehicle_minutes": 42.56,
+ "reroute_count": 0,
+ "complete": true,
+ "routes": [
+  {
+   "truck_id": "v0",
+   "edge_ids": [
+    "n002_n001",
+    "n001_n000",
+    "n000_n001",
+    "n001_n005",
+    "n005_n004",
+    "n004_n005",
+    "n005_n004",
+    "n004_n005",
+    "n005_n001",
+    "n001_n002",
+    "n002_n003",
+    "n003_n007",
+    "n007_n003",
+    "n003_n002"
+   ],
+   "traversals": [
+    {
+     "edge_id": "n002_n001",
+     "depart_minute": 0.0,
+     "arrive_minute": 2.7
+    },
+    {
+     "edge_id": "n001_n000",
+     "depart_minute": 2.7,
+     "arrive_minute": 5.140000000000001
+    },
+    {
+     "edge_id": "n000_n001",
+     "depart_minute": 5.140000000000001,
+     "arrive_minute": 7.03
+    },
+    {
+     "edge_id": "n001_n005",
+     "depart_minute": 7.03,
+     "arrive_minute": 9.39
+    },
+    {
+     "edge_id": "n005_n004",
+     "depart_minute": 9.39,
+     "arrive_minute": 11.88
+    },
+    {
+     "edge_id": "n004_n005",
+     "depart_minute": 11.88,
+     "arrive_minute": 13.58
+    },
+    {
+     "edge_id": "n005_n004",
+     "depart_minute": 13.58,
+     "arrive_minute": 16.07
+    },
+    {
+     "edge_id": "n004_n005",
+     "depart_minute": 16.07,
+     "arrive_minute": 17.77
+    },
+    {
+     "edge_id": "n005_n001",
+     "depart_minute": 17.77,
+     "arrive_minute": 20.38
+    },
+    {
+     "edge_id": "n001_n002",
+     "depart_minute": 20.38,
+     "arrive_minute": 22.38
+    },
+    {
+     "edge_id": "n002_n003",
+     "depart_minute": 22.38,
+     "arrive_minute": 24.11
+    },
+    {
+     "edge_id": "n003_n007",
+     "depart_minute": 24.11,
+     "arrive_minute": 26.05
+    },
+    {
+     "edge_id": "n007_n003",
+     "depart_minute": 26.05,
+     "arrive_minute": 28.39
+    },
+    {
+     "edge_id": "n003_n002",
+     "depart_minute": 28.39,
+     "arrive_minute": 30.21
+    }
+   ],
+   "visits": [
+    {
+     "station_id": "s000",
+     "at_minute": 5.140000000000001,
+     "pickup": 4,
+     "drop": 0,
+     "load_after": 4,
+     "edges_traversed": 2
+    },
+    {
+     "station_id": "s001",
+     "at_minute": 7.03,
+     "pickup": 0,
+     "drop": 4,
+     "load_after": 0,
+     "edges_traversed": 3
+    },
+    {
+     "station_id": "s004",
+     "at_minute": 11.88,
+     "pickup": 5,
+     "drop": 0,
+     "load_after": 5,
+     "edges_traversed": 5
+    },
+    {
+     "station_id": "s005",
+     "at_minute": 13.58,
+     "pickup": 0,
+     "drop": 5,
+     "load_after": 0,
+     "edges_traversed": 6
+    },
+    {
+     "station_id": "s004",
+     "at_minute": 16.07,
+     "pickup": 1,
+     "drop": 0,
+     "load_after": 1,
+     "edges_traversed": 7
+    },
+    {
+     "station_id": "s002",
+     "at_minute": 22.38,
+     "pickup": 0,
+     "drop": 1,
+     "load_after": 0,
+     "edges_traversed": 10
+    },
+    {
+     "station_id": "s006",
+     "at_minute": 26.05,
+     "pickup": 1,
+     "drop": 0,
+     "load_after": 1,
+     "edges_traversed": 12
+    },
+    {
+     "station_id": "s002",
+     "at_minute": 30.21,
+     "pickup": 0,
+     "drop": 1,
+     "load_after": 0,
+     "edges_traversed": 14
+    }
+   ],
+   "minutes": 30.21,
+   "distance_km": 10.919999999999998,
+   "load": 0,
+   "reroutes": [],
+   "unserved_stops": []
+  },
+  {
+   "truck_id": "v1",
+   "edge_ids": [
+    "n003_n002",
+    "n002_n003",
+    "n003_n007",
+    "n007_n003",
+    "n003_n002",
+    "n002_n001"
+   ],
+   "traversals": [
+    {
+     "edge_id": "n003_n002",
+     "depart_minute": 0.0,
+     "arrive_minute": 1.82
+    },
+    {
+     "edge_id": "n002_n003",
+     "depart_minute": 1.82,
+     "arrive_minute": 3.55
+    },
+    {
+     "edge_id": "n003_n007",
+     "depart_minute": 3.55,
+     "arrive_minute": 5.49
+    },
+    {
+     "edge_id": "n007_n003",
+     "depart_minute": 5.49,
+     "arrive_minute": 7.83
+    },
+    {
+     "edge_id": "n003_n002",
+     "depart_minute": 7.83,
+     "arrive_minute": 9.65
+    },
+    {
+     "edge_id": "n002_n001",
+     "depart_minute": 9.65,
+     "arrive_minute": 12.350000000000001
+    }
+   ],
+   "visits": [
+    {
+     "station_id": "s003",
+     "at_minute": 0.0,
+     "pickup": 7,
+     "drop": 0,
+     "load_after": 7,
+     "edges_traversed": 0
+    },
+    {
+     "station_id": "s002",
+     "at_minute": 1.82,
+     "pickup": 0,
+     "drop": 7,
+     "load_after": 0,
+     "edges_traversed": 1
+    },
+    {
+     "station_id": "s006",
+     "at_minute": 5.49,
+     "pickup": 4,
+     "drop": 0,
+     "load_after": 4,
+     "edges_traversed": 3
+    },
+    {
+     "station_id": "s001",
+     "at_minute": 12.350000000000001,
+     "pickup": 0,
+     "drop": 4,
+     "load_after": 0,
+     "edges_traversed": 6
+    }
+   ],
+   "minutes": 12.350000000000001,
+   "distance_km": 4.36,
+   "load": 0,
+   "reroutes": [],
+   "unserved_stops": []
+  }
+ ]
+}

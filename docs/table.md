@@ -87,7 +87,7 @@
 
 | ID | Задача | Исполнитель | Статус | Критерий готовности | Результат |
 | --- | --- | --- | --- | --- | --- |
-| QA-05 | Чистый клон и установка на текущей машине | fblrkus | in_progress | make setup/test из GitHub без переноса .venv/node_modules; версии и результат записаны | Дополняет QA-01, но не заменяет проверку у другого участника |
+| QA-05 | Чистый клон и установка на текущей машине | fblrkus | done | make setup/test из GitHub без переноса .venv/node_modules; версии и результат записаны | docs/clean-clone-check.md: GitHub1dc98fd, make setup/test с нуля;139 backend/23frontend,97%,build;API200 и пустой старт. Та же машина, QA-01 остаётся |
 
 ## Если перейдём на GitHub Issues
 

@@ -54,30 +54,22 @@ def mixed_nodes(roads, project):
 
 
 def corroborated(segments, cross):
-    """True if the city's own cross-street attributes at this node name the other side."""
-    for gid, name, cls, end in segments:
+    """True if some HIGH segment and some LOCAL segment at this node name each other at this end.
+
+    segments: [(GBSID, STREETALL, F_CLASS, 'F'|'T')]; empty cross-street = unknown, no confirmation.
+    """
+    def names(gid, end):
         row = cross[str(gid)]
-        mentioned = {row[f'{end}_XSTREET_{i}'] for i in (1, 2, 3)} - {None}
-        others = {n for g, n, c, _ in segments if (c in HIGH) != (cls in HIGH)}
-        if mentioned & others:
-            return True
+        return {row[f'{end}_XSTREET_{i}'] for i in (1, 2, 3)} - {None}
+    for hg, hn, hc, he in segments:
+        for lg, ln, lc, le in segments:
+            if hc in HIGH and lc in LOCAL and ln in names(hg, he) and hn in names(lg, le):
+                return True
     return False
 
 
-def prepare():
-    output = ROOT / 'data/processed/dispatch'
-    output.mkdir(parents=True, exist_ok=True)
-    with gzip.open(ROOT / 'data/processed/experiment/bundle.json.gz', 'rt') as f:
-        old = json.load(f)
-    project = Transformer.from_crs(4326, 26915, always_xy=True).transform
-    unproject = Transformer.from_crs(26915, 4326, always_xy=True).transform
-    geo = ROOT / 'data/processed/geography'
-    roads = json.loads((geo / 'streets.geojson').read_text())['features']
-    cross_path = geo / 'cross_streets.json'
-    cross_file = json.loads(cross_path.read_text())
-    cross = cross_file['segments']
-    mixed = mixed_nodes(roads, project)
-    split = {n for n, segs in mixed.items() if not corroborated(segs, cross)}
+def build_graph(roads, project, unproject, split):
+    """Directed graph before SCC cut. Nodes in `split` get a separate LOCAL-side node (x, y, 1)."""
     graph = nx.DiGraph()
     for p, part, a, b in road_parts(roads, project):
         points = list(part.coords)
@@ -94,6 +86,24 @@ def prepare():
             km = part.length / 1000
             if not graph.has_edge(start, end) or graph[start][end]['km'] > km:
                 graph.add_edge(start, end, km=km, coords=line, road_id=road_id, sensitivity=sensitivity)
+    return graph
+
+
+def prepare():
+    output = ROOT / 'data/processed/dispatch'
+    output.mkdir(parents=True, exist_ok=True)
+    with gzip.open(ROOT / 'data/processed/experiment/bundle.json.gz', 'rt') as f:
+        old = json.load(f)
+    project = Transformer.from_crs(4326, 26915, always_xy=True).transform
+    unproject = Transformer.from_crs(26915, 4326, always_xy=True).transform
+    geo = ROOT / 'data/processed/geography'
+    roads = json.loads((geo / 'streets.geojson').read_text())['features']
+    cross_path = geo / 'cross_streets.json'
+    cross_file = json.loads(cross_path.read_text())
+    cross = cross_file['segments']
+    mixed = mixed_nodes(roads, project)
+    split = {n for n, segs in mixed.items() if not corroborated(segs, cross)}
+    graph = build_graph(roads, project, unproject, split)
     component = max(nx.strongly_connected_components(graph), key=len)
     graph = graph.subgraph(component).copy()
     nodes = sorted(graph.nodes)

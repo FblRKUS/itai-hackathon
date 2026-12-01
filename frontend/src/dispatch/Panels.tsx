@@ -5,8 +5,13 @@ import {
   MAX_CLOSURES,
   PERIOD_LABEL,
   TRUCK_COLORS,
+  CANDIDATE_LIMIT,
   dateLabel,
+  effectiveReturn,
   energyRefusals,
+  filterCandidates,
+  humanizeEventText,
+  vanNo,
   localTime,
   maxDays,
   moveStatus,
@@ -160,10 +165,10 @@ export function Controls(p: {
         <Range id="dv-speed" label="Скорость фургона" unit="км/ч" min={5} max={40} value={req.speed_kmh} onChange={(v) => set("speed_kmh", v)} />
 
         <label className="dv-check">
-          <input type="checkbox" checked={req.return_to_depot} onChange={(e) => set("return_to_depot", e.target.checked)} />
+          <input type="checkbox" checked={effectiveReturn(req)} onChange={(e) => set("return_to_depot", e.target.checked)} />
           Предпочитать возврат в депо
         </label>
-        <p className="field-help dv-help">Мягкая цель: возврат не обязателен, учитываем затраты и оставшееся время.</p>
+        <p className="field-help dv-help">Мягкая цель: возврат не обязателен, учитываем затраты и оставшееся время. {req.return_to_depot == null ? `Сейчас — умолчание API для режима «${operations ? "Операции" : "Задача на слот"}»: ${operations ? "включено" : "выключено"}.` : "Значение выбрано вручную и сохраняется при смене режима."}</p>
 
         {operations && (
           <>
@@ -204,9 +209,9 @@ export function MetricsStrip(p: { mode: "task" | "operations"; m?: DMetrics; bas
     p.mode === "task"
       ? [
           { t: "Задача", v: m ? (m.completed == null ? dash : m.completed ? "Завершена" : "Не завершена") : dash, s: m ? (m.completed == null ? "нет данных о завершении" : m.completed ? "все фургоны закончили работу" : "остался незавершённый дисбаланс") : "Запустите сравнение", warn: m && m.completed === false },
-          { t: "Makespan", v: m ? (m.makespan_minutes == null ? "нет" : fmt(m.makespan_minutes, 0)) : dash, u: m?.makespan_minutes == null ? "" : "мин", s: m?.makespan_minutes == null && m ? "нет makespan: задача не завершена" : "максимум по фургонам", warn: m && m.makespan_minutes == null },
+          { t: "Makespan", v: m ? (m.makespan_minutes == null ? "нет" : fmt(m.makespan_minutes, 0)) : dash, u: m?.makespan_minutes == null ? "" : "мин", s: m?.makespan_minutes == null && m ? "нет makespan: задача не завершена" : "время, когда последний фургон закончил работу", warn: m && m.makespan_minutes == null },
           { t: "Остаток дисбаланса", v: fmt(m?.remaining_imbalance, 0), u: "сам.", s: p.baseline && m ? `без перераспределения: ${fmt(p.baseline.remaining_imbalance, 0)}` : "ниже цели после задания" },
-          { t: "Пробег · перепланирований", v: fmt(m?.distance_km), u: "км", s: m ? `перепланирований: ${fmt(m.replans, 0)}` : "" },
+          { t: "Суммарный пробег всех фургонов", v: fmt(m?.distance_km), u: "км", s: m ? `по фургонам — в маршрутных листах · перепланирований: ${fmt(m.replans, 0)}` : "" },
         ]
       : [
           { t: "Обслужено / запросов", v: fmt(m?.served, 0), u: `/ ${fmt(m?.requests, 0)}`, s: m ? `отказов: район пуст ${fmt(m.empty_blocked, 0)}${m.maintenance_blocked != null ? ` (из них ждут зарядки ${fmt(m.maintenance_blocked, 0)})` : ""} · по энергии ${fmt(energyRefusals(m), 0)}` : "" },
@@ -256,7 +261,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
               <th>Makespan, мин</th>
               <th>Остаток дисбаланса</th>
               <th>Не обслужено</th>
-              <th>Пробег, км</th>
+              <th>Суммарный пробег всех фургонов, км</th>
               <th>Перепл.</th>
               {ops && (
                 <>
@@ -339,13 +344,13 @@ export function RouteSheets(p: { result: DResult; bootstrap: DispatchBootstrap; 
         {ids.map((id) => (
           <button key={id} role="tab" aria-selected={id === current} className={id === current ? "active" : ""} onClick={() => setTruck(id)}>
             <i style={{ background: TRUCK_COLORS[id % TRUCK_COLORS.length] }} />
-            Фургон {id + 1}
+            Фургон {vanNo(id)}
           </button>
         ))}
       </div>
       {sheet ? (
         <dl className="dv-summary">
-          <div><dt>Пробег</dt><dd>{fmt(sheet.distance_km)} км</dd></div>
+          <div><dt>Пробег этого фургона</dt><dd>{fmt(sheet.distance_km)} км</dd></div>
           <div><dt>Время работы</dt><dd>{fmt(sheet.vehicle_minutes, 0)} мин</dd></div>
           <div><dt>Выгружено</dt><dd>{fmt(sheet.delivered, 0)}</dd></div>
           <div><dt>Забрано</dt><dd>{fmt(sheet.collected, 0)}</dd></div>
@@ -355,7 +360,7 @@ export function RouteSheets(p: { result: DResult; bootstrap: DispatchBootstrap; 
         <p className="dv-empty">Для этого фургона нет маршрутного листа в ответе.</p>
       )}
       <div className="table-scroll">
-        <table className="dtable" aria-label={`Остановки фургона ${current + 1}`}>
+        <table className="dtable" aria-label={`Остановки фургона ${vanNo(current)}`}>
           <thead><tr><th>Время</th><th>Район</th><th>Операция</th><th>Кол-во</th></tr></thead>
           <tbody>
             {(sheet?.stops ?? []).map((s, i) => (
@@ -369,7 +374,7 @@ export function RouteSheets(p: { result: DResult; bootstrap: DispatchBootstrap; 
       </div>
       <h3 className="dv-sub">Назначения и путь по улицам</h3>
       <div className="table-scroll">
-        <table className="dtable" aria-label={`Назначения фургона ${current + 1}`}>
+        <table className="dtable" aria-label={`Назначения фургона ${vanNo(current)}`}>
           <thead><tr><th>Выезд → приезд</th><th>Откуда → куда</th><th>Действие</th><th>Км</th><th>Статус</th></tr></thead>
           <tbody>
             {moves.map((m) => {
@@ -434,12 +439,18 @@ export function ClosurePanel(p: {
   currentMinute: number;
   busy: boolean;
   recomputing: boolean;
+  /** Текущая минута не раньше горизонта: backend отклонит перекрытие. */
+  atHorizon: boolean;
   onAdd: () => void;
   onRemove: (index: number) => void;
   onReset: () => void;
 }) {
   const full = p.closures.length >= MAX_CLOSURES;
   const selectId = useId();
+  const [query, setQuery] = useState("");
+  const [truck, setTruck] = useState<number | null>(null);
+  const trucks = [...new Set(p.candidates.map((c) => c.truck_id))].sort((a, b) => a - b);
+  const { shown, total } = filterCandidates(p.candidates, query, trucks.includes(truck as number) ? truck : null);
   return (
     <section className="dv-card dv-closures" aria-label="Перекрытие дорог">
       <div className="dv-card-head">
@@ -449,29 +460,38 @@ export function ClosurePanel(p: {
       <p className="field-help dv-help">
         Событие добавляется на текущую минуту ({p.minuteLabel}) и пересчитывается тем же seed: прошлое остаётся, меняется будущее. Это перерасчёт на сервере по запросу, а не поток событий в реальном времени.
       </p>
-      <label className="field-label" htmlFor={selectId}>Дорога на пути фургонов</label>
-      <select
-        id={selectId}
-        className="dv-select"
-        value={p.picked ?? ""}
-        disabled={p.busy || !p.candidates.length}
-        onChange={(e) => p.setPicked(e.target.value || null)}
-      >
-        <option value="">{p.candidates.length ? "Выберите дорогу или нажмите сегмент маршрута на карте" : "Нет предстоящих дорог"}</option>
-        {p.picked && !p.candidates.some((c) => c.road_id === p.picked) && <option value={p.picked}>{p.picked} (с карты)</option>}
-        {p.candidates.map((c) => (
-          <option key={c.road_id} value={c.road_id}>
-            Фургон {c.truck_id + 1} · {c.road_id}{c.kind === "next" ? " · ближайшая" : ""}
-          </option>
-        ))}
-      </select>
+      <label className="field-label" htmlFor={selectId}>Дорога на пути фургонов<span>{p.candidates.length} впереди</span></label>
+      <div className="dv-pair">
+        <input id={selectId} type="search" className="dv-select" placeholder="Поиск по ID дороги" value={query} disabled={p.busy || !p.candidates.length} onChange={(e) => setQuery(e.target.value)} />
+        <select className="dv-select" aria-label="Фильтр по фургону" value={truck ?? ""} disabled={p.busy || !p.candidates.length} onChange={(e) => setTruck(e.target.value === "" ? null : +e.target.value)}>
+          <option value="">Все фургоны</option>
+          {trucks.map((id) => <option key={id} value={id}>Фургон {vanNo(id)}</option>)}
+        </select>
+      </div>
+      {p.picked && <p className="field-help dv-help">Выбрана: <b>{p.picked}</b>{!p.candidates.some((c) => c.road_id === p.picked) && " (с карты)"} <button type="button" className="quiet-button" onClick={() => p.setPicked(null)}>Снять</button></p>}
+      {p.candidates.length ? (
+        <ul className="dv-roads" aria-label="Предстоящие дороги фургонов">
+          {shown.map((c) => (
+            <li key={c.road_id}>
+              <button type="button" aria-pressed={p.picked === c.road_id} className={p.picked === c.road_id ? "active" : ""} disabled={p.busy} onClick={() => p.setPicked(c.road_id)}>
+                Фургон {vanNo(c.truck_id)} · {c.road_id}{c.kind === "next" ? " · ближайшая" : ""}
+              </button>
+            </li>
+          ))}
+          {!shown.length && <li className="muted">Ничего не найдено — измените поиск или фильтр.</li>}
+        </ul>
+      ) : (
+        <p className="field-help dv-help">Нет предстоящих дорог. Выберите сегмент маршрута на карте.</p>
+      )}
+      {total > shown.length && <p className="field-help dv-help" role="status">Показано {shown.length} из {total}: уточните поиск, чтобы увидеть остальные (до {CANDIDATE_LIMIT} за раз).</p>}
       <label className="field-label" htmlFor="dv-dur">Длительность<span>{p.duration} мин</span></label>
       <input id="dv-dur" type="range" min={5} max={240} step={5} value={p.duration} onChange={(e) => p.setDuration(+e.target.value)} />
-      <button type="button" className="primary-button dv-wide" disabled={!p.picked || full || p.busy} onClick={p.onAdd}>
+      <button type="button" className="primary-button dv-wide" disabled={!p.picked || full || p.busy || p.atHorizon} onClick={p.onAdd}>
         {p.recomputing ? <LoaderCircle size={16} className="spin" /> : <Ban size={16} />}
         {p.recomputing ? "Пересчитываем…" : "Закрыть дорогу сейчас"}
       </button>
       {full && <p className="dv-bad dv-help">Достигнут лимит: 10 событий.</p>}
+      {p.atHorizon && <p className="dv-bad dv-help" role="status">Конец горизонта опыта: перекрытие на этой минуте добавить нельзя. Сдвиньте таймлайн раньше.</p>}
       <div aria-live="polite" className="dv-status">{p.recomputing ? "Идёт детерминированный пересчёт; таймлайн остаётся на той же минуте." : ""}</div>
       {p.closures.length > 0 && (
         <ul className="dv-list" aria-label="Активные перекрытия">
@@ -498,7 +518,7 @@ export function ClosurePanel(p: {
         {p.events.map((e, i) => (
           <li key={i} className={`${e.kind} ${e.minute > p.currentMinute ? "future" : ""}`}>
             <time>{fmt(e.minute, 0)} мин</time>
-            <span>{e.text}</span>
+            <span>{humanizeEventText(e.text)}</span>
           </li>
         ))}
         {!p.events.length && <li className="muted">Событий пока нет.</li>}

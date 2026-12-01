@@ -24,8 +24,8 @@ export type RunRequest = {
   charge_minutes: number;
   van_cost_multiplier: number;
   return_weight: number;
-  /** Мягкий возврат фургонов в депо к концу окна; backend по умолчанию true. */
-  return_to_depot: boolean;
+  /** Мягкий возврат в депо. null — выбор пользователя не сделан: по умолчанию API (task — выкл., operations — вкл.). */
+  return_to_depot: boolean | null;
   closures: Closure[];
 };
 

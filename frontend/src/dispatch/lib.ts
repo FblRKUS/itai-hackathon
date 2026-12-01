@@ -48,7 +48,7 @@ export const DEFAULT_REQUEST: RunRequest = {
   charge_minutes: 240,
   van_cost_multiplier: 1.5,
   return_weight: 1.1,
-  return_to_depot: true,
+  return_to_depot: null, // не выбрано: как у API (task — выкл., operations — вкл.)
   closures: [],
 };
 
@@ -78,7 +78,38 @@ export function normalizeRequest(request: RunRequest, dates: string[]): RunReque
     period: operations ? "morning" : request.period,
     days: operations ? Math.min(request.days, maxDays(dates, request.date)) : 1,
     battery: operations ? request.battery : false,
+    // Явный выбор сохраняется при смене режима; иначе подставляется умолчание API для режима.
+    return_to_depot: effectiveReturn(request),
   };
+}
+
+/** Умолчание API: возврат включён в operations и выключен в task. */
+export const effectiveReturn = (r: Pick<RunRequest, "mode" | "return_to_depot">): boolean =>
+  r.return_to_depot ?? r.mode === "operations";
+
+/** Пользовательский номер фургона (API отсчитывает с нуля). */
+export const vanNo = (id: number): number => id + 1;
+
+/** Тексты событий backend содержат «Фургон N» с нулевой нумерацией; в UI показываем 1..N. */
+export const humanizeEventText = (text: string): string =>
+  text.replace(/Фургон (\d+)/g, (_, n) => `Фургон ${vanNo(Number(n))}`);
+
+/** Перекрытие добавляется на текущей минуте; backend отклоняет minute >= horizon. */
+export const canAddClosure = (minute: number, horizon: number | undefined): boolean =>
+  horizon == null || minute < horizon;
+
+export const CANDIDATE_LIMIT = 40;
+
+/** Поиск по ID дороги и фильтр по фургону (truck — API-id, null — все); возвращает видимую часть и общее число совпадений. */
+export function filterCandidates(
+  list: ClosureCandidate[],
+  query: string,
+  truck: number | null,
+  limit = CANDIDATE_LIMIT,
+): { shown: ClosureCandidate[]; total: number } {
+  const q = query.trim().toLowerCase();
+  const all = list.filter((c) => (truck == null || c.truck_id === truck) && (!q || c.road_id.toLowerCase().includes(q)));
+  return { shown: all.slice(0, limit), total: all.length };
 }
 
 /** Часть запроса, определяющая эксперимент (без списка перекрытий). */

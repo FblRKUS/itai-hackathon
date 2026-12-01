@@ -19,7 +19,9 @@ import {
   PERIOD_LABEL,
   TRUCK_COLORS,
   activeClosures,
+  canAddClosure,
   closureCandidates,
+  effectiveReturn,
   configKey,
   dateLabel,
   describeError,
@@ -154,7 +156,7 @@ export default function DispatchApp() {
     void execute({ ...applied, closures: next }, "recompute");
   };
   const addClosure = () => {
-    if (!picked || !frame) return;
+    if (!picked || !frame || !canAddClosure(frame.minute, run?.horizon)) return;
     recompute([...closures, { road_id: picked, minute: frame.minute, duration }]);
     setPicked(null);
   };
@@ -166,7 +168,7 @@ export default function DispatchApp() {
 
   const modeName = applied?.mode === "operations" ? `Операции · ${applied.days} дн.` : "Задача на слот";
   const appliedLabel = applied
-    ? `${modeName} · ${dateLabel(applied.date)}${applied.mode === "task" ? ` · ${PERIOD_LABEL[applied.period]}` : ""} · ${applied.fleet_size} самокатов · ${applied.vehicles} фургона · ${applied.speed_kmh} км/ч · seed ${applied.seed}/${applied.environment_seed}${applied.battery ? " · батареи" : ""}`
+    ? `${modeName} · ${dateLabel(applied.date)}${applied.mode === "task" ? ` · ${PERIOD_LABEL[applied.period]}` : ""} · ${applied.fleet_size} самокатов · ${applied.vehicles} фургона · ${applied.speed_kmh} км/ч · seed ${applied.seed}/${applied.environment_seed}${applied.battery ? " · батареи" : ""} · возврат в депо: ${effectiveReturn(applied) ? "да" : "нет"}`
     : "";
   const selectedZone = bootstrap?.zones.find((z) => z.properties.id === zone);
   const stale = dirty && !!run;
@@ -271,7 +273,7 @@ export default function DispatchApp() {
                 {frame.trucks.map((t) => (
                   <li key={t.id}>
                     <i style={{ background: TRUCK_COLORS[t.id % TRUCK_COLORS.length] }} />
-                    <b>Фургон {t.id + 1}</b> {t.status} · {t.load}/10
+                    <b>Фургон {t.id + 1}</b> {t.status} · {t.load === 0 ? "пусто 0" : t.load}/10
                     {t.next_road_id && <small> · дальше {t.next_road_id}</small>}
                   </li>
                 ))}
@@ -338,6 +340,7 @@ export default function DispatchApp() {
                 currentMinute={now}
                 busy={busy !== null || !result}
                 recomputing={busy === "recompute"}
+                atHorizon={!canAddClosure(now, run?.horizon)}
                 onAdd={addClosure}
                 onRemove={(i) => recompute(closures.filter((_, j) => j !== i))}
                 onReset={() => recompute([])}

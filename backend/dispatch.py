@@ -19,6 +19,11 @@ METHODS = {'none', 'greedy', 'sa'}
 TASK_UNIT = 1e6  # task: one resolved unit outweighs any distance/time cost (lexicographic score)
 
 
+def cool(temperature):
+    """Course SA schedule shared by both planners: exponential cooling 0.985, floor 0.01."""
+    return max(0.01, temperature * 0.985)
+
+
 @dataclass
 class World:
     graph: dict
@@ -996,6 +1001,7 @@ class Sim:
                     current, score = cand, cand_score
                 if cand_score > best_score:
                     best_tours, best_score = tours, cand_score
+                temperature = cool(temperature)
         if best_score <= 0:
             return {}
         return {v: [dict(kind='tour', pairs=t['pairs'], stops=t['stops'])] for v, t in best_tours.items() if t['pairs']}
@@ -1218,7 +1224,7 @@ class Sim:
                     current, score = cand, cand_score
                 if cand_score > best_score:
                     best_plan, best_score = plan, cand_score
-                temperature = max(0.01, temperature * 0.985)
+                temperature = cool(temperature)
         return best_plan if best_score > 0 else {}
 
     # ---- result ----------------------------------------------------------------------

@@ -103,12 +103,15 @@
    "charging_cost_equals_added_energy": true,
    "released_only_full_and_after_charge": true,
    "next_rental_from_released_unit": true,
-   "rented_after_release": true
+   "rented_after_release": true,
+   "single_cycle_supported": true
   },
   "scooters": [
    {
     "id": "s000",
     "soc_start": 0.0,
+    "charge_events": 1,
+    "release_events": 1,
     "charge_complete": 101.0,
     "charge_start": 41.0,
     "release_minute": 102.5,
@@ -122,6 +125,8 @@
    {
     "id": "s001",
     "soc_start": 0.0,
+    "charge_events": 1,
+    "release_events": 1,
     "charge_complete": 101.0,
     "charge_start": 41.0,
     "release_minute": 102.5,
@@ -135,6 +140,8 @@
    {
     "id": "s002",
     "soc_start": 0.0,
+    "charge_events": 1,
+    "release_events": 1,
     "charge_complete": 161.0,
     "charge_start": 101.0,
     "release_minute": 162.5,
@@ -148,6 +155,8 @@
    {
     "id": "s003",
     "soc_start": 0.0,
+    "charge_events": 1,
+    "release_events": 1,
     "charge_complete": 161.0,
     "charge_start": 101.0,
     "release_minute": 162.5,
@@ -161,6 +170,8 @@
    {
     "id": "s004",
     "soc_start": 0.0,
+    "charge_events": 1,
+    "release_events": 1,
     "charge_complete": 221.0,
     "charge_start": 161.0,
     "release_minute": 222.5,
@@ -174,6 +185,8 @@
    {
     "id": "s005",
     "soc_start": 0.0,
+    "charge_events": 1,
+    "release_events": 1,
     "charge_complete": 221.0,
     "charge_start": 161.0,
     "release_minute": 222.5,

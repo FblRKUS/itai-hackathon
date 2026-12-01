@@ -42,52 +42,79 @@ def build_config(method='greedy', unit_value=60):
 
 
 def lifecycle(result):
-    """Per scooter: pickup, depot arrival, charge interval, release, final state. Charge start is inferred from the
-    model rule duration = charge_minutes x (1 - soc0); verify() checks it against the frame counts."""
-    done = {re.search(r's\d+', e['text']).group(): e['minute'] for e in result['events'] if e['kind'] == 'charge_complete'}
-    release = {x['id']: x for x in result['depot_releases']}
+    """Per scooter: depot arrival, charge interval, release, final state (SINGLE-CYCLE fixture only).
+
+    Charge start is inferred from the model rule duration = charge_minutes x (1 - soc0); verify() checks it against
+    the frames. Event/release counts per scooter are kept so that verify() can reject anything but exactly one
+    charge and one release per charged scooter instead of letting a later record overwrite an earlier one."""
+    done, release = {}, {}
+    for e in result['events']:
+        if e['kind'] == 'charge_complete':
+            done.setdefault(re.search(r's\d+', e['text']).group(), []).append(e['minute'])
+    for x in result['depot_releases']:
+        release.setdefault(x['id'], []).append(x)
     initial = {s['id']: s for s in result['initial_scooters']}
     final = {s['id']: s for s in result['final_scooters']}
     arrival = [s['minute'] for sheet in result['route_sheets'] for s in sheet['stops']
                if s['action'] == 'dropoff' and s['job'] == 'collect']
     out = []
     for i, s0 in initial.items():
-        d = done.get(i)
-        out.append(dict(id=i, soc_start=s0['soc'], charge_complete=d,
-                        charge_start=round(d - CHARGE_MIN * (1 - s0['soc']), 3) if d is not None else None,
-                        release_minute=release[i]['minute'] if i in release else None,
-                        release_soc=release[i]['soc'] if i in release else None,
+        d, r = done.get(i, []), release.get(i, [])
+        one = d[0] if len(d) == 1 else None
+        out.append(dict(id=i, soc_start=s0['soc'], charge_events=len(d), release_events=len(r), charge_complete=one,
+                        charge_start=round(one - CHARGE_MIN * (1 - s0['soc']), 3) if one is not None else None,
+                        release_minute=r[0]['minute'] if len(r) == 1 else None,
+                        release_soc=r[0]['soc'] if len(r) == 1 else None,
                         final_soc=final[i]['soc'], final_health=final[i]['health'], final_km=final[i]['km'],
                         final_state=final[i]['state'], cycles=final[i]['cycles']))
     return out, sorted(arrival)
 
 
+CHECKS = ('conservation_every_frame', 'queue_when_places_busy', 'no_instant_energy', 'soc_rise_bounded_by_places',
+          'charging_cost_equals_added_energy', 'released_only_full_and_after_charge', 'next_rental_from_released_unit',
+          'rented_after_release')
+
+
+def supported(units, arrivals, frames):
+    """This verifier understands exactly the fixture's cycle: every scooter is collected, charged once, released
+    once. Anything else (missing/duplicate events, second cycle, no frames, no collect arrival) is unsupported."""
+    return bool(frames and arrivals) and all(
+        u['charge_events'] == 1 and u['release_events'] == 1 and u['cycles'] == 1 for u in units) and len(units) == N
+
+
 def verify(result):
-    """Invariants of the cycle; each value is a bool (all must hold)."""
-    m, frames = result['metrics'], result['frames']
-    units, arrivals = lifecycle(result)
-    charged = [u for u in units if u['charge_complete'] is not None]
-    released = [u for u in units if u['release_minute'] is not None]
-    rate = PLACES / CHARGE_MIN
-    rises = [N * (b['mean_soc'] - a['mean_soc']) - rate * (b['minute'] - a['minute'])
-             for a, b in zip(frames, frames[1:])]
-    cost_expected = sum(1 - u['soc_start'] for u in charged)
-    rented = [u for u in released if u['final_km'] > 0]
-    return dict(
-        conservation_every_frame=all(sum(f['stock']) + f['in_transit'] + sum(f['depot'].values()) == N for f in frames)
-        and m['constraint_violations'] == 0,
-        queue_when_places_busy=max(f['depot']['queued'] for f in frames) >= N - PLACES
-        and max(f['depot']['charging'] for f in frames) == PLACES,
-        no_instant_energy=all(u['charge_start'] >= min(arrivals) - 1e-6 for u in charged)
-        and all(u['charge_complete'] - u['charge_start'] >= CHARGE_MIN - 1e-6 for u in charged),
-        soc_rise_bounded_by_places=max(rises) <= 1e-4,
-        charging_cost_equals_added_energy=abs(m['charging_cost'] - cost_expected) < 1e-6,
-        released_only_full_and_after_charge=bool(released) and all(
-            u['release_soc'] == 1 and u['release_minute'] >= u['charge_complete'] - 1e-6 for u in released),
-        next_rental_from_released_unit=bool(rented) and all(
-            abs(u['final_soc'] - (1 - u['final_km'] / (RANGE * u['final_health']))) < 1e-5 for u in rented),
-        rented_after_release=m['served'] == 2 and all(
-            u['release_minute'] < REQUESTS[1][1] for u in rented))
+    """Invariants of the single-cycle fixture; fails CLOSED. Returns the 8 checks plus `single_cycle_supported`.
+
+    If the result is not the one-collect/one-charge/one-release cycle of this fixture (or is malformed) every check
+    is False: the tool is not a generic audit and never certifies a different cycle."""
+    closed = {**{k: False for k in CHECKS}, 'single_cycle_supported': False}
+    try:
+        m, frames = result['metrics'], result['frames']
+        units, arrivals = lifecycle(result)
+        if not supported(units, arrivals, frames):
+            return closed
+        rate = PLACES / CHARGE_MIN
+        rises = [N * (b['mean_soc'] - a['mean_soc']) - rate * (b['minute'] - a['minute'])
+                 for a, b in zip(frames, frames[1:])]
+        cost_expected = sum(1 - u['soc_start'] for u in units)
+        rented = [u for u in units if u['final_km'] > 0]
+        return dict(
+            conservation_every_frame=all(sum(f['stock']) + f['in_transit'] + sum(f['depot'].values()) == N
+                                         for f in frames) and m['constraint_violations'] == 0,
+            queue_when_places_busy=max(f['depot']['queued'] for f in frames) >= N - PLACES
+            and max(f['depot']['charging'] for f in frames) == PLACES,
+            no_instant_energy=all(u['charge_start'] >= min(arrivals) - 1e-6 for u in units)
+            and all(u['charge_complete'] - u['charge_start'] >= CHARGE_MIN - 1e-6 for u in units),
+            soc_rise_bounded_by_places=max(rises) <= 1e-4,
+            charging_cost_equals_added_energy=abs(m['charging_cost'] - cost_expected) < 1e-6,
+            released_only_full_and_after_charge=all(
+                u['release_soc'] == 1 and u['release_minute'] >= u['charge_complete'] - 1e-6 for u in units),
+            next_rental_from_released_unit=bool(rented) and all(
+                abs(u['final_soc'] - (1 - u['final_km'] / (RANGE * u['final_health']))) < 1e-5 for u in rented),
+            rented_after_release=m['served'] == 2 and all(u['release_minute'] < REQUESTS[1][1] for u in rented),
+            single_cycle_supported=True)
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+        return closed
 
 
 def export():

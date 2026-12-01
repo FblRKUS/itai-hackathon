@@ -1,4 +1,4 @@
-.PHONY: setup run dev test benchmark data build
+.PHONY: setup run dev test benchmark data build dispatch-data dispatch-benchmark
 
 setup:
 	python3 -m venv .venv
@@ -23,3 +23,9 @@ benchmark:
 
 data:
 	.venv/bin/python scripts/prepare_experiment.py
+
+dispatch-data:
+	.venv/bin/python scripts/prepare_dispatch.py
+
+dispatch-benchmark:
+	.venv/bin/python scripts/benchmark_dispatch.py

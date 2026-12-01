@@ -10,16 +10,26 @@ from time import perf_counter
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.dispatch_api import router as dispatch_router
 from backend.engine import Config, Scenario, Trip, simulate
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/processed/experiment"
 RUN_SLOTS = threading.BoundedSemaphore(2)
 app = FastAPI(title="Minneapolis Dispatch", version="0.1.0")
+app.include_router(dispatch_router)
+
+
+@app.exception_handler(RequestValidationError)
+def invalid_request(request, error):
+    # the default handler echoes the raw input, which cannot be serialized for NaN/inf
+    detail = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in error.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
 
 
 @lru_cache(maxsize=1)
@@ -103,6 +113,7 @@ if (ROOT / "frontend/dist/assets").exists():
 
 
 @app.get("/")
+@app.get("/legacy")
 def index():
     page = ROOT / "frontend/dist/index.html"
     if page.exists():

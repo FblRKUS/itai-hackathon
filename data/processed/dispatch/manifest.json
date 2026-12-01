@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "historical_source_sha256": "0753e075b177e1e5238b6f276b46fa41b3428b65ef4a46f24f84e6d6e2d6751f",
+  "source_initial_date": "2024-06-10",
+  "source_initial": 2850,
+  "demand_pool_start": "2024-06-10T07:00:00-05:00",
+  "demand_pool_end": "2024-06-15T07:00:00-05:00",
+  "request_pool_rows": 13575,
+  "demand_audit": {
+    "excluded_open_boundary": 462,
+    "excluded_duration": 160
+  },
+  "graph_nodes": 7912,
+  "graph_edges": 24253,
+  "synthetic": [
+    "initial individual battery state",
+    "battery degradation",
+    "depot location and capacity",
+    "traffic and closures",
+    "fares and operating costs",
+    "scaled demand"
+  ],
+  "depot_selection": "Minimum training-demand-weighted round-trip centerline distance among zones with >=10% industrial land use",
+  "depot_is_real": false,
+  "distance_units": "TripDistance in meters, converted to km",
+  "closed_city": true,
+  "training_dates": [
+    "2024-06-03",
+    "2024-06-04",
+    "2024-06-05",
+    "2024-06-06",
+    "2024-06-07",
+    "2024-06-08",
+    "2024-06-09"
+  ],
+  "bundle_sha256": "f45a506944970c752dd89aa53b614874be34e6bdb82cfc383dffc881c0b89da1"
+}

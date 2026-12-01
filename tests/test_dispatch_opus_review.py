@@ -289,8 +289,6 @@ def test_fixed_h1_loaded_tour_skips_a_cut_drop_serves_the_others_and_returns_aft
     assert all(s.reserved is None for s in sim.scooters)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (followup H-2): tour_recover moves a pickup forward '
-                   'when it fits NOW, the rest of the original order is then loaded without a capacity re-check')
 def test_recovery_reorder_never_exceeds_capacity_after_a_reopening():
     w = spokes(5, initial=(5, 0, 8, 0, 3, 0), targets=(0, 5, 0, 8, 0, 3))
     cfg = DispatchConfig(vehicles=1, method='greedy', multistop=True)
@@ -307,8 +305,6 @@ def test_recovery_reorder_never_exceeds_capacity_after_a_reopening():
     assert peak <= cfg.capacity and r['metrics']['constraint_violations'] == 0   # actual: peak 11, 5 violations
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (followup M-3): begin_tour records a van-specific '
-                   'failure (van node -> src) as the global key (zone, src, dst): a trapped van poisons pairs for all vans')
 def test_a_trapped_van_does_not_blacklist_pairs_that_another_van_can_serve():
     w = spokes(3, initial=(0, 2, 0, 0), targets=(0, 0, 2, 0))
     w.distances[3][1] = w.distances[1][3] = 0.5                # the static matrix makes the trapped van look closest
@@ -323,8 +319,6 @@ def test_a_trapped_van_does_not_blacklist_pairs_that_another_van_can_serve():
     assert out[True] <= out[False]                                # actual: 2 (van 1 never gets pair 1->2)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (followup M-4): verify_trace has no horizon bound: '
-                   'stops/arrivals after the horizon (and negative partial km) certify a completion that never happened')
 def test_verify_trace_rejects_work_after_the_horizon():
     cfg = DispatchConfig(vehicles=1, method='greedy', multistop=True)
     short = fragments(horizon=30)
@@ -339,8 +333,6 @@ def test_verify_trace_rejects_work_after_the_horizon():
     assert verify_trace(short, cfg, forged)                                   # actual: [] (accepted)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='OPEN (followup L-3/L-4): stop length checked only against '
-                   'stop_minutes (not stop + handling x quantity); an unknown truck id raises IndexError instead of a violation')
 @pytest.mark.parametrize('forgery', ['handling', 'truck_id'])
 def test_verify_trace_rejects_short_handling_and_unknown_truck_ids(forgery):
     w = star(initial=(0, 2, 2), targets=(4, 0, 0))

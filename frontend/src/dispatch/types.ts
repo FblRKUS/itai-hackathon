@@ -24,6 +24,8 @@ export type RunRequest = {
   charge_minutes: number;
   van_cost_multiplier: number;
   return_weight: number;
+  /** Мягкий возврат фургонов в депо к концу окна; backend по умолчанию true. */
+  return_to_depot: boolean;
   closures: Closure[];
 };
 
@@ -101,6 +103,8 @@ export type DMetrics = {
   service_rate: number | null;
   empty_blocked: number;
   energy_blocked: number;
+  /** Подмножество empty_blocked: самокат ещё на зарядке. Старый backend поле не присылает. */
+  maintenance_blocked?: number | null;
   relocated: number;
   collected: number;
   charged: number;

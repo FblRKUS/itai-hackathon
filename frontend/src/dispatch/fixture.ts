@@ -260,6 +260,7 @@ function simulate(method: Method, req: RunRequest, horizon: number, startHour: n
       unserved: frames[frames.length - 1].unserved,
       service_rate: 0.9,
       empty_blocked: 3,
+      maintenance_blocked: operations && req.battery ? 1 : 0,
       energy_blocked: operations && req.battery ? 2 : 0,
       relocated: sheets.reduce((s, x) => s + x.delivered, 0),
       collected: sheets.reduce((s, x) => s + x.collected, 0),

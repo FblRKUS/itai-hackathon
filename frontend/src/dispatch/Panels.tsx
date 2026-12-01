@@ -6,6 +6,7 @@ import {
   PERIOD_LABEL,
   TRUCK_COLORS,
   dateLabel,
+  energyRefusals,
   localTime,
   maxDays,
   moveStatus,
@@ -32,7 +33,7 @@ export const NAMES: Record<Method, string> = {
 };
 export const fmt = (n: number | undefined | null, digits = 1) =>
   n == null || Number.isNaN(n) ? "—" : new Intl.NumberFormat("ru-RU", { maximumFractionDigits: digits }).format(n);
-const ACTIONS: Record<string, string> = { pickup: "Забрать", dropoff: "Выгрузить", collect: "Собрать", deliver: "Выгрузить", depot: "В депо" };
+const ACTIONS: Record<string, string> = { pickup: "Забрать", dropoff: "Выгрузить", collect: "Собрать", deliver: "Выгрузить", depot: "В депо", return: "Вернуться в депо" };
 const actionLabel = (a: string) => ACTIONS[a] ?? a;
 
 /* ---------- Параметры эксперимента ---------- */
@@ -158,6 +159,12 @@ export function Controls(p: {
         </div>
         <Range id="dv-speed" label="Скорость фургона" unit="км/ч" min={5} max={40} value={req.speed_kmh} onChange={(v) => set("speed_kmh", v)} />
 
+        <label className="dv-check">
+          <input type="checkbox" checked={req.return_to_depot} onChange={(e) => set("return_to_depot", e.target.checked)} />
+          Предпочитать возврат в депо
+        </label>
+        <p className="field-help dv-help">Мягкая цель: возврат не обязателен, учитываем затраты и оставшееся время.</p>
+
         {operations && (
           <>
             <div className="section-title separated"><h3>Батареи и экономика</h3><Battery size={16} aria-hidden="true" /></div>
@@ -202,7 +209,7 @@ export function MetricsStrip(p: { mode: "task" | "operations"; m?: DMetrics; bas
           { t: "Пробег · перепланирований", v: fmt(m?.distance_km), u: "км", s: m ? `перепланирований: ${fmt(m.replans, 0)}` : "" },
         ]
       : [
-          { t: "Обслужено / запросов", v: fmt(m?.served, 0), u: `/ ${fmt(m?.requests, 0)}`, s: m ? `отказов: нет самоката ${fmt(m.empty_blocked, 0)} · энергия ${fmt(m.energy_blocked, 0)}` : "" },
+          { t: "Обслужено / запросов", v: fmt(m?.served, 0), u: `/ ${fmt(m?.requests, 0)}`, s: m ? `отказов: район пуст ${fmt(m.empty_blocked, 0)}${m.maintenance_blocked != null ? ` (из них ждут зарядки ${fmt(m.maintenance_blocked, 0)})` : ""} · по энергии ${fmt(energyRefusals(m), 0)}` : "" },
           { t: "Операционная прибыль", v: fmt(m?.operating_profit, 0), u: "мод. ед.", s: m ? `выручка ${fmt(m.revenue, 0)} − фургоны ${fmt(m.van_cost, 0)} − зарядка ${fmt(m.charging_cost, 0)}` : "" },
           { t: "Цель и штрафы", v: fmt(m?.objective, 0), u: "мод. ед.", s: m ? `штраф энергии ${fmt(m.energy_penalty, 0)} · возврат ${fmt(m.terminal_return_cost, 0)}` : "" },
           {
@@ -254,6 +261,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
               {ops && (
                 <>
                   <th>Прибыль</th>
+                  <th>Отказы по энергии</th>
                   <th>Штраф энергии</th>
                   <th>Возврат</th>
                   <th>Цель</th>
@@ -281,6 +289,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
                   {ops && (
                     <>
                       <td>{fmt(m.operating_profit, 0)}</td>
+                      <td>{fmt(energyRefusals(m), 0)}</td>
                       <td>{fmt(m.energy_penalty, 0)}</td>
                       <td>{fmt(m.terminal_return_cost, 0)}</td>
                       <td>{fmt(m.objective, 0)}</td>
@@ -294,7 +303,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
         </table>
       </div>
       <p className="comparison-footnote">
-        Результат эвристик не доказан как оптимальный. Время расчёта и качество решения меряются отдельно. Экономика — синтетические единицы модели и не заменяет makespan обязательной задачи.
+        Результат эвристик не доказан как оптимальный. Время расчёта и качество решения меряются отдельно. Отказы по энергии = нехватка заряда + самокаты, уже собранные на зарядку, но ещё не заменённые; «район пуст» (физически нет самоката) считается отдельно. Экономика — синтетические единицы модели и не заменяет makespan обязательной задачи.
       </p>
     </section>
   );
@@ -511,7 +520,7 @@ export function AssumptionsModal({ onClose, config }: { onClose: () => void; con
     ["Улицы и районы", "Текущая геометрия улиц и 87 районов, а не архив 2024 года. Землепользование — 2020 год."],
     ["Трафик, депо, энергия, цены", "Смоделированы. Индикатор трафика на экране зависит только от местного часа (America/Chicago) и синтетический. Депо одно и модельное, не реальное."],
     ["Батарея", "Начальный SOC случайный, один раз при старте (seed среды). Полная зарядка в депо выпускает самокат с SOC 100%. Номинал 50 км со сниженным здоровьем. Между сутками состояние не сбрасывается."],
-    ["Экономика", "Выручка 1 + 0,2 за минуту поездки. Фургон 2 за км + 0,1 за минуту работы, умноженные на множитель (по умолчанию 1,5). Штраф за отказ из-за энергии 100. Мягкий вес возврата в депо задаётся параметром. Всё в модельных единицах."],
+    ["Экономика", "Выручка 1 + 0,2 за минуту поездки. Фургон 2 за км + 0,1 за минуту работы, умноженные на множитель (по умолчанию 1,5). Штраф 100 за каждый отказ по энергии, включая случаи, когда самокат собран на зарядку и ещё не заменён. Мягкий вес возврата в депо задаётся параметром. Всё в модельных единицах."],
     ["Перекрытия", "Событие применяется на текущей минуте; планировщик не знает о нём заранее. Это детерминированный перерасчёт на сервере, а не push в реальном времени. Ребро, которое фургон уже проезжает, он заканчивает; перепланирование происходит в следующем узле."],
     ["Оптимальность", "Greedy и simulated annealing — эвристики. Найденные маршруты не доказаны оптимальными."],
   ];

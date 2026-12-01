@@ -1,0 +1,2999 @@
+{
+  "description": "Synthetic simulation on prepared Minneapolis graph; model units, not operator results.",
+  "parameters": {
+    "fleet": 175,
+    "vehicles": 3,
+    "capacity": 10,
+    "speed_kmh": 20,
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ],
+    "sa_seed": 42,
+    "task_iterations": 200,
+    "operations_iterations": 100,
+    "operations_days": 3,
+    "wall_seconds": 33.8
+  },
+  "task": {
+    "overall": {
+      "none": {
+        "runs": 60,
+        "remaining_imbalance": {
+          "mean": 40.8,
+          "std": 5.5462,
+          "min": 28,
+          "max": 57
+        },
+        "completed": {
+          "mean": 0,
+          "std": 0.0,
+          "min": false,
+          "max": false
+        },
+        "distance_km": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "vehicle_minutes": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "relocated": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "collected": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "deployed": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "charged": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "served": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "unserved": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "empty_blocked": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "energy_blocked": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "revenue": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "van_cost": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "charging_cost": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "operating_profit": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "energy_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "terminal_return_cost": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "objective": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "replans": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "constraint_violations": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "runtime_ms": {
+          "mean": 36.43,
+          "std": 5.2774,
+          "min": 28.5,
+          "max": 55.0
+        },
+        "completed_runs": 0
+      },
+      "greedy": {
+        "runs": 60,
+        "remaining_imbalance": {
+          "mean": 3.3167,
+          "std": 3.0632,
+          "min": 0,
+          "max": 12
+        },
+        "completed": {
+          "mean": 0.1833,
+          "std": 0.3869,
+          "min": false,
+          "max": true
+        },
+        "makespan_minutes": {
+          "mean": 211.2833,
+          "std": 23.8795,
+          "min": 147.9975,
+          "max": 243.2381
+        },
+        "distance_km": {
+          "mean": 129.4485,
+          "std": 28.7387,
+          "min": 76.7726,
+          "max": 179.9816
+        },
+        "vehicle_minutes": {
+          "mean": 519.3063,
+          "std": 103.6255,
+          "min": 278.8178,
+          "max": 757.3755
+        },
+        "relocated": {
+          "mean": 37.4833,
+          "std": 5.7547,
+          "min": 28,
+          "max": 56
+        },
+        "collected": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "deployed": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "charged": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "served": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "unserved": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "empty_blocked": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "energy_blocked": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "revenue": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "van_cost": {
+          "mean": 466.2414,
+          "std": 98.5162,
+          "min": 272.1405,
+          "max": 633.5859
+        },
+        "charging_cost": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "operating_profit": {
+          "mean": -466.2414,
+          "std": 98.5162,
+          "min": -633.5859,
+          "max": -272.1405
+        },
+        "energy_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "terminal_return_cost": {
+          "mean": 55.0567,
+          "std": 14.4249,
+          "min": 15.5384,
+          "max": 101.317
+        },
+        "objective": {
+          "mean": -521.2981,
+          "std": 99.4059,
+          "min": -709.2183,
+          "max": -310.9289
+        },
+        "replans": {
+          "mean": 0.2833,
+          "std": 0.6854,
+          "min": 0,
+          "max": 3
+        },
+        "constraint_violations": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "runtime_ms": {
+          "mean": 720.9483,
+          "std": 146.4936,
+          "min": 448.2,
+          "max": 1135.0
+        },
+        "completed_runs": 11
+      },
+      "sa": {
+        "runs": 60,
+        "remaining_imbalance": {
+          "mean": 2.7333,
+          "std": 3.0434,
+          "min": 0,
+          "max": 12
+        },
+        "completed": {
+          "mean": 0.3,
+          "std": 0.4583,
+          "min": false,
+          "max": true
+        },
+        "makespan_minutes": {
+          "mean": 215.2496,
+          "std": 24.5894,
+          "min": 183.0519,
+          "max": 289.222
+        },
+        "distance_km": {
+          "mean": 136.4147,
+          "std": 29.5033,
+          "min": 81.9304,
+          "max": 196.6003
+        },
+        "vehicle_minutes": {
+          "mean": 540.7683,
+          "std": 94.6462,
+          "min": 358.8116,
+          "max": 761.2103
+        },
+        "relocated": {
+          "mean": 38.0667,
+          "std": 5.6712,
+          "min": 27,
+          "max": 57
+        },
+        "collected": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "deployed": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "charged": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "served": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "unserved": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "empty_blocked": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "energy_blocked": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "revenue": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "van_cost": {
+          "mean": 490.3592,
+          "std": 99.2812,
+          "min": 305.769,
+          "max": 688.996
+        },
+        "charging_cost": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "operating_profit": {
+          "mean": -490.3592,
+          "std": 99.2812,
+          "min": -688.996,
+          "max": -305.769
+        },
+        "energy_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "terminal_return_cost": {
+          "mean": 57.3172,
+          "std": 17.6354,
+          "min": 27.4708,
+          "max": 106.085
+        },
+        "objective": {
+          "mean": -547.6764,
+          "std": 103.0176,
+          "min": -764.0114,
+          "max": -358.1091
+        },
+        "replans": {
+          "mean": 0.2167,
+          "std": 0.4862,
+          "min": 0,
+          "max": 2
+        },
+        "constraint_violations": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "runtime_ms": {
+          "mean": 793.2267,
+          "std": 126.2891,
+          "min": 520.3,
+          "max": 1097.0
+        },
+        "completed_runs": 18
+      }
+    },
+    "by_period": {
+      "morning": {
+        "none": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 42.6667,
+            "std": 4.4821,
+            "min": 35,
+            "max": 53
+          },
+          "completed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": false,
+            "max": false
+          },
+          "distance_km": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "vehicle_minutes": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "relocated": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "objective": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 33.6667,
+            "std": 4.4119,
+            "min": 28.5,
+            "max": 40.0
+          },
+          "completed_runs": 0
+        },
+        "greedy": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 7.2667,
+            "std": 2.6196,
+            "min": 2,
+            "max": 12
+          },
+          "completed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": false,
+            "max": false
+          },
+          "distance_km": {
+            "mean": 95.4289,
+            "std": 6.7582,
+            "min": 79.5123,
+            "max": 108.1895
+          },
+          "vehicle_minutes": {
+            "mean": 463.38,
+            "std": 31.0107,
+            "min": 391.8323,
+            "max": 519.3188
+          },
+          "relocated": {
+            "mean": 35.4,
+            "std": 4.0628,
+            "min": 28,
+            "max": 42
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 355.7937,
+            "std": 24.885,
+            "min": 297.3119,
+            "max": 402.4663
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -355.7937,
+            "std": 24.885,
+            "min": -402.4663,
+            "max": -297.3119
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 55.1597,
+            "std": 8.6751,
+            "min": 36.3131,
+            "max": 69.3335
+          },
+          "objective": {
+            "mean": -410.9534,
+            "std": 24.2678,
+            "min": -449.6445,
+            "max": -360.8741
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 617.24,
+            "std": 153.2921,
+            "min": 448.2,
+            "max": 914.6
+          },
+          "completed_runs": 0
+        },
+        "sa": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 7.2,
+            "std": 2.197,
+            "min": 4,
+            "max": 12
+          },
+          "completed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": false,
+            "max": false
+          },
+          "distance_km": {
+            "mean": 96.3364,
+            "std": 6.584,
+            "min": 81.9304,
+            "max": 108.5375
+          },
+          "vehicle_minutes": {
+            "mean": 466.0551,
+            "std": 30.2873,
+            "min": 399.8521,
+            "max": 518.4842
+          },
+          "relocated": {
+            "mean": 35.4667,
+            "std": 4.4101,
+            "min": 28,
+            "max": 44
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 358.9176,
+            "std": 24.2587,
+            "min": 305.769,
+            "max": 403.3852
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -358.9176,
+            "std": 24.2587,
+            "min": -403.3852,
+            "max": -305.769
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 51.1426,
+            "std": 12.6506,
+            "min": 27.4708,
+            "max": 69.6519
+          },
+          "objective": {
+            "mean": -410.0602,
+            "std": 27.6257,
+            "min": -467.917,
+            "max": -358.1091
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 675.8,
+            "std": 131.5385,
+            "min": 520.3,
+            "max": 954.2
+          },
+          "completed_runs": 0
+        }
+      },
+      "daytime": {
+        "none": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 35.2,
+            "std": 3.4679,
+            "min": 28,
+            "max": 42
+          },
+          "completed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": false,
+            "max": false
+          },
+          "distance_km": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "vehicle_minutes": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "relocated": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "objective": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 37.8733,
+            "std": 5.4577,
+            "min": 31.1,
+            "max": 50.1
+          },
+          "completed_runs": 0
+        },
+        "greedy": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 1.6,
+            "std": 1.7049,
+            "min": 0,
+            "max": 6
+          },
+          "completed": {
+            "mean": 0.2667,
+            "std": 0.4422,
+            "min": false,
+            "max": true
+          },
+          "makespan_minutes": {
+            "mean": 196.8493,
+            "std": 28.2518,
+            "min": 147.9975,
+            "max": 215.7865
+          },
+          "distance_km": {
+            "mean": 131.6134,
+            "std": 23.3036,
+            "min": 76.7726,
+            "max": 165.3678
+          },
+          "vehicle_minutes": {
+            "mean": 456.5735,
+            "std": 75.5876,
+            "min": 278.8178,
+            "max": 556.6034
+          },
+          "relocated": {
+            "mean": 33.6,
+            "std": 3.6661,
+            "min": 28,
+            "max": 42
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 463.3261,
+            "std": 81.2262,
+            "min": 272.1405,
+            "max": 579.5939
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -463.3261,
+            "std": 81.2262,
+            "min": -579.5939,
+            "max": -272.1405
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 62.0024,
+            "std": 17.6399,
+            "min": 30.713,
+            "max": 101.317
+          },
+          "objective": {
+            "mean": -525.3285,
+            "std": 83.7764,
+            "min": -623.2646,
+            "max": -310.9289
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 716.14,
+            "std": 152.6719,
+            "min": 498.0,
+            "max": 1135.0
+          },
+          "completed_runs": 4
+        },
+        "sa": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 0.6,
+            "std": 0.7118,
+            "min": 0,
+            "max": 2
+          },
+          "completed": {
+            "mean": 0.5333,
+            "std": 0.4989,
+            "min": false,
+            "max": true
+          },
+          "makespan_minutes": {
+            "mean": 205.7506,
+            "std": 14.7218,
+            "min": 188.6958,
+            "max": 240.252
+          },
+          "distance_km": {
+            "mean": 148.4019,
+            "std": 17.5871,
+            "min": 102.4372,
+            "max": 172.8627
+          },
+          "vehicle_minutes": {
+            "mean": 508.639,
+            "std": 55.7098,
+            "min": 358.8116,
+            "max": 581.588
+          },
+          "relocated": {
+            "mean": 34.6,
+            "std": 3.4986,
+            "min": 27,
+            "max": 42
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 521.5015,
+            "std": 61.0919,
+            "min": 361.1333,
+            "max": 605.8262
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -521.5015,
+            "std": 61.0919,
+            "min": -605.8262,
+            "max": -361.1333
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 74.1477,
+            "std": 20.7804,
+            "min": 35.7335,
+            "max": 106.085
+          },
+          "objective": {
+            "mean": -595.6493,
+            "std": 60.7239,
+            "min": -704.4918,
+            "max": -449.2592
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 814.92,
+            "std": 111.5283,
+            "min": 614.9,
+            "max": 1097.0
+          },
+          "completed_runs": 8
+        }
+      },
+      "evening": {
+        "none": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 39.4667,
+            "std": 3.2428,
+            "min": 35,
+            "max": 47
+          },
+          "completed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": false,
+            "max": false
+          },
+          "distance_km": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "vehicle_minutes": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "relocated": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "objective": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 36.58,
+            "std": 4.6887,
+            "min": 32.2,
+            "max": 52.2
+          },
+          "completed_runs": 0
+        },
+        "greedy": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 2.9333,
+            "std": 1.4817,
+            "min": 1,
+            "max": 7
+          },
+          "completed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": false,
+            "max": false
+          },
+          "distance_km": {
+            "mean": 144.8967,
+            "std": 22.5172,
+            "min": 86.7101,
+            "max": 174.434
+          },
+          "vehicle_minutes": {
+            "mean": 651.2401,
+            "std": 76.5737,
+            "min": 450.2261,
+            "max": 757.3755
+          },
+          "relocated": {
+            "mean": 36.5333,
+            "std": 3.2836,
+            "min": 30,
+            "max": 44
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 532.3762,
+            "std": 78.9876,
+            "min": 327.6642,
+            "max": 633.5859
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -532.3762,
+            "std": 78.9876,
+            "min": -633.5859,
+            "max": -327.6642
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 46.009,
+            "std": 12.3213,
+            "min": 15.5384,
+            "max": 62.2993
+          },
+          "objective": {
+            "mean": -578.3852,
+            "std": 80.9935,
+            "min": -692.3478,
+            "max": -383.469
+          },
+          "replans": {
+            "mean": 1.1333,
+            "std": 0.9568,
+            "min": 0,
+            "max": 3
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 805.66,
+            "std": 110.415,
+            "min": 661.3,
+            "max": 1014.3
+          },
+          "completed_runs": 0
+        },
+        "sa": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 2.1333,
+            "std": 1.3098,
+            "min": 0,
+            "max": 5
+          },
+          "completed": {
+            "mean": 0.0667,
+            "std": 0.2494,
+            "min": false,
+            "max": true
+          },
+          "makespan_minutes": {
+            "mean": 289.222,
+            "std": 0.0,
+            "min": 289.222,
+            "max": 289.222
+          },
+          "distance_km": {
+            "mean": 148.0133,
+            "std": 18.8864,
+            "min": 97.0878,
+            "max": 176.3095
+          },
+          "vehicle_minutes": {
+            "mean": 662.0247,
+            "std": 64.1076,
+            "min": 496.3374,
+            "max": 761.2103
+          },
+          "relocated": {
+            "mean": 37.3333,
+            "std": 3.4769,
+            "min": 32,
+            "max": 44
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 543.3437,
+            "std": 66.1792,
+            "min": 365.7139,
+            "max": 643.1099
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -543.3437,
+            "std": 66.1792,
+            "min": -643.1099,
+            "max": -365.7139
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 48.6323,
+            "std": 9.9841,
+            "min": 31.0203,
+            "max": 75.792
+          },
+          "objective": {
+            "mean": -591.976,
+            "std": 69.3373,
+            "min": -718.9019,
+            "max": -412.6794
+          },
+          "replans": {
+            "mean": 0.8667,
+            "std": 0.6182,
+            "min": 0,
+            "max": 2
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 868.26,
+            "std": 67.8221,
+            "min": 768.2,
+            "max": 989.4
+          },
+          "completed_runs": 1
+        }
+      },
+      "night": {
+        "none": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 45.8667,
+            "std": 4.2562,
+            "min": 41,
+            "max": 57
+          },
+          "completed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": false,
+            "max": false
+          },
+          "distance_km": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "vehicle_minutes": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "relocated": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "objective": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 37.6,
+            "std": 5.3904,
+            "min": 33.3,
+            "max": 55.0
+          },
+          "completed_runs": 0
+        },
+        "greedy": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 1.4667,
+            "std": 1.8571,
+            "min": 0,
+            "max": 6
+          },
+          "completed": {
+            "mean": 0.4667,
+            "std": 0.4989,
+            "min": false,
+            "max": true
+          },
+          "makespan_minutes": {
+            "mean": 219.5313,
+            "std": 15.9028,
+            "min": 191.6397,
+            "max": 243.2381
+          },
+          "distance_km": {
+            "mean": 145.855,
+            "std": 23.1959,
+            "min": 111.4571,
+            "max": 179.9816
+          },
+          "vehicle_minutes": {
+            "mean": 506.0317,
+            "std": 75.95,
+            "min": 391.3712,
+            "max": 616.3862
+          },
+          "relocated": {
+            "mean": 44.4,
+            "std": 4.8552,
+            "min": 38,
+            "max": 56
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 513.4698,
+            "std": 80.9582,
+            "min": 393.0769,
+            "max": 631.9616
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -513.4698,
+            "std": 80.9582,
+            "min": -631.9616,
+            "max": -393.0769
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 57.0556,
+            "std": 12.6476,
+            "min": 36.512,
+            "max": 77.2567
+          },
+          "objective": {
+            "mean": -570.5254,
+            "std": 86.512,
+            "min": -709.2183,
+            "max": -445.9579
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 744.7533,
+            "std": 91.2227,
+            "min": 594.1,
+            "max": 897.3
+          },
+          "completed_runs": 7
+        },
+        "sa": {
+          "runs": 15,
+          "remaining_imbalance": {
+            "mean": 1,
+            "std": 1.4606,
+            "min": 0,
+            "max": 4
+          },
+          "completed": {
+            "mean": 0.6,
+            "std": 0.4899,
+            "min": false,
+            "max": true
+          },
+          "makespan_minutes": {
+            "mean": 215.474,
+            "std": 18.1212,
+            "min": 183.0519,
+            "max": 242.2679
+          },
+          "distance_km": {
+            "mean": 152.907,
+            "std": 24.818,
+            "min": 116.2867,
+            "max": 196.6003
+          },
+          "vehicle_minutes": {
+            "mean": 526.3542,
+            "std": 78.5858,
+            "min": 410.8601,
+            "max": 661.3009
+          },
+          "relocated": {
+            "mean": 44.8667,
+            "std": 4.3949,
+            "min": 39,
+            "max": 57
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "unserved": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "empty_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "revenue": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "van_cost": {
+            "mean": 537.6741,
+            "std": 86.22,
+            "min": 410.4891,
+            "max": 688.996
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -537.6741,
+            "std": 86.22,
+            "min": -688.996,
+            "max": -410.4891
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 55.3463,
+            "std": 12.3199,
+            "min": 33.6895,
+            "max": 78.5908
+          },
+          "objective": {
+            "mean": -593.0204,
+            "std": 89.0737,
+            "min": -764.0114,
+            "max": -458.2237
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 813.9267,
+            "std": 95.5869,
+            "min": 646.8,
+            "max": 960.2
+          },
+          "completed_runs": 9
+        }
+      }
+    },
+    "paired_sa_vs_greedy": {
+      "remaining_imbalance": {
+        "pairs": 60,
+        "first_better": 26,
+        "first_worse": 11,
+        "ties": 23,
+        "mean_difference": -0.5833
+      },
+      "distance_km": {
+        "pairs": 60,
+        "first_better": 22,
+        "first_worse": 38,
+        "ties": 0,
+        "mean_difference": 6.9662
+      },
+      "objective": {
+        "pairs": 60,
+        "first_better": 29,
+        "first_worse": 31,
+        "ties": 0,
+        "mean_difference": -26.3783
+      }
+    }
+  },
+  "operations": {
+    "batteries": {
+      "overall": {
+        "none": {
+          "runs": 3,
+          "remaining_imbalance": {
+            "mean": 93.3333,
+            "std": 6.9442,
+            "min": 87,
+            "max": 103
+          },
+          "distance_km": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "vehicle_minutes": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "relocated": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 409.3333,
+            "std": 24.5538,
+            "min": 375,
+            "max": 431
+          },
+          "unserved": {
+            "mean": 47.6667,
+            "std": 8.3799,
+            "min": 39,
+            "max": 59
+          },
+          "empty_blocked": {
+            "mean": 35.6667,
+            "std": 7.5865,
+            "min": 25,
+            "max": 42
+          },
+          "energy_blocked": {
+            "mean": 12,
+            "std": 5.099,
+            "min": 5,
+            "max": 17
+          },
+          "service_rate": {
+            "mean": 0.8962,
+            "std": 0.0134,
+            "min": 0.8773,
+            "max": 0.9058
+          },
+          "revenue": {
+            "mean": 1378.2733,
+            "std": 66.8847,
+            "min": 1319.0933,
+            "max": 1471.7667
+          },
+          "van_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": 1378.2733,
+            "std": 66.8847,
+            "min": 1319.0933,
+            "max": 1471.7667
+          },
+          "energy_penalty": {
+            "mean": 1200,
+            "std": 509.902,
+            "min": 500,
+            "max": 1700
+          },
+          "terminal_return_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "objective": {
+            "mean": 178.2733,
+            "std": 572.217,
+            "min": -356.04,
+            "max": 971.7667
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 98.6,
+            "std": 2.971,
+            "min": 96.4,
+            "max": 102.8
+          },
+          "completed_runs": 0
+        },
+        "greedy": {
+          "runs": 3,
+          "remaining_imbalance": {
+            "mean": 38.3333,
+            "std": 3.0912,
+            "min": 34,
+            "max": 41
+          },
+          "distance_km": {
+            "mean": 479.6649,
+            "std": 62.0964,
+            "min": 435.3161,
+            "max": 567.4811
+          },
+          "vehicle_minutes": {
+            "mean": 2193.2201,
+            "std": 253.1164,
+            "min": 2010.5503,
+            "max": 2551.1552
+          },
+          "relocated": {
+            "mean": 449.3333,
+            "std": 41.1042,
+            "min": 407,
+            "max": 505
+          },
+          "collected": {
+            "mean": 17.3333,
+            "std": 8.0554,
+            "min": 6,
+            "max": 24
+          },
+          "deployed": {
+            "mean": 32,
+            "std": 7.7889,
+            "min": 21,
+            "max": 38
+          },
+          "charged": {
+            "mean": 17.3333,
+            "std": 8.0554,
+            "min": 6,
+            "max": 24
+          },
+          "served": {
+            "mean": 430.6667,
+            "std": 29.4656,
+            "min": 389,
+            "max": 452
+          },
+          "unserved": {
+            "mean": 26.3333,
+            "std": 1.8856,
+            "min": 25,
+            "max": 29
+          },
+          "empty_blocked": {
+            "mean": 24,
+            "std": 1.4142,
+            "min": 23,
+            "max": 26
+          },
+          "energy_blocked": {
+            "mean": 2.3333,
+            "std": 0.4714,
+            "min": 2,
+            "max": 3
+          },
+          "service_rate": {
+            "mean": 0.9423,
+            "std": 0.0037,
+            "min": 0.9396,
+            "max": 0.9475
+          },
+          "revenue": {
+            "mean": 1451.6544,
+            "std": 73.1372,
+            "min": 1355.51,
+            "max": 1532.7533
+          },
+          "van_cost": {
+            "mean": 1767.9777,
+            "std": 224.2562,
+            "min": 1607.5308,
+            "max": 2085.1165
+          },
+          "charging_cost": {
+            "mean": 15.3715,
+            "std": 7.1463,
+            "min": 5.3146,
+            "max": 21.2656
+          },
+          "operating_profit": {
+            "mean": -331.6948,
+            "std": 178.1366,
+            "min": -573.6288,
+            "max": -149.9006
+          },
+          "energy_penalty": {
+            "mean": 233.3333,
+            "std": 47.1405,
+            "min": 200,
+            "max": 300
+          },
+          "terminal_return_cost": {
+            "mean": 26.0711,
+            "std": 6.7683,
+            "min": 18.4676,
+            "max": 34.9082
+          },
+          "objective": {
+            "mean": -591.0993,
+            "std": 147.4532,
+            "min": -798.4664,
+            "max": -468.3682
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 1448.5,
+            "std": 100.9962,
+            "min": 1361.5,
+            "max": 1590.1
+          },
+          "completed_runs": 0
+        },
+        "sa": {
+          "runs": 3,
+          "remaining_imbalance": {
+            "mean": 40,
+            "std": 4.3205,
+            "min": 36,
+            "max": 46
+          },
+          "distance_km": {
+            "mean": 462.2164,
+            "std": 25.0869,
+            "min": 433.4654,
+            "max": 494.5936
+          },
+          "vehicle_minutes": {
+            "mean": 2126.3207,
+            "std": 110.7992,
+            "min": 1993.935,
+            "max": 2265.1098
+          },
+          "relocated": {
+            "mean": 442.6667,
+            "std": 13.2749,
+            "min": 430,
+            "max": 461
+          },
+          "collected": {
+            "mean": 14.3333,
+            "std": 6.0185,
+            "min": 6,
+            "max": 20
+          },
+          "deployed": {
+            "mean": 29.3333,
+            "std": 6.0185,
+            "min": 21,
+            "max": 35
+          },
+          "charged": {
+            "mean": 14.3333,
+            "std": 6.0185,
+            "min": 6,
+            "max": 20
+          },
+          "served": {
+            "mean": 428.6667,
+            "std": 30.9013,
+            "min": 385,
+            "max": 452
+          },
+          "unserved": {
+            "mean": 28.3333,
+            "std": 0.9428,
+            "min": 27,
+            "max": 29
+          },
+          "empty_blocked": {
+            "mean": 25.6667,
+            "std": 1.2472,
+            "min": 24,
+            "max": 27
+          },
+          "energy_blocked": {
+            "mean": 2.6667,
+            "std": 0.4714,
+            "min": 2,
+            "max": 3
+          },
+          "service_rate": {
+            "mean": 0.9377,
+            "std": 0.0056,
+            "min": 0.93,
+            "max": 0.9433
+          },
+          "revenue": {
+            "mean": 1443.3445,
+            "std": 69.8976,
+            "min": 1349.3767,
+            "max": 1516.9
+          },
+          "van_cost": {
+            "mean": 1705.5973,
+            "std": 91.8548,
+            "min": 1599.4863,
+            "max": 1823.5474
+          },
+          "charging_cost": {
+            "mean": 12.7088,
+            "std": 5.3608,
+            "min": 5.3146,
+            "max": 17.8558
+          },
+          "operating_profit": {
+            "mean": -274.9617,
+            "std": 96.136,
+            "min": -362.2375,
+            "max": -141.0443
+          },
+          "energy_penalty": {
+            "mean": 266.6667,
+            "std": 47.1405,
+            "min": 200,
+            "max": 300
+          },
+          "terminal_return_cost": {
+            "mean": 18.2298,
+            "std": 14.1103,
+            "min": 8.2081,
+            "max": 38.1848
+          },
+          "objective": {
+            "mean": -559.8582,
+            "std": 148.9217,
+            "min": -670.4455,
+            "max": -349.341
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 3346.3,
+            "std": 158.94,
+            "min": 3145.6,
+            "max": 3534.3
+          },
+          "completed_runs": 0
+        }
+      },
+      "paired_sa_vs_greedy_objective": {
+        "pairs": 3,
+        "first_better": 2,
+        "first_worse": 1,
+        "ties": 0,
+        "mean_difference": 31.241
+      },
+      "paired_greedy_vs_none_objective": {
+        "pairs": 3,
+        "first_better": 0,
+        "first_worse": 3,
+        "ties": 0,
+        "mean_difference": -769.3726
+      }
+    },
+    "no_batteries": {
+      "overall": {
+        "none": {
+          "runs": 3,
+          "remaining_imbalance": {
+            "mean": 74,
+            "std": 10.8012,
+            "min": 64,
+            "max": 89
+          },
+          "distance_km": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "vehicle_minutes": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "relocated": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 414.3333,
+            "std": 25.1042,
+            "min": 379,
+            "max": 435
+          },
+          "unserved": {
+            "mean": 42.6667,
+            "std": 7.0396,
+            "min": 35,
+            "max": 52
+          },
+          "empty_blocked": {
+            "mean": 42.6667,
+            "std": 7.0396,
+            "min": 35,
+            "max": 52
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_rate": {
+            "mean": 0.9071,
+            "std": 0.0108,
+            "min": 0.8919,
+            "max": 0.9155
+          },
+          "revenue": {
+            "mean": 1411.9589,
+            "std": 66.8595,
+            "min": 1353.3633,
+            "max": 1505.5233
+          },
+          "van_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": 1411.9589,
+            "std": 66.8595,
+            "min": 1353.3633,
+            "max": 1505.5233
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "objective": {
+            "mean": 1411.9589,
+            "std": 66.8595,
+            "min": 1353.3633,
+            "max": 1505.5233
+          },
+          "replans": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 73.1,
+            "std": 0.3559,
+            "min": 72.6,
+            "max": 73.4
+          },
+          "completed_runs": 0
+        },
+        "greedy": {
+          "runs": 3,
+          "remaining_imbalance": {
+            "mean": 26.6667,
+            "std": 3.8586,
+            "min": 23,
+            "max": 32
+          },
+          "distance_km": {
+            "mean": 616.5083,
+            "std": 47.6088,
+            "min": 571.4986,
+            "max": 682.3778
+          },
+          "vehicle_minutes": {
+            "mean": 2731.8905,
+            "std": 190.9943,
+            "min": 2534.9891,
+            "max": 2990.468
+          },
+          "relocated": {
+            "mean": 585,
+            "std": 32.7821,
+            "min": 547,
+            "max": 627
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 15,
+            "std": 0.0,
+            "min": 15,
+            "max": 15
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 436.6667,
+            "std": 26.6625,
+            "min": 399,
+            "max": 457
+          },
+          "unserved": {
+            "mean": 20.3333,
+            "std": 3.8586,
+            "min": 15,
+            "max": 24
+          },
+          "empty_blocked": {
+            "mean": 20.3333,
+            "std": 3.8586,
+            "min": 15,
+            "max": 24
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_rate": {
+            "mean": 0.9559,
+            "std": 0.0058,
+            "min": 0.9501,
+            "max": 0.9638
+          },
+          "revenue": {
+            "mean": 1482.7711,
+            "std": 65.397,
+            "min": 1399.31,
+            "max": 1559.01
+          },
+          "van_cost": {
+            "mean": 2259.3086,
+            "std": 171.3901,
+            "min": 2094.7442,
+            "max": 2495.7037
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -776.5375,
+            "std": 135.7644,
+            "min": -936.6937,
+            "max": -604.7509
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 36.0776,
+            "std": 5.0894,
+            "min": 30.474,
+            "max": 42.7912
+          },
+          "objective": {
+            "mean": -812.6151,
+            "std": 134.3084,
+            "min": -967.1677,
+            "max": -639.7186
+          },
+          "replans": {
+            "mean": 0.3333,
+            "std": 0.4714,
+            "min": 0,
+            "max": 1
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 1484.0667,
+            "std": 54.4066,
+            "min": 1442.1,
+            "max": 1560.9
+          },
+          "completed_runs": 0
+        },
+        "sa": {
+          "runs": 3,
+          "remaining_imbalance": {
+            "mean": 27.3333,
+            "std": 3.0912,
+            "min": 23,
+            "max": 30
+          },
+          "distance_km": {
+            "mean": 589.0186,
+            "std": 47.8952,
+            "min": 547.7216,
+            "max": 656.1628
+          },
+          "vehicle_minutes": {
+            "mean": 2650.52,
+            "std": 180.4756,
+            "min": 2503.7622,
+            "max": 2904.7407
+          },
+          "relocated": {
+            "mean": 578.6667,
+            "std": 43.4844,
+            "min": 535,
+            "max": 638
+          },
+          "collected": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "deployed": {
+            "mean": 15,
+            "std": 0.0,
+            "min": 15,
+            "max": 15
+          },
+          "charged": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "served": {
+            "mean": 436,
+            "std": 30.474,
+            "min": 393,
+            "max": 460
+          },
+          "unserved": {
+            "mean": 21,
+            "std": 0.0,
+            "min": 21,
+            "max": 21
+          },
+          "empty_blocked": {
+            "mean": 21,
+            "std": 0.0,
+            "min": 21,
+            "max": 21
+          },
+          "energy_blocked": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_rate": {
+            "mean": 0.9538,
+            "std": 0.0032,
+            "min": 0.9493,
+            "max": 0.9563
+          },
+          "revenue": {
+            "mean": 1478.9856,
+            "std": 82.0344,
+            "min": 1373.1267,
+            "max": 1573.0233
+          },
+          "van_cost": {
+            "mean": 2164.6338,
+            "std": 170.7359,
+            "min": 2018.7293,
+            "max": 2404.1995
+          },
+          "charging_cost": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "operating_profit": {
+            "mean": -685.6483,
+            "std": 124.1028,
+            "min": -831.1761,
+            "max": -527.9226
+          },
+          "energy_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "terminal_return_cost": {
+            "mean": 49.3792,
+            "std": 6.03,
+            "min": 41.4836,
+            "max": 56.1174
+          },
+          "objective": {
+            "mean": -735.0275,
+            "std": 130.1201,
+            "min": -887.2935,
+            "max": -569.4062
+          },
+          "replans": {
+            "mean": 0.3333,
+            "std": 0.4714,
+            "min": 0,
+            "max": 1
+          },
+          "constraint_violations": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "runtime_ms": {
+            "mean": 3668.6333,
+            "std": 169.4815,
+            "min": 3520.6,
+            "max": 3905.9
+          },
+          "completed_runs": 0
+        }
+      },
+      "paired_sa_vs_greedy_objective": {
+        "pairs": 3,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 0,
+        "mean_difference": 77.5876
+      },
+      "paired_greedy_vs_none_objective": {
+        "pairs": 3,
+        "first_better": 0,
+        "first_worse": 3,
+        "ties": 0,
+        "mean_difference": -2224.574
+      }
+    }
+  },
+  "limitations": [
+    "No claim of optimality; greedy and SA are heuristics in a receding-horizon loop.",
+    "Task makespan exists only for fully completed runs; counts are in completed_runs.",
+    "Operations demand is a scaled sample of observed requests; scooter batteries are synthetic.",
+    "Seeds only vary synthetic stock/requests/batteries; weekday traffic sensitivity is synthetic.",
+    "Differences between SA and greedy are small samples (see paired counts); no significance test."
+  ]
+}

@@ -72,7 +72,8 @@ class DispatchConfig:
     max_jobs_per_van: int = 3
     unit_value: float | None = None  # planning value of one unit; default by mode
     makespan_weight: float = 2.0
-    return_to_depot: bool = False   # optional soft return of idle vans (never forced)
+    return_to_depot: bool | None = None  # soft return near the horizon; None: on in operations, off in task
+    return_window: float = 60       # minutes before the horizon in which an idle van may return
 
     def __post_init__(self):
         bad = (self.mode not in {'task', 'operations'} or self.method not in METHODS
@@ -183,6 +184,9 @@ class Sim:
         self.vans = [Van(i, world.zone_nodes[world.depot], world.depot) for i in range(config.vehicles)]
         self.moves, self.events, self.frames, self.releases = [], [], [], []
         self.served = self.unserved = self.empty_blocked = self.energy_blocked = 0
+        self.maintenance_blocked = 0
+        self.maint = [0] * self.n    # low units collected from a zone and not yet replaced by a usable unit
+        self.return_enabled = config.return_to_depot if config.return_to_depot is not None else config.mode == 'operations'
         self.revenue = self.charging_cost = 0.0
         self.relocated = self.collected = self.deployed = self.charged = 0
         self.replans = self.violations = 0
@@ -347,6 +351,12 @@ class Sim:
         self.rides -= 1
         scooter.zone, scooter.where = zone, 'zone'
         self.zone_scooters[zone].append(scooter)
+        self.restore(zone, scooter)
+
+    def restore(self, zone, scooter):
+        """A usable unit physically arrives in the zone (client return, relocation or deployment)."""
+        if self.maint[zone] and self.c.battery and self.usable(scooter):
+            self.maint[zone] -= 1
 
     def on_request(self, row):
         _, _, duration, origin, dest, km = row
@@ -356,6 +366,8 @@ class Sim:
         if not free:
             self.unserved += 1
             self.empty_blocked += 1
+            if self.maint[origin] > 0:      # proxy attribution: a collected low unit was never replaced here
+                self.maintenance_blocked += 1
             return
         if c.battery:
             ok = [s for s in free if s.range_km(c.nominal_range_km) >= km + c.reserve_km]
@@ -576,6 +588,8 @@ class Sim:
                 self.zone_scooters[job['src']].remove(s)
             s.where, s.zone, s.reserved = 'van', None, None
             van.cargo.append(s)
+            if job['kind'] == 'collect':
+                self.maint[job['src']] += 1
         van.stops.append(dict(minute=round(self.now, 3), zone=job['src'], action='pickup',
                               quantity=job['qty'], job=job['kind']))
         self.start_leg(van, dst_node, job['kind'], job['src'], job['dst'], job['qty'], lambda: self.at_dest(van))
@@ -592,6 +606,7 @@ class Sim:
             else:
                 s.where, s.zone = 'zone', job['dst']
                 self.zone_scooters[job['dst']].append(s)
+                self.restore(job['dst'], s)
         q = len(van.cargo)
         van.cargo = []
         van.stops.append(dict(minute=round(self.now, 3), zone=job['dst'], action='dropoff',
@@ -623,7 +638,7 @@ class Sim:
             if jobs:
                 if not self.begin_job(van, dict(jobs[0])):
                     self.request_decision(self.now + 1)  # try another candidate shortly
-            elif self.c.return_to_depot:
+            elif self.return_enabled and self.w.horizon - self.now <= self.c.return_window:
                 self.maybe_return(van)
 
     def maybe_return(self, van):
@@ -661,19 +676,16 @@ class Sim:
 
     def gain(self, kind, s, d, q, st, forecast):
         """Planning benefit of a job. With a training forecast it is bounded by expected rides
-        (marginal served rides) plus the avoided energy penalty of collecting a dead zone; without it
-        a flat per-unit value is used (task mode and legacy targets)."""
+        (marginal served rides); without it a flat per-unit value is used (task mode and legacy targets).
+        Collecting has value only for charging/redeployment demand (`need`), never for emptying a zone."""
         if forecast is None:
-            return self.unit_value * q
+            return self.unit_value * (min(q, st['need']) if kind == 'collect' else q)
         uv = self.unit_value
 
         def served(have, expected):
             return min(have, expected)
         if kind == 'collect':
-            value = uv * min(q, st['need'])
-            if st['dead'][s]:   # every free scooter in s is flat: forecast requests there would be refused
-                value += self.c.energy_penalty * min(q, forecast[s])
-            return value
+            return uv * min(q, st['need'])
         h = st['have']
         value = uv * (served(h[d] + q, forecast[d]) - served(h[d], forecast[d]))
         if kind == 'relocate':
@@ -699,10 +711,7 @@ class Sim:
             surplus[z] = max(0, min(ok, ok + incoming[z] - targets[z]))
             deficit[z] = max(0, targets[z] - ok - incoming[z])
         have = [0] * n
-        usable_zero = [False] * n
         for z in range(n):
-            usable_zero[z] = low[z] > 0 and sum(
-                1 for s in self.zone_scooters[z] if s.reserved is None and self.usable(s)) == 0
             have[z] = sum(1 for s in self.zone_scooters[z] if s.reserved is None and self.usable(s)) + incoming[z]
         forecast = self.active_forecast(self.now)
         ready = sum(1 for s in self.depot_ready if s.reserved is None)
@@ -716,11 +725,18 @@ class Sim:
         pairs = [('relocate', s, d) for s in range(n) if surplus[s] for d in range(n) if deficit[d] and s != d]
         if ready:
             pairs += [('deploy', depot, d) for d in range(n) if deficit[d]]
-        dead = [bool(forecast) and usable_zero[z] and forecast[z] > 0 for z in range(n)]
-        if need or any(dead):
-            pairs += [('collect', s, depot) for s in range(n) if low[s] and (need or dead[s])]
+        if need:
+            # collect only if the unit can be charged AND redeployed to a deficit zone before the horizon
+            ride = [dist[depot][d] for d in range(n) if deficit[d] and dist[depot][d] is not None]
+            back = self.minutes_for(min(ride)) + 2 * c.stop_minutes if ride else math.inf
+            for s_ in range(n):
+                lows = [x.soc for x in self.zone_scooters[s_] if x.reserved is None and self.is_low(x)]
+                if lows and dist[s_][depot] is not None:
+                    charge = c.charge_minutes * (1 - sum(lows) / len(lows))
+                    if self.now + self.minutes_for(dist[s_][depot]) + charge + back <= self.w.horizon:
+                        pairs.append(('collect', s_, depot))
         pairs = [p for p in pairs if dist[p[1]][p[2]] is not None]
-        state = dict(surplus=surplus, deficit=deficit, low=low, ready=ready, need=need, dead=dead)
+        state = dict(surplus=surplus, deficit=deficit, low=low, ready=ready, need=need)
         vans = {v.id: v for v in idle}
 
         def room(kind, s, d, st):
@@ -728,7 +744,7 @@ class Sim:
                 return min(st['surplus'][s], st['deficit'][d])
             if kind == 'deploy':
                 return min(st['ready'], st['deficit'][d])
-            return min(st['low'][s], st['low'][s] if st['dead'][s] else st['need'])
+            return min(st['low'][s], st['need'])
 
         def take(kind, s, d, q, st):
             if kind == 'relocate':
@@ -741,9 +757,16 @@ class Sim:
                 st['low'][s] -= q
                 st['need'] = max(0, st['need'] - q)
 
+        def terminal(zone):
+            km = dist[zone][depot]
+            if km is None:
+                return 0.0
+            return c.return_weight * c.van_cost_multiplier * (
+                c.van_km_cost * km + c.van_minute_cost * self.minutes_for(km))
+
         def decode(order):
             st = dict(surplus=list(surplus), deficit=list(deficit), low=list(low), ready=ready, need=need,
-                      have=list(have), dead=dead)
+                      have=list(have))
             free = {v: 0.0 for v in vans}
             pos = {v: vans[v].zone for v in vans}
             count = {v: 0 for v in vans}
@@ -781,6 +804,8 @@ class Sim:
                 score += net
             if c.mode == 'task':
                 score -= c.makespan_weight * max(free.values())
+            else:   # terminal-return delta: ending farther from the depot raises the soft return cost
+                score -= sum(terminal(pos[v]) - terminal(vans[v].zone) for v in vans)
             return plan, score
 
         anchor = idle[0].zone
@@ -847,7 +872,7 @@ class Sim:
         minutes = sum(v.minutes for v in self.vans)
         van_cost = c.van_cost_multiplier * (c.van_km_cost * distance + c.van_minute_cost * minutes)
         profit = self.revenue - van_cost - self.charging_cost
-        penalty = c.energy_penalty * self.energy_blocked
+        penalty = c.energy_penalty * (self.energy_blocked + self.maintenance_blocked)
         ret = 0.0
         if c.method != 'none':
             for v in self.vans:
@@ -871,6 +896,7 @@ class Sim:
         metrics = dict(requests=requests, served=self.served, unserved=self.unserved,
                        service_rate=r(self.served / requests) if requests else None,
                        empty_blocked=self.empty_blocked, energy_blocked=self.energy_blocked,
+                       maintenance_blocked=self.maintenance_blocked,
                        initial_scooters=self.total, relocated=self.relocated, collected=self.collected,
                        deployed=self.deployed, charged=self.charged, distance_km=r(distance),
                        vehicle_minutes=r(minutes), constraint_violations=self.violations,

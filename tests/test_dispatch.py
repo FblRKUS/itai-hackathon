@@ -37,7 +37,8 @@ def test_battery_charge_cycle_and_finite_depot_stock():
     w = world(initial=(1, 0), targets=(0, 1), horizon=120,
               requests=[['rent', 60, 5, 1, 0, 1]])
     c = DispatchConfig(mode='operations', method='greedy', battery=True, vehicles=3,
-                       soc_min=0, soc_max=0, charge_minutes=10, charging_places=1)
+                       soc_min=0, soc_max=0, charge_minutes=10, charging_places=1,
+                       unit_value=100)   # one deployed unit must outweigh the van cost and terminal-return delta
     result = run_dispatch(w, c)
     assert result['metrics']['charged'] >= 1
     assert result['metrics']['served'] == 1

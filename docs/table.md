@@ -89,6 +89,12 @@
 
 | ID | Задача | Исполнитель | Статус | Критерий готовности | Результат |
 | --- | --- | --- | --- | --- | --- |
+| REL-03 | Замечания Carbon StageA: пробуждение груза, достижимость до выезда, no-op overlap, резервы/сервис; backend/, tests/ | fblrkus (Claude Sonnet5.5 medium) | in_progress | Medium1/2 воспроизведены и устранены; исправленные xfail превращены в обычные тесты | Отчёт b4ac4a3 интегрирован, новые проверки пока фиксируют дефекты |
+| UX-03 | Carbon Low3: общая дорога в фильтрах фургонов, текущее ребро, видимый вес возврата; frontend/ | fblrkus (Claude Sonnet5.5 medium) | in_progress | Фильтр сохраняет общие дороги; текущий участок явно обозначен; вес доступен в обоих режимах | Новый аудит docs/review-dispatch-v2.md |
+| QA-07 | Надёжность проверок synthetic-зарядки; scripts/charging_demo.py, tests/ | fblrkus (Claude Sonnet5.5 medium) | in_progress | Нет TypeError/ложного успеха при пропущенном событии зарядки; граница одного цикла явная и проверяемая | Carbon Low3 |
+
+| ID | Задача | Исполнитель | Статус | Критерий готовности | Результат |
+| --- | --- | --- | --- | --- | --- |
 | QA-05 | Чистый клон и установка на текущей машине | fblrkus | done | make setup/test из GitHub без переноса .venv/node_modules; версии и результат записаны | docs/clean-clone-check.md: GitHub1dc98fd, make setup/test с нуля;139 backend/23frontend,97%,build;API200 и пустой старт. Та же машина, QA-01 остаётся |
 
 ## Если перейдём на GitHub Issues

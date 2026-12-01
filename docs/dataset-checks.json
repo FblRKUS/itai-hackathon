@@ -1,0 +1,121 @@
+{
+  "checked_on": "2026-12-01",
+  "scope": "metadata and bounded samples; not a full quality audit",
+  "austin": {
+    "metadata_url": "https://data.austintexas.gov/api/views/7d8e-dm7r.json",
+    "api": "https://data.austintexas.gov/resource/7d8e-dm7r.json",
+    "license": {
+      "name": "Public Domain"
+    },
+    "aggregate_query": {
+      "$select": "count(*) as n,min(start_time) as first,max(start_time) as last"
+    },
+    "aggregate_response": [
+      {
+        "n": "15048635",
+        "first": "2018-04-03T23:30:00.000",
+        "last": "2022-04-04T15:45:00.000"
+      }
+    ],
+    "sample_query": {
+      "$where": "vehicle_type='scooter' and start_time >= '2019-09-01T00:00:00' and start_time < '2019-09-08T00:00:00'",
+      "$limit": 1000,
+      "$select": "trip_duration,trip_distance,start_time,start_time_us_central,end_time_us_central,hour,census_geoid_start,census_geoid_end"
+    },
+    "sample_rows": 1000,
+    "missing_start_zone": 0,
+    "missing_end_zone": 0,
+    "hour_differs_from_local_hour": 1000,
+    "sampling_caveat": "Unordered bounded API slice, not a random or representative sample"
+  },
+  "chicago": {
+    "api": "https://data.cityofchicago.org/resource/2i5w-ykuw.json",
+    "sample_query": {
+      "$limit": 5
+    },
+    "sample_rows": 5,
+    "license": {
+      "name": "See Terms of Use"
+    },
+    "full_count_range_query": "timed out; not verified"
+  },
+  "minneapolis": {
+    "trips_2024": "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Motorized_Foot_Scooter_and_eBike_Trips_2024/FeatureServer/0",
+    "availability_2024": "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Scooter_and_Bike_Availability_2024/FeatureServer/0",
+    "query_parameters": {
+      "f": "json",
+      "where": "1=1",
+      "outFields": "*",
+      "resultRecordCount": 3,
+      "returnGeometry": "false"
+    },
+    "trip_sample_rows": 3,
+    "availability_sample_rows": 3,
+    "license_trips_2024": "CC0 in item licenseInfo",
+    "license_availability_2024": "CC0 in item licenseInfo",
+    "road_schema": "GBSID field confirmed in MPLS_Centerline/FeatureServer/0",
+    "full_count_range_queries": "timed out; coverage not verified",
+    "followup": {
+      "status": "bounded compatibility check, not full coverage audit",
+      "date_fields_time_reference": "Both table schemas declare UTC / Etc/UTC; source local wall-clock semantics still need sanity check",
+      "trips_slice": {
+        "f": "json",
+        "where": "vehicleType='scooter' AND StartTime >= TIMESTAMP '2024-06-03 00:00:00' AND StartTime < TIMESTAMP '2024-06-04 00:00:00'",
+        "outFields": "*",
+        "resultRecordCount": 1000,
+        "returnGeometry": "false"
+      },
+      "trip_rows_returned": 1000,
+      "trip_slice_exceeded_transfer_limit": true,
+      "geometry_check": {
+        "service": "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/MPLS_Centerline/FeatureServer/0",
+        "query": {
+          "f": "json",
+          "where": "GBSID IN (19113,16948,26004,16638,17533,10123,18643,19111)",
+          "outFields": "GBSID,STREETALL",
+          "outSR": 4326,
+          "returnGeometry": "true"
+        },
+        "requested_ids": 8,
+        "matched_ids": 8,
+        "caveat": "IDs from initial 3-row trip and availability samples, not all records; trails not checked"
+      },
+      "availability_same_day_query": "timed out at 15 seconds",
+      "first_last_queries": "timed out at 15 seconds"
+    }
+  },
+  "munich": {
+    "metadata_url": "https://zenodo.org/api/records/16947276",
+    "license": {
+      "id": "odc-odbl"
+    },
+    "files": [
+      {
+        "name": "idling_tier.parquet.gz",
+        "bytes": 46476874,
+        "checksum": "md5:6ce168ffd5af24abf10c5477fc87cfa8"
+      },
+      {
+        "name": "service_area_tier.parquet.gz",
+        "bytes": 3528,
+        "checksum": "md5:b1c5374a997d7c50388122eaecb940fe"
+      },
+      {
+        "name": "trips_tier.parquet.gz",
+        "bytes": 90759712,
+        "checksum": "md5:6be58c1f60a0a188e816c9c0bd586c4f"
+      },
+      {
+        "name": "vehicles_tier.parquet.gz",
+        "bytes": 56908,
+        "checksum": "md5:08ee97a76dccdf7f05f1f0118e2c473c"
+      }
+    ],
+    "downloaded": false
+  },
+  "portland": {
+    "source": "https://www.portland.gov/transportation/regulatory/escooterpdx/trips-dashboard",
+    "csv_downloaded": false,
+    "schema_source": "official documentation"
+  }
+}

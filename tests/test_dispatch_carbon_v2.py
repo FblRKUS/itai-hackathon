@@ -278,10 +278,6 @@ def test_real_bundle_diversion_and_overlapping_closures_conserve_fleet(bundle):
 
 # ---- 3. Executable reproductions of newly discovered defects (xfail) -------------------------
 
-@pytest.mark.xfail(
-    strict=False,
-    reason='Medium-1: blocked loaded van never wakes when peer reposition job aborts and frees incoming deficit',
-)
 def test_defect_blocked_van_wakes_when_peer_job_aborts():
     w = _world_from_edges(
         6,
@@ -300,10 +296,6 @@ def test_defect_blocked_van_wakes_when_peer_job_aborts():
     assert r['frames'][-1]['stock'][2] == 3 and r['frames'][-1]['trucks'][0]['load'] == 0
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason='Medium-1b: blocked loaded van in operations never wakes when rentals or target schedule create deficit',
-)
 def test_defect_blocked_van_wakes_on_operations_demand_or_target_shift():
     w = _world_from_edges(
         4,
@@ -320,13 +312,11 @@ def test_defect_blocked_van_wakes_on_operations_demand_or_target_shift():
         closures=[dict(road_id='b', minute=3.0, duration=300)],
     )
     assert _conserved(r, 6)
-    assert r['metrics']['relocated'] == 3 and r['frames'][-1]['trucks'][0]['load'] == 0
+    # the blocked cargo is diverted to the zone whose deficit appeared (later planning may relocate more units)
+    assert r['metrics']['relocated'] >= 3 and r['frames'][-1]['trucks'][0]['load'] == 0
+    assert any(e['kind'] == 'diverted' for e in r['events'])
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason='Medium-2: begin_job skips src->dst reachability check and apply_closed clears blocked on no-op overlap',
-)
 def test_defect_isolated_destination_does_not_cause_empty_reposition_tour_across_donors():
     w = _world_from_edges(
         6,
@@ -347,10 +337,6 @@ def test_defect_isolated_destination_does_not_cause_empty_reposition_tour_across
     assert reposition_km <= 2.0 + 1e-6
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason='Low-1: mid-service rentals or road closures still charge full planned handling minutes in on_service_done',
-)
 def test_defect_mid_service_rental_does_not_charge_handling_for_unloaded_units():
     w = _world_from_edges(
         2,
@@ -367,10 +353,6 @@ def test_defect_mid_service_rental_does_not_charge_handling_for_unloaded_units()
     assert r['metrics']['vehicle_minutes'] == pytest.approx(14.5, abs=1e-3)
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason='Low-2: divert() counts outgoing reserved scooters in zone stock unlike plan()',
-)
 def test_defect_divert_accounts_for_outgoing_reservations_in_candidate_zone():
     w = _world_from_edges(
         5,

@@ -122,6 +122,8 @@ class Van:
         self.stops = []
         self.waiting = False
         self.service = None
+        self.service_token = 0      # stale 'service_done' events (after a reschedule) are ignored
+        self.service_pick = None    # None, or the pickups (job / tour group) being loaded now
         self.dest = {}              # multistop: scooter id -> zone it must be delivered to
 
 
@@ -335,24 +337,28 @@ class Sim:
     # ---- events: environment ---------------------------------------------
     def on_close(self, road_id):
         self.closed_count[road_id] = self.closed_count.get(road_id, 0) + 1
-        self.apply_closed()
-        if self.closed_count[road_id] == 1:   # log only a real availability change
+        if self.apply_closed():
             self.log('road_closed', f'Дорога {road_id} закрыта (оба направления)', road_id=road_id)
-        self.wake_waiting()
-        self.request_decision()
+            self.wake_waiting()
+            self.request_decision()
 
     def on_open(self, road_id):
         self.closed_count[road_id] -= 1
-        self.apply_closed()
-        if self.closed_count[road_id] == 0:
+        if self.apply_closed():
             self.log('road_opened', f'Дорога {road_id} открыта', road_id=road_id)
-        self.wake_waiting()
-        self.request_decision()
+            self.wake_waiting()
+            self.request_decision()
 
     def apply_closed(self):
-        self.net.close({r for r, k in self.closed_count.items() if k > 0})
+        """Apply the closure counters to the graph. Only an ACTUAL change of the closed set bumps the version,
+        forgets the unreachable pairs and wakes anybody (an overlapping interval of an already closed road is a no-op)."""
+        closed = frozenset(r for r, k in self.closed_count.items() if k > 0)
+        if closed == self.net.closed:
+            return False
+        self.net.close(closed)
         self.version += 1
         self.blocked.clear()
+        return True
 
     def on_return(self, scooter, zone):
         self.rides -= 1
@@ -386,10 +392,12 @@ class Sim:
             s.soc = max(0.0, s.soc - km / (c.nominal_range_km * s.health))
         else:
             s = min(free, key=lambda x: (x.reserved is not None, x.id))
-        s.reserved = None            # a rented unit leaves any van reservation (the van revalidates on pickup)
+        owner, s.reserved = s.reserved, None   # a rented unit leaves any van reservation (the van revalidates on pickup)
         s.km += km
         self.zone_scooters[origin].remove(s)
         s.where, s.zone = 'ride', None
+        if owner is not None and owner != -1:
+            self.shrink_service(self.vans[owner])
         self.rides += 1
         self.served += 1
         self.revenue += c.ride_base + c.ride_per_minute * duration
@@ -463,7 +471,8 @@ class Sim:
             route = self.net.route(van.node, leg['target'], self.rt(self.now), self.c.speed_kmh)
             if route is None:
                 van.edge, van.waiting = None, True
-                self.log('unreachable', f'Фургон {van.id}: путь к цели недоступен', truck_id=van.id)
+                if van.status != 'blocked':      # a van that is already waiting does not repeat the event
+                    self.log('unreachable', f'Фургон {van.id}: путь к цели недоступен', truck_id=van.id)
                 leg['stamp'] = None
                 if move['action'] in ('reposition', 'return') and not van.cargo:
                     self.abort_job(van)
@@ -514,6 +523,28 @@ class Sim:
         van.job, van.edge, van.leg, van.waiting = None, None, None, False
         van.status = 'idle'
         self.request_decision(self.now + 1)
+        self.retry_diversions()     # the peer's incoming quantity is released: a blocked loaded van may use it
+
+    def retry_diversions(self):
+        """Blocked loaded single-job vans look for a justified reachable destination again (no event when none).
+        Called when incoming/stock/targets may have changed; tours keep their fixed stops and just wait."""
+        for van in self.vans:
+            if van.waiting and van.status == 'blocked' and van.leg and self.divert(van):
+                self.advance(van)
+
+    def incoming_by_zone(self, exclude=None):
+        """Units already assigned to arrive per zone (single jobs by destination, tours by their pending drops)."""
+        incoming = [0] * self.n
+        for v in self.vans:
+            if v is exclude or not v.job:
+                continue
+            if v.job['kind'] == 'tour':
+                for kind, pi in v.job['stops'][v.job['k']:]:
+                    if kind == 'drop':
+                        incoming[v.job['pairs'][pi]['dst']] += v.job['pairs'][pi]['qty']
+            elif v.job['kind'] != 'collect':
+                incoming[v.job['dst']] += v.job['qty']
+        return incoming
 
     def divert(self, van):
         """A loaded van cannot reach its destination: deliver the same cargo to another reachable zone that
@@ -522,16 +553,13 @@ class Sim:
         job, leg = van.job, van.leg
         if not job or job['kind'] in ('collect', 'tour') or not van.cargo:   # a tour's stops are fixed: it waits
             return False
-        incoming = [0] * self.n
-        for v in self.vans:
-            if v.job and v.job['kind'] != 'collect' and v is not van:
-                incoming[v.job['dst']] += v.job['qty']
+        incoming = self.incoming_by_zone(exclude=van)
         targets = self.active_targets(self.now)
         best = None
         for z in range(self.n):
             if z == job['dst']:
                 continue
-            have = sum(1 for s in self.zone_scooters[z] if self.usable(s)) + incoming[z]
+            have = sum(1 for s in self.zone_scooters[z] if s.reserved is None and self.usable(s)) + incoming[z]
             if targets[z] - have <= 0:
                 continue
             route = self.net.route(van.node, self.w.zone_nodes[z], self.rt(self.now), self.c.speed_kmh)
@@ -558,16 +586,51 @@ class Sim:
     def idle_vans(self):
         return [v for v in self.vans if v.job is None and v.leg is None and v.status == 'idle']
 
-    def service(self, van, quantity, callback):
+    def service(self, van, quantity, callback, pick=None):
         van.status = 'service'
         minutes = self.c.stop_minutes + self.c.handling_minutes * quantity
         van.service = (self.now, self.now + minutes)
-        self.push(self.now + minutes, P_VAN, 'service_done', van, callback)
+        van.service_token += 1
+        van.service_pick, van.service_cb = pick, callback
+        self.push(self.now + minutes, P_VAN, 'service_done', van, callback, van.service_token)
 
-    def on_service_done(self, van, callback):
+    def on_service_done(self, van, callback, token=None):
+        if token is not None and token != van.service_token:
+            return                                       # the service was rescheduled
         van.minutes += van.service[1] - van.service[0]   # counted only once actually elapsed
-        van.service = None
+        van.service = van.service_pick = None
         callback()
+
+    def shrink_service(self, van):
+        """A client rented a unit reserved by a van that is loading right now. Work already done stays charged
+        (the clock never goes back); the remaining handling is rescheduled for the units that are still there
+        (replacements from other free units are taken now). Never extends a service."""
+        if not van.service or van.service_pick is None or not van.job:
+            return
+        c, job = self.c, van.job
+        if job['kind'] == 'tour':
+            for p in van.service_pick:
+                if p['qty'] > 0:
+                    self.tour_check_pick(van, p)
+            qty = sum(max(0, p['qty']) for p in van.service_pick)
+        else:
+            ids = [s for s in job['ids'] if s.where == 'zone' and s.zone == job['src'] and s.reserved == van.id]
+            if len(ids) < job['qty']:
+                pool = [s for s in self.zone_scooters[job['src']] if s.reserved is None and (
+                    self.is_low(s) if job['kind'] == 'collect' else self.usable(s))]
+                pool.sort(key=lambda s: (s.soc, s.id) if job['kind'] == 'collect' else (-s.soc, s.id))
+                extra = pool[:job['qty'] - len(ids)]
+                for s in extra:
+                    s.reserved = van.id
+                ids += extra
+            job['ids'] = ids
+            qty = len(ids)
+        t0, t1 = van.service
+        end = max(self.now, t0 + c.stop_minutes + c.handling_minutes * qty)
+        if end < t1 - 1e-9:
+            van.service = (t0, end)
+            van.service_token += 1
+            self.push(end, P_VAN, 'service_done', van, van.service_cb, van.service_token)
 
     def begin_job(self, van, job):
         """Reserve units and start moving. Returns False (nothing reserved) if infeasible."""
@@ -588,6 +651,11 @@ class Sim:
             self.blocked.add(('node', van.node, src))
             self.log('unreachable', f'Фургон {van.id}: район {src} недостижим, задание не назначено', truck_id=van.id)
             return False
+        if self.net.route(src_node, self.w.zone_nodes[job['dst']], self.rt(self.now), self.c.speed_kmh) is None:
+            self.blocked.add(('zone', src, job['dst']))      # the destination is cut off now: no empty drive for it
+            self.log('unreachable', f'Фургон {van.id}: путь {src}→{job["dst"]} недоступен, задание не назначено',
+                     truck_id=van.id)
+            return False
         for s in ids:
             s.reserved = van.id
         job['ids'] = ids
@@ -599,7 +667,7 @@ class Sim:
         van.zone = van.job['src']
         # revalidate quantity and route BEFORE charging service time; clients keep access until the physical pickup
         if self.revalidate(van):
-            self.service(van, van.job['qty'], lambda: self.picked(van))
+            self.service(van, van.job['qty'], lambda: self.picked(van), pick=True)
 
     def revalidate(self, van):
         """Check the route to the destination and the units still available at the source.
@@ -753,7 +821,7 @@ class Sim:
                 job['k'] += len(group)
                 self.tour_next(van)
                 return
-            self.service(van, sum(q['qty'] for q in live), lambda: self.tour_picked(van, group))
+            self.service(van, sum(q['qty'] for q in live), lambda: self.tour_picked(van, group), pick=live)
         else:
             van.zone = p['dst']
             units = [s for s in van.cargo if van.dest.get(s.id) == p['dst']]
@@ -833,7 +901,7 @@ class Sim:
                      if deficit[d] and s != d and dist[s][d] is not None]
             anchor = idle[0].zone
             pairs.sort(key=lambda p: (-max(1, min(surplus[p[0]], deficit[p[1]], c.capacity)) /
-                                      ((dist[anchor][p[0]] or 0) + dist[p[0]][p[1]] + 0.5), p))
+                                      ((dist[anchor][p[0]] if dist[anchor][p[0]] is not None else 1e9) + dist[p[0]][p[1]] + 0.5), p))
             return pairs
 
         def decode(order):
@@ -936,6 +1004,8 @@ class Sim:
     def on_decide(self):
         self.decide_times.discard(self.now)
         self.targets = self.active_targets(self.now)
+        if self.c.method != 'none':
+            self.retry_diversions()     # deficits may have appeared (rentals, new targets) while a van was waiting
         idle = self.idle_vans()
         if self.c.method == 'none' or not idle:
             return
@@ -1008,14 +1078,7 @@ class Sim:
     def plan(self, idle):
         c, n = self.c, self.n
         targets = self.targets
-        incoming = [0] * n
-        for v in self.vans:
-            if v.job and v.job['kind'] == 'tour':
-                for kind, pi in v.job['stops'][v.job['k']:]:
-                    if kind == 'drop':
-                        incoming[v.job['pairs'][pi]['dst']] += v.job['pairs'][pi]['qty']
-            elif v.job and v.job['kind'] != 'collect':
-                incoming[v.job['dst']] += v.job['qty']
+        incoming = self.incoming_by_zone()
         surplus, deficit, low = [0] * n, [0] * n, [0] * n
         for z in range(n):
             free = [s for s in self.zone_scooters[z] if s.reserved is None]
@@ -1127,7 +1190,7 @@ class Sim:
 
         def priority(p):
             q = max(1, min(room(p[0], p[1], p[2], state), c.capacity))
-            km = dist[anchor][p[1]] + dist[p[1]][p[2]]
+            km = (dist[anchor][p[1]] if dist[anchor][p[1]] is not None else 1e9) + dist[p[1]][p[2]]
             return (-q / (km + 0.5), km, p)
 
         pairs.sort(key=priority)

@@ -153,3 +153,95 @@ def test_public_scenarios_start_with_empty_vans_and_no_preloaded_depot_cargo(mod
     assert all(rel['minute'] > 0 for rel in r['depot_releases'])                 # nothing issued at t=0
     assert r['metrics']['distance_km'] == pytest.approx(sum(v['distance_km'] for v in r['route_sheets']), abs=1e-2)
     assert r['metrics']['constraint_violations'] == 0
+
+
+# ---- Carbon v2 fixes (Medium-1/2, Low-1/2) -------------------------------------------------
+def _line(initial, targets, horizon=240, **kw):
+    from tests.test_dispatch_model import two_zone
+    return two_zone(initial=initial, targets=targets, horizon=horizon, **kw)
+
+
+def test_overlapping_closure_of_an_already_closed_road_is_a_noop_that_keeps_blocked_pairs():
+    w = star()
+    sim = Sim(w, DispatchConfig(**CFG), [])
+    sim.on_close('b')                                  # real change: closed set {b}
+    version = sim.version
+    sim.blocked.add(('zone', 0, 1))
+    sim.on_close('b')                                  # overlapping interval of the same road: nothing changes
+    assert sim.version == version and ('zone', 0, 1) in sim.blocked
+    sim.on_open('b')                                   # the first interval ends, road still closed
+    assert sim.version == version and ('zone', 0, 1) in sim.blocked
+    assert [e['kind'] for e in sim.events].count('road_closed') == 1
+    sim.on_open('b')                                   # really reopened: the pair is forgotten
+    assert sim.version == version + 1 and not sim.blocked
+    assert [e['kind'] for e in sim.events][-1] == 'road_opened'
+
+
+def test_cut_off_destination_is_checked_before_reserving_or_driving_empty():
+    w = star(initial=(0, 4, 4), targets=(8, 0, 0))      # deficit zone A (node 0) is cut off from B and C
+    r = run_dispatch(w, DispatchConfig(vehicles=1, method='greedy'), closures=[dict(road_id='a', minute=0, duration=1000)])
+    assert not [m for m in r['moves'] if m['action'] == 'reposition']      # no empty drive for an unreachable zone
+    assert conserved(r, 8) and r['metrics']['vehicles' if False else 'distance_km'] == 0
+
+
+def test_waiting_van_does_not_repeat_unreachable_events_for_unrelated_closures():
+    from tests.test_dispatch_multistop import MS, fragments
+    w = fragments()
+    r = run_dispatch(w, DispatchConfig(**MS), closures=[dict(road_id='d', minute=3, duration=1000),
+                                                       dict(road_id='b', minute=20, duration=10)])
+    assert [e['kind'] for e in r['events']].count('unreachable') == 1
+
+
+def test_blocked_single_job_van_retries_diversion_when_demand_appears_later():
+    w = star(initial=(4, 0, 0), targets=(0, 4, 0), horizon=300)
+    w.target_schedule = [(0, [0, 4, 0]), (60, [0, 4, 4])]            # C needs units only from minute 60
+    r = run_dispatch(w, DispatchConfig(vehicles=1, method='greedy'), closures=[dict(road_id='b', minute=3, duration=1000)])
+    ev = [e for e in r['events'] if e['kind'] == 'diverted']
+    assert ev and ev[0]['minute'] >= 60 and conserved(r, 4) and r['frames'][-1]['stock'][2] == 4
+
+
+def test_mid_service_rental_reschedules_loading_without_time_travel():
+    # 2 zones, 6 min apart; the van reaches the source at 6.0; loading of 10 would end at 9.5
+    w = _line((0, 10), (10, 0), horizon=120)
+    w.requests = [[i, 7.0, 100.0, 1, 0, 1.0] for i in range(9)]
+    r = run_dispatch(w, DispatchConfig(vehicles=1, method='greedy', speed_kmh=60))
+    assert r['metrics']['vehicle_minutes'] == pytest.approx(14.5, abs=1e-3)        # 1 unit moved, 1.25 + 1.25
+    w.requests = [[i, 7.0, 100.0, 1, 0, 1.0] for i in range(10)]
+    r = run_dispatch(w, DispatchConfig(vehicles=1, method='greedy', speed_kmh=60))
+    assert not [s for s in r['route_sheets'][0]['stops'] if s['action'] == 'pickup']
+    assert r['metrics']['vehicle_minutes'] == pytest.approx(7.0, abs=1e-3)         # 1 min of work already elapsed stays
+
+
+def test_divert_counts_units_reserved_by_other_vans_like_the_planner():
+    w = star()
+    sim = Sim(w, DispatchConfig(vehicles=2, method='greedy'), [])
+    sim.targets = w.target_schedule[0][1]
+    assert sim.incoming_by_zone() == [0, 0, 0]
+    sim.vans[1].job = dict(kind='relocate', src=0, dst=2, qty=3, ids=[])
+    assert sim.incoming_by_zone() == [0, 0, 3] and sim.incoming_by_zone(exclude=sim.vans[1]) == [0, 0, 0]
+    sim.vans[1].job = dict(kind='tour', pairs=[dict(src=0, dst=2, qty=2)], stops=[('pick', 0), ('drop', 0)], k=1)
+    assert sim.incoming_by_zone() == [0, 0, 2]          # only the pending drop counts, once
+
+
+def test_disconnected_static_graph_does_not_crash_the_priority_sort():
+    w = star(initial=(4, 0, 0), targets=(0, 2, 2))
+    w.distances = [[0, None, 6], [None, 0, None], [6, None, 0]]       # zone B unreachable from A in the matrix
+    r = run_dispatch(w, DispatchConfig(vehicles=2, method='sa', iterations=20))
+    assert conserved(r, 4)
+    r = run_dispatch(w, DispatchConfig(vehicles=2, method='sa', iterations=20, multistop=True))
+    assert conserved(r, 4)
+
+
+@needs_data
+def test_real_graph_isolated_zone_31_overlapping_closures_cause_no_empty_tours():
+    bundle = json.load(gzip.open(BUNDLE, 'rt'))
+    w = make_world(bundle, '2024-06-10', 'task', 'daytime', 175, 1, 2026)
+    cfg = DispatchConfig(mode='task', method='sa', iterations=60, seed=42)
+
+    def empty_km(r):
+        return sum(m['distance_km'] for m in r['moves'] if m['action'] == 'reposition')
+    base = run_dispatch(w, cfg)
+    r = run_dispatch(w, cfg, closures=[dict(road_id='15459', minute=0, duration=240),
+                                       dict(road_id='15459', minute=180, duration=240)])
+    assert empty_km(r) <= empty_km(base) + 1.0           # was +13 km of useless empty driving to cut-off zone 31
+    assert r['metrics']['constraint_violations'] == 0

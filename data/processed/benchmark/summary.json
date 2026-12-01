@@ -1,0 +1,317 @@
+{
+  "seeds": [
+    7,
+    42,
+    101
+  ],
+  "dates": [
+    "2024-06-10",
+    "2024-06-11",
+    "2024-06-12",
+    "2024-06-13",
+    "2024-06-14",
+    "2024-06-15",
+    "2024-06-16"
+  ],
+  "training_dates": [
+    "2024-06-03",
+    "2024-06-04",
+    "2024-06-05",
+    "2024-06-06",
+    "2024-06-07",
+    "2024-06-08",
+    "2024-06-09"
+  ],
+  "run_count": 189,
+  "iterations_per_decision": 300,
+  "vehicle_capacity": 20,
+  "van_speed_kmh": 20,
+  "summary": [
+    {
+      "initial_stock_fraction": 1.0,
+      "method": "none",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2173.4286,
+          "stddev": 467.6381
+        },
+        "unserved": {
+          "mean": 20.4286,
+          "stddev": 6.4333
+        },
+        "service_rate": {
+          "mean": 0.9908,
+          "stddev": 0.0022
+        },
+        "distance_km": {
+          "mean": 0.0,
+          "stddev": 0.0
+        },
+        "relocated": {
+          "mean": 0,
+          "stddev": 0.0
+        },
+        "runtime_ms": {
+          "mean": 4.6909,
+          "stddev": 0.9575
+        }
+      }
+    },
+    {
+      "initial_stock_fraction": 1.0,
+      "method": "greedy",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2190.2857,
+          "stddev": 471.2151
+        },
+        "unserved": {
+          "mean": 3.5714,
+          "stddev": 2.3819
+        },
+        "service_rate": {
+          "mean": 0.9984,
+          "stddev": 0.0009
+        },
+        "distance_km": {
+          "mean": 85.9547,
+          "stddev": 25.3778
+        },
+        "relocated": {
+          "mean": 31.5714,
+          "stddev": 3.8861
+        },
+        "runtime_ms": {
+          "mean": 5.7754,
+          "stddev": 0.997
+        }
+      }
+    },
+    {
+      "initial_stock_fraction": 1.0,
+      "method": "sa",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2190.619,
+          "stddev": 471.5477
+        },
+        "unserved": {
+          "mean": 3.2381,
+          "stddev": 2.0214
+        },
+        "service_rate": {
+          "mean": 0.9985,
+          "stddev": 0.0008
+        },
+        "distance_km": {
+          "mean": 83.506,
+          "stddev": 23.8601
+        },
+        "relocated": {
+          "mean": 31.7143,
+          "stddev": 4.0608
+        },
+        "runtime_ms": {
+          "mean": 65.2093,
+          "stddev": 8.9601
+        }
+      }
+    },
+    {
+      "initial_stock_fraction": 0.5,
+      "method": "none",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2167.5714,
+          "stddev": 466.6454
+        },
+        "unserved": {
+          "mean": 26.2857,
+          "stddev": 8.2413
+        },
+        "service_rate": {
+          "mean": 0.988,
+          "stddev": 0.0026
+        },
+        "distance_km": {
+          "mean": 0.0,
+          "stddev": 0.0
+        },
+        "relocated": {
+          "mean": 0,
+          "stddev": 0.0
+        },
+        "runtime_ms": {
+          "mean": 4.7105,
+          "stddev": 0.9001
+        }
+      }
+    },
+    {
+      "initial_stock_fraction": 0.5,
+      "method": "greedy",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2186.2857,
+          "stddev": 472.6103
+        },
+        "unserved": {
+          "mean": 7.5714,
+          "stddev": 3.6589
+        },
+        "service_rate": {
+          "mean": 0.9962,
+          "stddev": 0.0023
+        },
+        "distance_km": {
+          "mean": 146.6226,
+          "stddev": 18.9958
+        },
+        "relocated": {
+          "mean": 42.2857,
+          "stddev": 7.535
+        },
+        "runtime_ms": {
+          "mean": 6.1448,
+          "stddev": 1.0539
+        }
+      }
+    },
+    {
+      "initial_stock_fraction": 0.5,
+      "method": "sa",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2186.1429,
+          "stddev": 472.7454
+        },
+        "unserved": {
+          "mean": 7.7143,
+          "stddev": 3.6403
+        },
+        "service_rate": {
+          "mean": 0.9961,
+          "stddev": 0.0023
+        },
+        "distance_km": {
+          "mean": 140.3533,
+          "stddev": 12.0468
+        },
+        "relocated": {
+          "mean": 42.619,
+          "stddev": 6.7927
+        },
+        "runtime_ms": {
+          "mean": 86.395,
+          "stddev": 8.8994
+        }
+      }
+    },
+    {
+      "initial_stock_fraction": 0.25,
+      "method": "none",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2141,
+          "stddev": 456.1031
+        },
+        "unserved": {
+          "mean": 52.8571,
+          "stddev": 26.5676
+        },
+        "service_rate": {
+          "mean": 0.9763,
+          "stddev": 0.0082
+        },
+        "distance_km": {
+          "mean": 0.0,
+          "stddev": 0.0
+        },
+        "relocated": {
+          "mean": 0,
+          "stddev": 0.0
+        },
+        "runtime_ms": {
+          "mean": 4.4484,
+          "stddev": 0.8079
+        }
+      }
+    },
+    {
+      "initial_stock_fraction": 0.25,
+      "method": "greedy",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2164.2857,
+          "stddev": 462.3578
+        },
+        "unserved": {
+          "mean": 29.5714,
+          "stddev": 24.3771
+        },
+        "service_rate": {
+          "mean": 0.9867,
+          "stddev": 0.0088
+        },
+        "distance_km": {
+          "mean": 182.3417,
+          "stddev": 4.5948
+        },
+        "relocated": {
+          "mean": 101,
+          "stddev": 26.6458
+        },
+        "runtime_ms": {
+          "mean": 7.106,
+          "stddev": 1.1439
+        }
+      }
+    },
+    {
+      "initial_stock_fraction": 0.25,
+      "method": "sa",
+      "runs": 21,
+      "metrics": {
+        "served": {
+          "mean": 2167.619,
+          "stddev": 464.4978
+        },
+        "unserved": {
+          "mean": 26.2381,
+          "stddev": 18.8576
+        },
+        "service_rate": {
+          "mean": 0.9881,
+          "stddev": 0.0067
+        },
+        "distance_km": {
+          "mean": 172.9331,
+          "stddev": 8.5084
+        },
+        "relocated": {
+          "mean": 103.1429,
+          "stddev": 28.1311
+        },
+        "runtime_ms": {
+          "mean": 86.1675,
+          "stddev": 5.81
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Local benchmark, not an official shared class benchmark",
+    "Stock fractions below 100% are explicitly modeled stress scenarios",
+    "Demand replay and boundary inflows are the same across policies",
+    "Stddev combines different dates and seeds; it is not a confidence interval",
+    "Runtime depends on hardware and current load"
+  ]
+}

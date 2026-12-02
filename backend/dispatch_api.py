@@ -32,7 +32,7 @@ class DispatchRequest(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
     date: Annotated[str, Field(pattern=r'^2024-\d{2}-\d{2}$')]
     mode: Literal['task', 'operations'] = 'task'
-    period: Literal['morning', 'daytime', 'evening', 'night'] = 'morning'
+    period: Literal['full_day', 'morning', 'daytime', 'evening', 'night'] = 'morning'
     fleet_size: Annotated[int, Field(ge=150, le=200)] = 175
     vehicles: Annotated[int, Field(ge=2, le=5)] = 3
     capacity: Literal[10] = 10
@@ -129,8 +129,9 @@ def run(request: DispatchRequest):
         raise HTTPException(422, 'Выберите один из подготовленных будних дней.')
     if request.mode == 'operations' and dates.index(request.date) + request.days > len(dates):
         raise HTTPException(422, 'Опыт выходит за последовательные будни среза.')
-    horizon = (PERIODS[request.period][1] - PERIODS[request.period][0]) % 24 * 60 if request.mode == 'task' \
-        else 1440 * request.days
+    period_start, period_end = PERIODS[request.period]
+    task_hours = period_end - period_start if period_end > period_start else (period_end - period_start) % 24
+    horizon = task_hours * 60 if request.mode == 'task' else 1440 * request.days
     known = {r['id'] for r in road_list()}
     for closure in request.closures:
         if closure.road_id not in known:

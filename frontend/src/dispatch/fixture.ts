@@ -115,8 +115,8 @@ const closedAt = (closures: Closure[], t: number) =>
 
 export function fixtureRun(req: RunRequest, bootstrap = fixtureBootstrap()): DispatchRun {
   const operations = req.mode === "operations";
-  const startHour = operations ? 7 : { morning: 7, daytime: 10, evening: 17, night: 22 }[req.period];
-  const horizon = operations ? req.days * 1440 : 180;
+  const startHour = operations ? 7 : { full_day: 7, morning: 7, daytime: 10, evening: 17, night: 22 }[req.period];
+  const horizon = operations ? req.days * 1440 : req.period === "full_day" ? 1440 : req.period === "night" ? 540 : req.period === "daytime" ? 420 : req.period === "evening" ? 300 : 180;
   const results = {} as Record<Method, DResult>;
   for (const method of ["none", "greedy", "sa"] as Method[]) results[method] = simulate(method, req, horizon, startHour);
   void bootstrap;

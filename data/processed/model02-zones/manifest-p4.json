@@ -1,0 +1,31 @@
+{
+  "parts_per_neighborhood": 4,
+  "fine_zones": 348,
+  "coarse_zones": 87,
+  "refused_splits": [],
+  "neighborhoods_by_subzone_count": {
+    "4": 87
+  },
+  "production_bundle_sha256": "55a1ecdab2ea9b0b672e0f89332e36c69552e192a32020d44c3165860b26c64a",
+  "raw_inputs_sha256": {
+    "trips": "0753e075b177e1e5238b6f276b46fa41b3428b65ef4a46f24f84e6d6e2d6751f",
+    "availability": "86841e745aeb01ce3385bacec7cbcf5b6573fd19306a8f7230223d9f1fc10d0e"
+  },
+  "streets_sha256": "3170d9a1217200821000241e22576031fb1714acac5890f2df163e1e5a7128bd",
+  "neighborhoods_sha256": "2937d4c487d88103b989a70afdd8b91f6409b42446f5388130e9055a88e987d5",
+  "overlay_sha256": "2124d418b1e87039a0f0830c521edbbe7ecd111972604c7c690235f1050e3c28",
+  "code_sha256": "8131aa7dcfad6e66f11b6fbdc8681710f13eb1c59daf236f5e3bf08514cce728",
+  "training": "2024-06-03..2024-06-09",
+  "snapshot_audit": {
+    "street_attached_units": 1641,
+    "synthetic_spread_units": 1209
+  },
+  "requests": 13575,
+  "max_abs_km_production_vs_recomputed_service_point_distance": 1e-05,
+  "checks": [
+    "fine weekday profiles aggregate to production profiles (|d|<1e-3)",
+    "fine 10 June snapshot aggregates exactly to production initial",
+    "every request endpoint maps to a sub-zone of its production neighborhood"
+  ],
+  "rule": "Recursive bisection of each neighborhood along the principal axis of street midpoints, cut at the weighted median of training pickups+1 (June 3-9); evaluation days unused"
+}

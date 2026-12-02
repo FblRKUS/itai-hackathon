@@ -239,14 +239,13 @@ def test_verify_trace_recovers_closures_from_the_event_log_without_an_argument()
 
 @pytest.mark.skipif(not (RUNS.parent / 'trace_morning_2024-06-10_env2026_sa42_multistop.json').exists(), reason='trace not exported')
 def test_exported_sample_trace_carries_geometry_and_replays_against_its_world():
-    import gzip
+    from scripts.replay_multistop_trace import load_trace_bundle
     t = json.loads((RUNS.parent / 'trace_morning_2024-06-10_env2026_sa42_multistop.json').read_text())
     ref = t['reference']
     assert ref['bundle_sha256'] and ref['provenance']['git_revision'] and ref['provenance']['tracked_changes'] == []
     assert all(m['segments'] and m['roads'] for m in t['moves'] if m['distance_km'] > 0)
-    bundle = json.load(gzip.open(RUNS.parents[1] / 'dispatch/bundle.json.gz', 'rt'))
-    import hashlib
-    assert hashlib.sha256((RUNS.parents[1] / 'dispatch/bundle.json.gz').read_bytes()).hexdigest() == ref['bundle_sha256']
+    # Exact original SHA, or a manifest binding BOTH byte SHAs and ALL original model fields.
+    bundle = load_trace_bundle(ref)
     w = make_world(bundle, '2024-06-10', 'task', 'morning', 175, 1, 2026)
     cfg = DispatchConfig(method='sa', iterations=200, seed=42, environment_seed=2026, multistop=True)
     result = dict(metrics=t['metrics'], events=t['events'], route_sheets=t['route_sheets'], moves=t['moves'], frames=t['frames'])

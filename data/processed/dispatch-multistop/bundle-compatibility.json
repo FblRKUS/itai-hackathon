@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "original_bundle_sha256": "10e93423c6737fd9a7b5542852aa00544aa67ce1938e9b6159474c590f866b30",
+  "current_bundle_sha256": "55a1ecdab2ea9b0b672e0f89332e36c69552e192a32020d44c3165860b26c64a",
+  "original_semantic_sha256": "f5e6722bb43a378e4aff7f81b94dd88bb9a76f76abe7186792beb1115bee85a7",
+  "unchanged_fields": {
+    "dates": "f893a4f5500badf943ef88a6648968d3414e66897cc473c5824b4fb8154a0bfa",
+    "depot": "98a3ab7c340e8a033e7b37b6ef9428751581760af67bbab2b9e05d4964a8874a",
+    "distances": "defda7209318c20e65b476d94786f3df134df8fc1706dd33224b3bca506d65bc",
+    "graph": "fd48b785055b1a30f705f0ace7c72845230ecbd7522797041439b5175b1abb63",
+    "initial": "058ee0f8187fb7fccfa0fa9d9a8d45f5de5b7dc1712c52832226b2f1a25ae33e",
+    "manifest": "2a79afc3b1c39be284b830475abc68ac4ccf69febe38bebc6c293e591dca0ab7",
+    "profiles": "06643fd854d9e3ee36c3dfd17d201a6e0fb86c15b146a3879d9d03679f7ff756",
+    "requests": "5c8044b5638918dd7120137e35d9afd2bcc4802772bb40721586181e5d14fb87",
+    "zone_nodes": "94756f3721d759a87b221276a33f336ca61a3809b12ea86ab5f29f5318479c39",
+    "zones": "e5ffcfd482f6f1ec3ce54e58334e1e8be57e3d8998733953e356631bbdad6bc2"
+  },
+  "added_fields": [
+    "road_names"
+  ],
+  "rule": "All original JSON fields are identical; only road_names display labels were added. Replay reconstructs the original field set; no model fields are ignored."
+}

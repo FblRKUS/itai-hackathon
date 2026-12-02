@@ -3,54 +3,54 @@
   "method": "none",
   "optimizer_seed": 42,
   "multistop": false,
-  "runtime_ms": 31.3
+  "runtime_ms": 37.9
  },
  {
   "method": "greedy",
   "optimizer_seed": 42,
   "multistop": false,
-  "runtime_ms": 486.9
+  "runtime_ms": 669.1
  },
  {
   "method": "sa",
   "optimizer_seed": 42,
   "multistop": false,
-  "runtime_ms": 548.3
+  "runtime_ms": 738.4
  },
  {
   "method": "sa",
   "optimizer_seed": 43,
   "multistop": false,
-  "runtime_ms": 594.9
+  "runtime_ms": 781.1
  },
  {
   "method": "sa",
   "optimizer_seed": 44,
   "multistop": false,
-  "runtime_ms": 606.4
+  "runtime_ms": 826.1
  },
  {
   "method": "greedy",
   "optimizer_seed": 42,
   "multistop": true,
-  "runtime_ms": 523.5
+  "runtime_ms": 762.0
  },
  {
   "method": "sa",
   "optimizer_seed": 42,
   "multistop": true,
-  "runtime_ms": 861.9
+  "runtime_ms": 1198.9
  },
  {
   "method": "sa",
   "optimizer_seed": 43,
   "multistop": true,
-  "runtime_ms": 941.5
+  "runtime_ms": 1132.3
  },
  {
   "method": "sa",
   "optimizer_seed": 44,
   "multistop": true,
-  "runtime_ms": 923.0
+  "runtime_ms": 1160.7
  }
 ]

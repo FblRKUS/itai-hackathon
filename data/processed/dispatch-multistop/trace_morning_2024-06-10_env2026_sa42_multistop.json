@@ -1,7 +1,7 @@
 {
  "reference": {
   "bundle": "data/processed/dispatch/bundle.json.gz",
-  "bundle_sha256": "f45a506944970c752dd89aa53b614874be34e6bdb82cfc383dffc881c0b89da1",
+  "bundle_sha256": "10e93423c6737fd9a7b5542852aa00544aa67ce1938e9b6159474c590f866b30",
   "world": {
    "function": "backend.dispatch.make_world",
    "args": [
@@ -22,15 +22,17 @@
    "environment_seed": 2026
   },
   "provenance": {
-   "git_revision": "9249ec0312035cbf49f9214d4eb9f457cadca9cb",
-   "git_branch": "FblRKUS/dispatch-v2-engine",
-   "tracked_changes": [],
+   "git_revision": "ac6d1f2c78d2acf6dc97635d9a76139dbf977894",
+   "git_branch": "FblRKUS/add-hackathon-agent-guides",
+   "tracked_changes": [
+    " M docs/table.md"
+   ],
    "sha256": {
-    "backend/dispatch.py": "8ff7016efab0256284870462ebd07ffc69846451e70da3b41ce97b5155a9d949",
-    "backend/dispatch_routes.py": "4cd58761b2edb4a92efbd96aa8d0c17a1319fb74d269f882712335b4441aec98",
+    "backend/dispatch.py": "545a99f54c38ae988c29e373562f27b11c81188b9c69160be652bdf90e68cffe",
+    "backend/dispatch_routes.py": "837b161a6e0a25494beacff9ca8e74b0f32cc6276a322b3f37c35b3f3a787f9c",
     "backend/routing.py": "4837d31c6f27fd545af10f18a95909ecbb8ec7ca11e28f3f037758c6225c9398",
     "scripts/benchmark_multistop.py": "cfb4628f7c6d6f039c14413f35682ffd94255ff29dd77e2fc893817a7e9ce543",
-    "data/processed/dispatch/bundle.json.gz": "f45a506944970c752dd89aa53b614874be34e6bdb82cfc383dffc881c0b89da1"
+    "data/processed/dispatch/bundle.json.gz": "10e93423c6737fd9a7b5542852aa00544aa67ce1938e9b6159474c590f866b30"
    },
    "python": "3.14.2"
   },

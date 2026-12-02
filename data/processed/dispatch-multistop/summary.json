@@ -9,7 +9,7 @@
   "distance_km_mean": 99.66,
   "vehicle_minutes_mean": 483.3,
   "makespan_completed_mean": null,
-  "runtime_ms_mean": 597.0,
+  "runtime_ms_mean": 1149.1,
   "violations": 0
  },
  {
@@ -22,7 +22,7 @@
   "distance_km_mean": 99.82,
   "vehicle_minutes_mean": 487.0,
   "makespan_completed_mean": 176.8,
-  "runtime_ms_mean": 652.5,
+  "runtime_ms_mean": 1348.4,
   "violations": 0
  },
  {
@@ -35,7 +35,7 @@
   "distance_km_mean": 0.0,
   "vehicle_minutes_mean": 0.0,
   "makespan_completed_mean": null,
-  "runtime_ms_mean": 36.3,
+  "runtime_ms_mean": 100.5,
   "violations": 0
  },
  {
@@ -48,7 +48,7 @@
   "distance_km_mean": 98.8,
   "vehicle_minutes_mean": 477.5,
   "makespan_completed_mean": null,
-  "runtime_ms_mean": 696.1,
+  "runtime_ms_mean": 1405.7,
   "violations": 0
  },
  {
@@ -61,7 +61,7 @@
   "distance_km_mean": 97.15,
   "vehicle_minutes_mean": 477.7,
   "makespan_completed_mean": 171.3,
-  "runtime_ms_mean": 1171.8,
+  "runtime_ms_mean": 2268.2,
   "violations": 0
  },
  {
@@ -74,7 +74,7 @@
   "distance_km_mean": 156.81,
   "vehicle_minutes_mean": 536.2,
   "makespan_completed_mean": 198.3,
-  "runtime_ms_mean": 797.2,
+  "runtime_ms_mean": 1156.3,
   "violations": 0
  },
  {
@@ -87,7 +87,7 @@
   "distance_km_mean": 125.06,
   "vehicle_minutes_mean": 436.6,
   "makespan_completed_mean": 185.6,
-  "runtime_ms_mean": 782.9,
+  "runtime_ms_mean": 1118.6,
   "violations": 0
  },
  {
@@ -100,7 +100,7 @@
   "distance_km_mean": 0.0,
   "vehicle_minutes_mean": 0.0,
   "makespan_completed_mean": null,
-  "runtime_ms_mean": 45.6,
+  "runtime_ms_mean": 95.3,
   "violations": 0
  },
  {
@@ -113,7 +113,7 @@
   "distance_km_mean": 158.38,
   "vehicle_minutes_mean": 539.7,
   "makespan_completed_mean": 200.7,
-  "runtime_ms_mean": 867.9,
+  "runtime_ms_mean": 1253.6,
   "violations": 0
  },
  {
@@ -126,7 +126,7 @@
   "distance_km_mean": 112.61,
   "vehicle_minutes_mean": 399.2,
   "makespan_completed_mean": 183.5,
-  "runtime_ms_mean": 1009.9,
+  "runtime_ms_mean": 1430.3,
   "violations": 0
  },
  {
@@ -139,7 +139,7 @@
   "distance_km_mean": 182.0,
   "vehicle_minutes_mean": 784.8,
   "makespan_completed_mean": 275.7,
-  "runtime_ms_mean": 882.1,
+  "runtime_ms_mean": 1231.6,
   "violations": 0
  },
  {
@@ -152,7 +152,7 @@
   "distance_km_mean": 142.36,
   "vehicle_minutes_mean": 654.0,
   "makespan_completed_mean": 249.4,
-  "runtime_ms_mean": 819.7,
+  "runtime_ms_mean": 1321.6,
   "violations": 0
  },
  {
@@ -165,7 +165,7 @@
   "distance_km_mean": 0.0,
   "vehicle_minutes_mean": 0.0,
   "makespan_completed_mean": null,
-  "runtime_ms_mean": 46.5,
+  "runtime_ms_mean": 66.2,
   "violations": 0
  },
  {
@@ -178,7 +178,7 @@
   "distance_km_mean": 177.55,
   "vehicle_minutes_mean": 771.1,
   "makespan_completed_mean": 280.4,
-  "runtime_ms_mean": 961.6,
+  "runtime_ms_mean": 1361.4,
   "violations": 0
  },
  {
@@ -191,7 +191,7 @@
   "distance_km_mean": 125.58,
   "vehicle_minutes_mean": 597.1,
   "makespan_completed_mean": 240.6,
-  "runtime_ms_mean": 1080.3,
+  "runtime_ms_mean": 1554.0,
   "violations": 0
  },
  {
@@ -204,7 +204,7 @@
   "distance_km_mean": 171.97,
   "vehicle_minutes_mean": 588.2,
   "makespan_completed_mean": 218.3,
-  "runtime_ms_mean": 787.2,
+  "runtime_ms_mean": 1169.8,
   "violations": 0
  },
  {
@@ -217,7 +217,7 @@
   "distance_km_mean": 132.34,
   "vehicle_minutes_mean": 465.4,
   "makespan_completed_mean": 200.0,
-  "runtime_ms_mean": 769.3,
+  "runtime_ms_mean": 1089.6,
   "violations": 0
  },
  {
@@ -230,7 +230,7 @@
   "distance_km_mean": 0.0,
   "vehicle_minutes_mean": 0.0,
   "makespan_completed_mean": null,
-  "runtime_ms_mean": 51.2,
+  "runtime_ms_mean": 49.7,
   "violations": 0
  },
  {
@@ -243,7 +243,7 @@
   "distance_km_mean": 171.96,
   "vehicle_minutes_mean": 586.1,
   "makespan_completed_mean": 212.1,
-  "runtime_ms_mean": 879.2,
+  "runtime_ms_mean": 1236.8,
   "violations": 0
  },
  {
@@ -256,7 +256,7 @@
   "distance_km_mean": 120.46,
   "vehicle_minutes_mean": 429.1,
   "makespan_completed_mean": 194.4,
-  "runtime_ms_mean": 1029.4,
+  "runtime_ms_mean": 1392.9,
   "violations": 0
  }
 ]

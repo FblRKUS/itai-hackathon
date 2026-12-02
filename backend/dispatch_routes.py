@@ -225,7 +225,11 @@ def verify_edges(world, config, result, tol=1e-3, closures=None):
     m = result['metrics']
     if m['completed'] and (m['makespan_minutes'] is None or m['makespan_minutes'] > horizon + tol2):
         bad.append('completed run with a makespan after the horizon')
-    rem = sum(max(0, t - s) for t, s in zip(world.target_schedule[0][1], stock))
+    targets = world.target_schedule[0][1]       # in force at the horizon, the same rule as Sim.active_targets
+    for minute, values in world.target_schedule:
+        if minute <= horizon:
+            targets = values
+    rem = sum(max(0, t - s) for t, s in zip(targets, stock))
     if rem != m['remaining_imbalance']:
         bad.append(f'remaining_imbalance {m["remaining_imbalance"]} != replay {rem}')
     if m['completed'] != (rem == 0 and result['frames'][-1]['in_vans'] == 0):

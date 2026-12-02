@@ -43,3 +43,27 @@ def test_invalid_logged_closure_times_are_reported(trace, kind, value):
     w, cfg, result = trace
     result['events'].append(dict(kind=kind, road_id='b', minute=value))
     assert verify_trace(w, cfg, result)
+
+
+@pytest.mark.parametrize('schedule, final', [
+    ([(0, [4, 0, 0]), (60, [2, 2, 0])], [2, 2, 0]),                        # the goal changes during the run
+    ([(0, [4, 0, 0]), (60, [2, 2, 0]), (500, [0, 0, 4])], [2, 2, 0]),      # an entry after the horizon never applies
+])
+def test_imbalance_is_replayed_against_the_targets_in_force_at_the_horizon(schedule, final):
+    w = star(initial=(0, 2, 2), targets=(4, 0, 0))
+    w.target_schedule = schedule
+    cfg = DispatchConfig(vehicles=1, method='greedy')
+    result = run_dispatch(w, cfg)
+    stock = result['frames'][-1]['stock']
+    expected = sum(max(0, t - s) for t, s in zip(final, stock))
+    assert result['metrics']['remaining_imbalance'] == expected
+    assert expected != sum(max(0, t - s) for t, s in zip(schedule[0][1], stock))   # the first targets give another answer
+    assert verify_trace(w, cfg, result) == []
+    result['metrics']['remaining_imbalance'] += 1                                  # a false claim is still caught
+    assert any('remaining_imbalance' in e for e in verify_trace(w, cfg, result))
+
+
+def test_late_first_target_is_handled_like_the_engine_does(trace):
+    w, cfg, result = trace
+    w.target_schedule = [(w.horizon + 60, w.target_schedule[0][1])]     # unvalidated world: never a crash
+    assert verify_edges(w, cfg, result) == []

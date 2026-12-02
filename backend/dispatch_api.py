@@ -97,6 +97,17 @@ def bootstrap():
 
 @lru_cache(maxsize=RUN_CACHE_SIZE)
 def calculate(key):
+    # The slot is taken inside the cached function: a cached answer needs no slot, and a refusal (an exception)
+    # is never cached.
+    if not RUN_SLOTS.acquire(blocking=False):
+        raise HTTPException(429, 'Уже выполняются два расчёта. Повторите через несколько секунд.')
+    try:
+        return compute(key)
+    finally:
+        RUN_SLOTS.release()
+
+
+def compute(key):
     request = DispatchRequest.model_validate_json(key)
     bundle = load_bundle()
     world = make_world(bundle, request.date, request.mode, request.period, request.fleet_size, request.days,
@@ -146,9 +157,4 @@ def run(request: DispatchRequest):
             raise HTTPException(422, f'Неизвестная дорога {closure.road_id}.')
         if closure.minute >= horizon:
             raise HTTPException(422, 'Перекрытие начинается после горизонта опыта.')
-    if not RUN_SLOTS.acquire(blocking=False):
-        raise HTTPException(429, 'Уже выполняются два расчёта. Повторите через несколько секунд.')
-    try:
-        return Response(content=calculate(request.model_dump_json()), media_type='application/json')
-    finally:
-        RUN_SLOTS.release()
+    return Response(content=calculate(request.model_dump_json()), media_type='application/json')

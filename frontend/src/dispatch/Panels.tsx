@@ -532,7 +532,7 @@ export function ClosurePanel(p: {
         {p.events.map((e, i) => (
           <li key={i} className={`${e.kind} ${e.minute > p.currentMinute ? "future" : ""}`}>
             <time>{fmt(e.minute, 0)} мин</time>
-            <span>{humanizeEventText(e.text)}</span>
+            <span>{humanizeEventText(e.text, e.truck_id)}</span>
           </li>
         ))}
         {!p.events.length && <li className="muted">Событий пока нет.</li>}

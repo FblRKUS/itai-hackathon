@@ -249,9 +249,17 @@ describe("выбор дороги", () => {
 describe("человеческие номера фургонов", () => {
   it("API с нуля, UI с единицы", () => {
     expect(vanNo(0)).toBe(1);
-    expect(humanizeEventText("Фургон 0: маршрут пересчитан")).toBe("Фургон 1: маршрут пересчитан");
-    expect(humanizeEventText("Фургон 2: путь 3→4 недоступен; Фургон 10")).toBe("Фургон 3: путь 3→4 недоступен; Фургон 11");
+    expect(humanizeEventText("Фургон 0: маршрут пересчитан", 0)).toBe("Фургон 1: маршрут пересчитан");
+    expect(humanizeEventText("Фургон 10: путь 3→4 недоступен", 10)).toBe("Фургон 11: путь 3→4 недоступен");
+  });
+  it("не зависит от языка текста и меняет только номер фургона", () => {
+    expect(humanizeEventText("Van 0: route recalculated", 0)).toBe("Van 1: route recalculated");
+    expect(humanizeEventText("Van 2: path 2→4 unavailable", 2)).toBe("Van 3: path 2→4 unavailable");
+  });
+  it("не трогает текст без truck_id или с другим номером", () => {
     expect(humanizeEventText("Дорога r1 закрыта")).toBe("Дорога r1 закрыта");
+    expect(humanizeEventText("Самокат s012 заряжен до 100%")).toBe("Самокат s012 заряжен до 100%");
+    expect(humanizeEventText("Фургон 1: уже с единицы", 0)).toBe("Фургон 1: уже с единицы");
   });
 });
 

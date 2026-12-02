@@ -60,6 +60,14 @@ make run
 
 Открыть http://127.0.0.1:8000. Остановка — Ctrl+C. `make setup` создаёт `.venv`, устанавливает зависимости из lock-файлов и собирает интерфейс.
 
+Для запуска в Docker с готовыми данными и production-сборкой интерфейса:
+
+```sh
+docker compose up --build
+```
+
+Открыть http://127.0.0.1:8000. Проверка состояния — `/api/health`; остановка — `docker compose down`. Порт можно изменить через `PORT=8080 docker compose up --build`. Контейнер ограничен 1 CPU / 2 GiB RAM и использует один процесс.
+
 ```sh
 make test                # backend, frontend-тесты и сборка UI
 make shared-smoke        # 21 общий контрольный/представительный случай; результат в /tmp

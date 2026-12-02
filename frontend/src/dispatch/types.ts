@@ -29,7 +29,7 @@ export type RunRequest = {
   closures: Closure[];
 };
 
-export type RoadFeature = { id: string; path: Position[] };
+export type RoadFeature = { id: string; name?: string; path: Position[] };
 export type DispatchBootstrap = {
   zones: Zone[];
   dates: string[];

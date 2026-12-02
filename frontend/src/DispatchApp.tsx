@@ -58,7 +58,7 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-const SPEEDS = [15, 30, 60, 180]; // минут модели в секунду
+const SPEEDS = [1, 15, 30, 60, 180]; // минут модели в секунду
 
 export default function DispatchApp() {
   const [bootstrap, setBootstrap] = useState<DispatchBootstrap>();

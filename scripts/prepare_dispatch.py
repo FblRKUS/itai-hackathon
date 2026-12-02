@@ -173,7 +173,10 @@ def prepare():
                     depot_selection='Minimum training-demand-weighted round-trip centerline distance among zones with >=10% industrial land use',
                     depot_is_real=False, distance_units='TripDistance in meters, converted to km',
                     closed_city=True, training_dates=old['manifest']['training_dates'])
+    road_names = {str(feature['properties']['GBSID']): feature['properties'].get('STREETALL', '').strip()
+                  for feature in roads if feature['properties'].get('STREETALL')}
     data = dict(graph=dict(nodes=[list(unproject(*node[:2])) for node in nodes], edges=edges),
+                road_names=road_names,
                 zone_nodes=zone_nodes, zones=old['zones'], profiles=old['profiles'],
                 initial=old['scenarios']['2024-06-10']['initial'], distances=old['distances'],
                 requests=requests, dates=[f'2024-06-{day:02d}' for day in range(10, 15)],

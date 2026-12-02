@@ -67,8 +67,9 @@ def road_list():
     bundle = load_bundle()
     seen = {}
     for u, v, km, coords, road_id, _ in bundle['graph']['edges']:
-        seen.setdefault(road_id, [[round(x, 5), round(y, 5)] for x, y in coords])
-    return [dict(id=k, path=v) for k, v in seen.items()]
+        seen.setdefault(road_id, dict(path=[[round(x, 5), round(y, 5)] for x, y in coords]))
+    names = bundle.get('road_names', {})
+    return [dict(id=k, name=names.get(k), **v) for k, v in seen.items()]
 
 
 @lru_cache(maxsize=1)

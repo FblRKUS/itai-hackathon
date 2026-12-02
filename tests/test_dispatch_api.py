@@ -61,6 +61,28 @@ def test_run_cache_bounds_retained_minute_histories():
     assert dispatch_api.calculate.cache_info().maxsize == dispatch_api.RUN_CACHE_SIZE
 
 
+def test_large_response_negotiates_gzip_without_changing_json():
+    compressed = client.post('/api/dispatch/run', json=FAST, headers={'Accept-Encoding': 'gzip'})
+    plain = client.post('/api/dispatch/run', json=FAST, headers={'Accept-Encoding': 'identity'})
+    assert compressed.headers['content-encoding'] == 'gzip'
+    assert 'content-encoding' not in plain.headers
+    assert int(compressed.headers['content-length']) < len(plain.content) / 2
+    assert compressed.json() == plain.json()
+
+
+def test_refusal_penalty_is_configurable_and_applies_to_every_unserved_request():
+    payload = dict(date='2024-06-10', mode='operations', battery=False, iterations=20)
+    for penalty in (0, 100, 300):
+        response = client.post('/api/dispatch/run', json={**payload, 'refusal_penalty': penalty})
+        assert response.status_code == 200
+        run = response.json()
+        assert run['config']['energy_penalty'] == run['config']['empty_penalty'] == penalty
+        for result in run['results'].values():
+            m = result['metrics']
+            assert m['service_penalty'] == penalty * m['unserved']
+            assert m['objective'] == pytest.approx(m['operating_profit'] - m['service_penalty'] - m['terminal_return_cost'], abs=1e-3)
+
+
 def test_closure_requires_known_road_and_is_replayed():
     roads = client.get('/api/dispatch/bootstrap').json()['map']['roads']
     base = client.post('/api/dispatch/run', json=FAST).json()
@@ -86,6 +108,7 @@ def test_operations_mode_runs_with_batteries():
 @pytest.mark.parametrize('patch', [
     dict(unknown=1), dict(capacity=20), dict(fleet_size=100), dict(fleet_size=300), dict(vehicles=1), dict(vehicles=9),
     dict(iterations=5), dict(iterations=5000), dict(date='2024-06-15'),
+    dict(refusal_penalty=-1), dict(refusal_penalty=1001),
     dict(date='2024-06-17'), dict(date='2024-13-99'), dict(mode='weekly'), dict(period='dawn'), dict(days=4),
     dict(mode='operations', date='2024-06-14', days=2), dict(mode='operations', date='2024-06-13', days=3),
     dict(days=2), dict(battery=True), dict(seed=-1), dict(charge_minutes=1),
@@ -130,5 +153,8 @@ def test_legacy_routes_remain():
 def test_nan_and_infinity_rejected():
     for bad in ('NaN', 'Infinity'):
         r = client.post('/api/dispatch/run', content='{"date":"2024-06-10","speed_kmh":%s}' % bad,
+                        headers={'content-type': 'application/json'})
+        assert r.status_code == 422
+        r = client.post('/api/dispatch/run', content='{"date":"2024-06-10","refusal_penalty":%s}' % bad,
                         headers={'content-type': 'application/json'})
         assert r.status_code == 422

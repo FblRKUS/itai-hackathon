@@ -253,15 +253,22 @@ function simulate(method: Method, req: RunRequest, horizon: number, startHour: n
   const completed = method !== "none" && finished > 0 && finished <= horizon;
   const revenue = frames[frames.length - 1].served * 1.4;
   const van_cost = distance_km * 2 * req.van_cost_multiplier;
+  const unserved = frames[frames.length - 1].unserved;
+  const energyBlocked = operations && req.battery ? Math.min(2, unserved) : 0;
+  const maintenanceBlocked = operations && req.battery ? Math.min(1, unserved - energyBlocked) : 0;
+  const energyPenalty = (energyBlocked + maintenanceBlocked) * req.refusal_penalty;
+  const servicePenalty = unserved * req.refusal_penalty;
+  const chargingCost = operations && req.battery ? 30 : 0;
+  const returnCost = operations ? 12 * req.return_weight : 0;
   return {
     metrics: {
-      requests: 480,
+      requests: frames[frames.length - 1].served + unserved,
       served: frames[frames.length - 1].served,
-      unserved: frames[frames.length - 1].unserved,
+      unserved,
       service_rate: 0.9,
-      empty_blocked: 3,
-      maintenance_blocked: operations && req.battery ? 1 : 0,
-      energy_blocked: operations && req.battery ? 2 : 0,
+      empty_blocked: unserved - energyBlocked,
+      maintenance_blocked: maintenanceBlocked,
+      energy_blocked: energyBlocked,
       relocated: sheets.reduce((s, x) => s + x.delivered, 0),
       collected: sheets.reduce((s, x) => s + x.collected, 0),
       charged: operations && req.battery ? 40 : 0,
@@ -275,11 +282,13 @@ function simulate(method: Method, req: RunRequest, horizon: number, startHour: n
       replans,
       revenue,
       van_cost,
-      charging_cost: operations && req.battery ? 30 : 0,
-      operating_profit: revenue - van_cost,
-      energy_penalty: operations && req.battery ? 200 : 0,
-      terminal_return_cost: operations ? 12 * req.return_weight : 0,
-      objective: revenue - van_cost - remaining * 10,
+      charging_cost: chargingCost,
+      operating_profit: revenue - van_cost - chargingCost,
+      energy_penalty: energyPenalty,
+      empty_penalty: servicePenalty - energyPenalty,
+      service_penalty: servicePenalty,
+      terminal_return_cost: returnCost,
+      objective: revenue - van_cost - chargingCost - servicePenalty - returnCost,
       initial_scooters: req.fleet_size,
     },
     frames,

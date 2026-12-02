@@ -47,6 +47,7 @@ class DispatchRequest(BaseModel):
     charging_places: Annotated[int, Field(ge=1, le=40)] = 20
     charge_minutes: Annotated[float, Field(ge=60, le=480)] = 240
     van_cost_multiplier: Annotated[float, Field(ge=1, le=3)] = 1.5
+    refusal_penalty: Annotated[float, Field(ge=0, le=1000)] = 100
     return_weight: Annotated[float, Field(ge=0, le=3)] = 1.1
     return_to_depot: bool | None = None   # None: soft return on in operations, off in task
     closures: Annotated[list[Closure], Field(max_length=10)] = []
@@ -108,7 +109,8 @@ def calculate(key):
                                 environment_seed=request.environment_seed, battery=request.battery,
                                 charging_places=request.charging_places, charge_minutes=request.charge_minutes,
                                 van_cost_multiplier=request.van_cost_multiplier, return_weight=request.return_weight,
-                                return_to_depot=request.return_to_depot, frame_interval=1)
+                                return_to_depot=request.return_to_depot, frame_interval=1,
+                                energy_penalty=request.refusal_penalty, empty_penalty=request.refusal_penalty)
         started = perf_counter()
         try:
             result = run_dispatch(world, config, closures)
@@ -119,7 +121,8 @@ def calculate(key):
     payload = dict(date=request.date, mode=request.mode, period=request.period, start_hour=world.start_hour,
                 horizon=world.horizon, config={**asdict(config), 'method': 'all', 'return_to_depot': request.return_to_depot if request.return_to_depot is not None
                                               else request.mode == 'operations', 'fleet_size': request.fleet_size,
-                                              'days': request.days, 'closures': [c.model_dump() for c in request.closures]},
+                                              'days': request.days, 'refusal_penalty': request.refusal_penalty,
+                                              'closures': [c.model_dump() for c in request.closures]},
                 results=results)
     # Retain the wire representation instead of thousands of nested snapshot dictionaries.
     # Returning it directly also avoids FastAPI walking/serialising the same cached tree again.

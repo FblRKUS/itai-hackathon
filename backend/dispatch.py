@@ -64,6 +64,7 @@ class DispatchConfig:
     degradation_max: float = 0.001  # one-sided loss per completed charge cycle
     health_floor: float = 0.7
     energy_penalty: float = 100
+    empty_penalty: float = 100       # ordinary empty-zone refusals; maintenance is counted only once
     ride_base: float = 1.0
     ride_per_minute: float = 0.2
     van_km_cost: float = 2.0
@@ -91,6 +92,8 @@ class DispatchConfig:
                or not 0 < self.health_min <= self.health_max <= 1
                or self.nominal_range_km <= 0 or self.van_cost_multiplier < 0 or self.return_weight < 0
                or not math.isfinite(self.frame_interval) or self.frame_interval <= 0
+               or not math.isfinite(self.energy_penalty) or self.energy_penalty < 0
+               or not math.isfinite(self.empty_penalty) or self.empty_penalty < 0
                or self.stop_minutes < 0 or self.handling_minutes < 0 or self.decision_interval <= 0
                or not 0 <= self.degradation_max < 1 or not 0 < self.health_floor <= 1)
         if self.multistop and (self.mode != 'task' or self.battery or self.tour_pairs < 1):
@@ -1241,17 +1244,18 @@ class Sim:
         Collecting has value only for charging/redeployment demand (`need`), never for emptying a zone."""
         if forecast is None:
             return self.unit_value * (min(q, st['need']) if kind == 'collect' else q)
-        uv = self.unit_value
+        # By default every unserved customer has the same penalty, irrespective of battery cause.
+        uv = self.unit_value + (self.c.empty_penalty if self.c.mode == 'operations' else 0)
 
         def served(have, expected):
             return min(have, expected)
         if kind == 'collect':
-            return uv * min(q, st['need'])
+            return self.unit_value * min(q, st['need'])
         h = st['have']
         value = uv * (served(h[d] + q, forecast[d]) - served(h[d], forecast[d]))
         if kind == 'relocate':
             value -= uv * (served(h[s], forecast[s]) - served(h[s] - q, forecast[s]))
-        if self.c.mode == 'operations' and self.c.battery:
+        if self.c.mode == 'operations' and self.c.battery and self.c.energy_penalty != self.c.empty_penalty:
             # The final objective penalises energy/maintenance refusals as well as lost revenue.
             # Approximate their marginal reduction with the same training-only demand window.
             # Removing a flat unit is deliberately NOT credited: collect returns above.
@@ -1264,7 +1268,7 @@ class Sim:
             avoided = risk(d, h[d]) - risk(d, h[d] + q, q)
             if kind == 'relocate':
                 avoided -= risk(s, h[s] - q) - risk(s, h[s])
-            value += self.c.energy_penalty * avoided
+            value += (self.c.energy_penalty - self.c.empty_penalty) * avoided
         return value
 
     def minutes_for(self, km):
@@ -1286,11 +1290,11 @@ class Sim:
         for z in range(n):
             have[z] = sum(1 for s in self.zone_scooters[z] if s.reserved is None and self.usable(s)) + incoming[z]
         forecast = self.active_forecast(self.now)
-        if c.mode == 'operations' and c.battery and forecast is not None:
+        if c.mode == 'operations' and forecast is not None:
             # Rounding a forecast below 0.25 to zero must not erase a costly energy-service gap.
             # A scooter is indivisible; the gain still uses fractional expected demand, not ceil().
             for z in range(n):
-                if low[z] or self.maint[z]:
+                if c.empty_penalty > 0 or (c.battery and (low[z] or self.maint[z])):
                     deficit[z] = max(deficit[z], math.ceil(max(0, forecast[z] - have[z])))
         ready = sum(1 for s in self.depot_ready if s.reserved is None)
         pipeline = ready + len(self.depot_charging) + len(self.depot_wait) + sum(
@@ -1458,6 +1462,8 @@ class Sim:
         van_cost = c.van_cost_multiplier * (c.van_km_cost * distance + c.van_minute_cost * minutes)
         profit = self.revenue - van_cost - self.charging_cost
         penalty = c.energy_penalty * (self.energy_blocked + self.maintenance_blocked)
+        empty_penalty = c.empty_penalty * (self.empty_blocked - self.maintenance_blocked)
+        service_penalty = penalty + empty_penalty
         ret = 0.0
         if c.method != 'none':
             for v in self.vans:
@@ -1488,8 +1494,9 @@ class Sim:
                        remaining_imbalance=remaining, completed=completed,
                        makespan_minutes=r(makespan) if makespan is not None else None, replans=self.replans,
                        revenue=r(self.revenue), van_cost=r(van_cost), charging_cost=r(self.charging_cost),
-                       operating_profit=r(profit), energy_penalty=r(penalty), terminal_return_cost=r(ret),
-                       objective=r(profit - penalty - ret))
+                       operating_profit=r(profit), energy_penalty=r(penalty), empty_penalty=r(empty_penalty),
+                       service_penalty=r(service_penalty), terminal_return_cost=r(ret),
+                       objective=r(profit - service_penalty - ret))
         sheets = [dict(truck_id=v.id, distance_km=r(v.km), vehicle_minutes=r(v.minutes), delivered=v.delivered,
                        collected=v.collected, finished_at=r(v.finished_at) if v.finished_at is not None else None,
                        stops=v.stops) for v in self.vans]

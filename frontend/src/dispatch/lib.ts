@@ -49,6 +49,7 @@ export const DEFAULT_REQUEST: RunRequest = {
   charging_places: 20,
   charge_minutes: 240,
   van_cost_multiplier: 1.5,
+  refusal_penalty: 100,
   return_weight: 1.1,
   return_to_depot: null, // не выбрано: как у API (task — выкл., operations — вкл.)
   closures: [],

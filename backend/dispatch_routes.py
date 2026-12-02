@@ -4,6 +4,23 @@ import math
 from backend.routing import traffic_level
 
 
+def closure_errors(result, closures):
+    """Validate before reconstructing intervals or comparing edge entry times."""
+    def finite(x):
+        return type(x) in (int, float) and math.isfinite(x) and x >= 0
+
+    for c in closures or ():
+        if (not isinstance(c, dict) or not isinstance(c.get('road_id'), str)
+                or not finite(c.get('minute')) or not finite(c.get('duration'))
+                or c['duration'] <= 0 or not math.isfinite(c['minute'] + c['duration'])):
+            return ['invalid closure: road_id and finite non-negative minute / positive duration required']
+    for e in result.get('events', []):
+        if e.get('kind') in ('road_closed', 'road_opened'):
+            if not isinstance(e.get('road_id'), str) or not finite(e.get('minute')):
+                return ['invalid closure event: road_id and finite non-negative minute required']
+    return []
+
+
 def verify_trace(world, config, result, tol=1e-3, closures=None):
     """Task-mode traces only (no client rentals or batteries: stock is replayed from the stop ledger).
 
@@ -21,12 +38,16 @@ def verify_trace(world, config, result, tol=1e-3, closures=None):
     if config.mode != 'task' or config.battery or m.get('requests', 0) or world.requests or world.depot_stock:
         return ['unsupported: the checker certifies task-mode traces without clients, batteries or a depot stock']
     bad, depot = [], world.zone_nodes[world.depot]
-    ids = [x['truck_id'] for x in result['route_sheets']]
+    ids = [x.get('truck_id') for x in result['route_sheets']]
     n_trucks = len(result['frames'][-1]['trucks'])
-    if len(set(ids)) != len(ids) or any(not isinstance(i, int) or not 0 <= i < n_trucks for i in ids) or len(ids) != n_trucks:
+    if (any(type(i) is not int or not 0 <= i < n_trucks for i in ids)
+            or len(set(ids)) != len(ids) or len(ids) != n_trucks or n_trucks != config.vehicles):
         return [f'invalid truck ids in the route sheets: {ids} (frames have {n_trucks} trucks)']
-    if any(x['truck_id'] not in ids for x in result['moves']):
+    if any(type(x.get('truck_id')) is not int or x['truck_id'] not in ids for x in result['moves']):
         return ['a move belongs to an unknown truck']
+    invalid_closures = closure_errors(result, closures)
+    if invalid_closures:
+        return invalid_closures
     first = result['frames'][0]
     if first['in_vans'] or any(t['load'] for t in first['trucks']) or any(t['node'] != depot for t in first['trucks']):
         bad.append('vans do not start empty at the depot')
@@ -106,6 +127,9 @@ def closures_from_events(result):
 
 def verify_edges(world, config, result, tol=1e-3, closures=None):
     """Edge-level physical replay of a task-mode result (reads only the result, the World and the closure list)."""
+    invalid_closures = closure_errors(result, closures)
+    if invalid_closures:
+        return invalid_closures
     bad, nodes = [], world.graph['nodes']
     tol2 = max(tol, 2e-3)
     closures = list(closures or []) + closures_from_events(result)     # explicit scenario closures + logged ones

@@ -1,9 +1,11 @@
 name: CI and container release
 
 on:
-  push:
   pull_request:
-  workflow_dispatch:
+    branches: [main]
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: read

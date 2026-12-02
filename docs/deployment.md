@@ -18,7 +18,7 @@ docker compose down
 
 Build context исключает `.venv`, `node_modules`, `data/raw` и локальные служебные файлы. Runtime образ содержит production Python-зависимости, готовый `frontend/dist` и `data/processed`.
 
-GitHub Actions workflow настроен запускать Python и frontend checks, собирать образ и проверять `/`, `/api/health` и `/api/dispatch/bootstrap`. По version tag `v*` образ публикуется в GHCR.
+GitHub Actions запускает Python/frontend checks и container smoke на pull request в `main`. Обычный push в рабочую ветку ничего не запускает. Version tag `v*` запускает проверочную и релизную цепочку, после чего образ публикуется в GHCR.
 
 Доставка на сервер идёт автоматически после публикации тега: runner забирает образ из GHCR, отправляет его по SSH через `docker save | docker load`, обновляет production Compose и ждёт `healthy`. Если новый контейнер не становится здоровым, возвращается предыдущий image. Серверу не нужен GHCR pull-token. SSH secret и проверенный host key настроены; `DEPLOY_ENABLED=true`. Workflow пока локально не опубликован, поэтому удалённого CI/CD run ещё не было. Адрес/ключ не записаны в Git. Детали — в DEPLOY-02 в `docs/table.md`.
 

@@ -244,7 +244,7 @@ function MapView({
             <path
               d="M500 0H0V500"
               fill="none"
-              stroke="#dce4e7"
+              stroke="rgb(var(--map-zone-line) / 0.4)"
               strokeWidth="1"
             />
           </pattern>
@@ -254,7 +254,7 @@ function MapView({
           y="-30000"
           width="80000"
           height="80000"
-          fill="#edf2f3"
+          fill="rgb(var(--map-bg))"
         />
         <rect
           x="-30000"
@@ -272,13 +272,13 @@ function MapView({
             fill={
               showLanduse
                 ? {
-                    residential: "#e4ddc1",
-                    industrial: "#c9c4d2",
-                    institutional: "#d3c9e1",
-                    recreation: "#bdd6c6",
-                    mixed: "#d7dddf",
-                  }[zone.properties.area_based_label] || "#dfe6e5"
-                : "#e5eceb"
+                    residential: "var(--lu-residential)",
+                    industrial: "var(--lu-industrial)",
+                    institutional: "var(--lu-institutional)",
+                    recreation: "var(--lu-recreation)",
+                    mixed: "var(--lu-mixed)",
+                  }[zone.properties.area_based_label] || "rgb(var(--map-zone))"
+                : "rgb(var(--map-zone))"
             }
             onClick={() => {
               if (!dragged.current) onSelect(zone.properties.id);
@@ -289,7 +289,7 @@ function MapView({
         ))}
         <path
           d={water}
-          fill="#b4d4e0"
+          fill="rgb(var(--map-water))"
           stroke="none"
           fillRule="evenodd"
           pointerEvents="none"
@@ -297,9 +297,9 @@ function MapView({
         <path
           d={roads}
           fill="none"
-          stroke="#fff"
+          stroke="rgb(var(--map-road))"
           strokeWidth="10"
-          opacity="0.9"
+          opacity="0.1"
           pointerEvents="none"
         />
         {completed.map((move, i) => (
@@ -346,14 +346,14 @@ function MapView({
                   r={radius}
                   fill={
                     stock === 0 && deficit
-                      ? "#c7654b"
+                      ? "rgb(var(--c-danger))"
                       : deficit
-                        ? "#d2a44d"
+                        ? "rgb(var(--c-warn))"
                         : stock
-                          ? "#28536b"
-                          : "#a9b7bc"
+                          ? "rgb(var(--c-accent))"
+                          : "rgb(var(--c-fg-3))"
                   }
-                  stroke={selected === id ? "#f08953" : "#fff"}
+                  stroke={selected === id ? "rgb(var(--c-strong))" : "rgb(var(--map-bg))"}
                   strokeWidth={selected === id ? 26 : 12}
                 />
                 {stock > 0 && (
@@ -362,7 +362,7 @@ function MapView({
                     y={y}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fill="white"
+                    fill="rgb(var(--c-on-accent))"
                     fontSize={Math.max(84, radius * 0.8)}
                     fontWeight="600"
                   >
@@ -377,11 +377,11 @@ function MapView({
             transform={`translate(${project(truckPoint).join(",")})`}
             className="truck-marker"
           >
-            <circle r="160" fill="#e37842" stroke="white" strokeWidth="20" />
+            <circle r="160" fill="rgb(var(--c-accent))" stroke="rgb(var(--map-bg))" strokeWidth="20" />
             <path
               d="M-80-50H20V30H-80ZM20-20H60L85 10V30H20M-45 50h1M55 50h1"
               fill="none"
-              stroke="white"
+              stroke="rgb(var(--c-on-accent))"
               strokeWidth="20"
               strokeLinecap="round"
             />
@@ -389,7 +389,7 @@ function MapView({
         )}
       </svg>
       <div className="map-caption">
-        <span className="eyebrow">MINNEAPOLIS · MN</span>
+        <span className="eyebrow">Minneapolis · MN</span>
         <span>Уличная сеть и 87 районов</span>
       </div>
       <div className="map-controls">
@@ -470,7 +470,7 @@ function ZoneDetails({
   ] as [string, number][];
   return (
     <section className="zone-detail" aria-label="Детали района">
-      <span className="eyebrow">ВЫБРАННЫЙ РАЙОН</span>
+      <span className="eyebrow">Выбранный район</span>
       <h3>{zone.properties.name}</h3>
       <p className="muted">
         {LABELS[zone.properties.area_based_label] || "Смешанный район"}
@@ -494,15 +494,15 @@ function ZoneDetails({
         className="stock-chart"
         aria-label="График запаса выбранного района"
       >
-        <path d="M0 80H280M0 45H280M0 10H280" stroke="#e7ecee" />
+        <path d="M0 80H280M0 45H280M0 10H280" stroke="rgb(var(--c-ov) / 0.1)" />
         <path
           d={chart("targets")}
           fill="none"
-          stroke="#cf9a4c"
+          stroke="rgb(var(--c-warn))"
           strokeWidth="1.5"
           strokeDasharray="4 3"
         />
-        <path d={chart("stock")} fill="none" stroke="#28536b" strokeWidth="2" />
+        <path d={chart("stock")} fill="none" stroke="rgb(var(--c-accent))" strokeWidth="2" />
       </svg>
       <div className="chart-key">
         <span>
@@ -637,11 +637,11 @@ function App() {
           </span>
           <span>
             rebalance<span className="brand-period">.</span>
-            <small>MINNEAPOLIS DISPATCH LAB</small>
+            <small>Minneapolis dispatch lab</small>
           </span>
         </a>
         <div className="header-context">
-          <span>INTRO TO AI</span>
+          <span>Intro to AI</span>
           <b>Исторические данные · июнь 2024</b>
         </div>
         <button className="quiet-button" onClick={() => setInfo(true)}>
@@ -652,9 +652,9 @@ function App() {
       <main>
         <div className="page-heading">
           <div>
-            <p className="eyebrow">ЭКСПЕРИМЕНТ С ПЕРЕРАСПРЕДЕЛЕНИЕМ</p>
+            <p className="eyebrow">Эксперимент с перераспределением</p>
             <h1>
-              Диспетчерская самокатов<span>.</span>
+              Диспетчерская самокатов
             </h1>
             <p>Миннеаполис · 87 районов · сравнение трёх стратегий</p>
           </div>
@@ -1025,7 +1025,7 @@ function App() {
         <section className="comparison-panel" aria-label="Сравнение стратегий">
           <div className="comparison-heading">
             <div>
-              <p className="eyebrow">ОДИНАКОВЫЕ ВХОДНЫЕ ДАННЫЕ</p>
+              <p className="eyebrow">Одинаковые входные данные</p>
               <h2>Что изменило перераспределение</h2>
             </div>
             <span>{comparison?.date ?? "—"} · 07:00–22:00</span>
@@ -1095,7 +1095,7 @@ function App() {
           </p>
         </section>
         <footer>
-          <span>REBALANCE LAB / INTRODUCTION TO AI 2026</span>
+          <span>Rebalance lab · Introduction to AI 2026</span>
           <button onClick={() => setInfo(true)}>Источники и допущения</button>
         </footer>
       </main>
@@ -1116,7 +1116,7 @@ function App() {
             >
               <X size={20} />
             </button>
-            <p className="eyebrow">ИСТОЧНИКИ И МЕТОДОЛОГИЯ</p>
+            <p className="eyebrow">Источники и методология</p>
             <h2 id="modal-title">Где наблюдения, а где модель</h2>
             <p>
               Реальные поездки и утренние снимки доступности Миннеаполиса за

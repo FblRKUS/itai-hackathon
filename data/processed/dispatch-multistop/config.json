@@ -1,14 +1,16 @@
 {
  "provenance": {
-  "git_revision": "6c0cdfe36b5e89a1ae4465bb0b1d170ece14d920",
-  "git_branch": "FblRKUS/dispatch-v2-engine",
-  "tracked_changes": [],
+  "git_revision": "ac6d1f2c78d2acf6dc97635d9a76139dbf977894",
+  "git_branch": "FblRKUS/add-hackathon-agent-guides",
+  "tracked_changes": [
+   " M docs/table.md"
+  ],
   "sha256": {
-   "backend/dispatch.py": "176c4e84525d8669dc36d3a46b769224fe78b554ebef264176ef59a371c5f6e5",
-   "backend/dispatch_routes.py": "e1850b78b136ea96519b7d34b3c0ba5fe039e4d429bce86b13a9fee188a394c3",
+   "backend/dispatch.py": "545a99f54c38ae988c29e373562f27b11c81188b9c69160be652bdf90e68cffe",
+   "backend/dispatch_routes.py": "837b161a6e0a25494beacff9ca8e74b0f32cc6276a322b3f37c35b3f3a787f9c",
    "backend/routing.py": "4837d31c6f27fd545af10f18a95909ecbb8ec7ca11e28f3f037758c6225c9398",
-   "scripts/benchmark_multistop.py": "e6b73c3f62cb037f685bdd350bff0b720e42dc6f251031e82a8f30916647b19d",
-   "data/processed/dispatch/bundle.json.gz": "f45a506944970c752dd89aa53b614874be34e6bdb82cfc383dffc881c0b89da1"
+   "scripts/benchmark_multistop.py": "cfb4628f7c6d6f039c14413f35682ffd94255ff29dd77e2fc893817a7e9ce543",
+   "data/processed/dispatch/bundle.json.gz": "10e93423c6737fd9a7b5542852aa00544aa67ce1938e9b6159474c590f866b30"
   },
   "python": "3.14.2"
  },
@@ -52,7 +54,7 @@
   }
  },
  "original_baseline_reference": {
-  "commits": "652d001/6b105e4",
+  "commits": "53bcbcc/6b105e4",
   "note": "single-trip rows of the original benchmark; kept separately, never overwritten by this run; this run re-measures single-trip on the current engine"
  }
 }

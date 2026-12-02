@@ -11,7 +11,24 @@
     "excluded_duration": 160
   },
   "graph_nodes": 7912,
-  "graph_edges": 24253,
+  "graph_edges": 24252,
+  "junction_rule": {
+    "mixed_nodes": 7,
+    "kept_confirmed": 5,
+    "split_unconfirmed": 2,
+    "split_node_xy_epsg26915": [
+      [
+        476718,
+        4980005
+      ],
+      [
+        476734,
+        4980017
+      ]
+    ],
+    "cross_streets_sha256": "e9c4eeac6fd2075b4013a16678f3c162145a8f2cdc697d1c406b91cd8eae99e0",
+    "rule": "A10/A15 meets A25/A30/A40: keep if some A10/A15 segment and some A25/A30/A40 segment at that node name each other in city F_/T_XSTREET at that end (mutual); empty = unknown, local side split (conservative model assumption, not proof of grade separation)"
+  },
   "synthetic": [
     "initial individual battery state",
     "battery degradation",
@@ -33,5 +50,5 @@
     "2024-06-08",
     "2024-06-09"
   ],
-  "bundle_sha256": "f45a506944970c752dd89aa53b614874be34e6bdb82cfc383dffc881c0b89da1"
+  "bundle_sha256": "10e93423c6737fd9a7b5542852aa00544aa67ce1938e9b6159474c590f866b30"
 }

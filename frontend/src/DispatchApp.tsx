@@ -178,17 +178,17 @@ export default function DispatchApp() {
       <header className="app-header">
         <a className="brand" href="/" aria-label="Rebalance главная">
           <span className="brand-icon"><Route size={24} /></span>
-          <span>rebalance<span className="brand-period">.</span><small>MINNEAPOLIS DISPATCH LAB</small></span>
+          <span>rebalance<span className="brand-period">.</span><small>Minneapolis dispatch lab</small></span>
         </a>
-        <div className="header-context"><span>INTRO TO AI</span><b>Синтетическая симуляция на данных Миннеаполиса 2024</b></div>
+        <div className="header-context"><span>Intro to AI</span><b>Синтетическая симуляция на данных Миннеаполиса 2024</b></div>
         <a className="quiet-button dv-legacy" href="/legacy">Старый интерфейс</a>
         <button className="quiet-button dv-assume" onClick={() => setInfo(true)}><CircleHelp size={17} /><span>Допущения модели</span></button>
       </header>
       <main>
         <div className="page-heading">
           <div>
-            <p className="eyebrow">ДИСПЕТЧЕРСКАЯ ПЕРЕРАСПРЕДЕЛЕНИЯ</p>
-            <h1>Фургоны и перекрытия дорог<span>.</span></h1>
+            <p className="eyebrow">Диспетчерская перераспределения</p>
+            <h1>Фургоны и перекрытия дорог</h1>
             <p>Миннеаполис · 87 районов · none / greedy / simulated annealing на одной среде</p>
           </div>
           <div className="dv-run">
@@ -356,7 +356,7 @@ export default function DispatchApp() {
           </>
         )}
         <footer>
-          <span>REBALANCE LAB / INTRODUCTION TO AI 2026</span>
+          <span>Rebalance lab · Introduction to AI 2026</span>
           <button onClick={() => setInfo(true)}>Источники и допущения</button>
         </footer>
       </main>

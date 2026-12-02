@@ -1,0 +1,6174 @@
+{
+  "description": "SYNTHETIC sensitivity runs on the prepared Minneapolis graph; model units, not operator results.",
+  "engine": {
+    "revision": "ac6d1f2c78d2acf6dc97635d9a76139dbf977894",
+    "dirty": false,
+    "engine_sha256": "545a99f54c38ae98"
+  },
+  "command": "python scripts/dispatch_sensitivity.py --out data/processed/dispatch-sensitivity-final-10e93423",
+  "parameters": {
+    "fleet": 175,
+    "dates": [
+      "2024-06-10",
+      "2024-06-12"
+    ],
+    "task_seeds": 2,
+    "ops_seeds": 5,
+    "ops_days": 3,
+    "workers": 4,
+    "rows": 900,
+    "distinct_worlds": 26,
+    "wall_seconds": 240.8,
+    "runtime_note": "runtime_ms measured inside a parallel pool: relative, not benchmark-grade"
+  },
+  "design": {
+    "rationale": "Stratified subset to bound cost: every period (4) x two weekdays (first and third of the evaluation week) x two environment seeds for task; 3-day operations from the first weekday x five environment seeds x two target models. One-factor-at-a-time around the default, fixed before running; nothing was tuned on results. Greedy and none have no randomness; SA seeds change only the optimizer RNG, so each SA row is paired with the single greedy/none row of the same scenario and condition.",
+    "task_conditions": {
+      "base": {},
+      "iter50": {
+        "iterations": 50
+      },
+      "iter800": {
+        "iterations": 800
+      },
+      "speed15": {
+        "speed_kmh": 15
+      },
+      "speed25": {
+        "speed_kmh": 25
+      },
+      "cap15": {
+        "capacity": 15
+      },
+      "cap20": {
+        "capacity": 20
+      },
+      "veh4": {
+        "vehicles": 4
+      },
+      "veh5": {
+        "vehicles": 5
+      }
+    },
+    "task_base": {
+      "capacity": 10,
+      "vehicles": 3,
+      "speed_kmh": 20,
+      "iterations": 200,
+      "van_cost_multiplier": 1.5,
+      "penalty_per_refusal": 100
+    },
+    "sa_seeds": [
+      42,
+      43,
+      44
+    ],
+    "ops_conditions": {
+      "base": {},
+      "van0.5": {
+        "van_cost_multiplier": 0.5
+      },
+      "van3": {
+        "van_cost_multiplier": 3.0
+      },
+      "penalty50": {
+        "penalty_per_refusal": 50
+      },
+      "penalty300": {
+        "penalty_per_refusal": 300
+      },
+      "penalty1000": {
+        "penalty_per_refusal": 1000
+      }
+    },
+    "ops_base": {
+      "capacity": 10,
+      "vehicles": 3,
+      "speed_kmh": 20,
+      "iterations": 100,
+      "van_cost_multiplier": 1.5,
+      "penalty_per_refusal": 100
+    },
+    "reprice_van": [
+      0.5,
+      1.5,
+      3.0
+    ],
+    "reprice_penalty": [
+      0,
+      50,
+      100,
+      300,
+      1000
+    ],
+    "scope_note": "scope=brief_default: 3 vans x capacity 10 (our default); brief_alternative: 2-5 vans x capacity 10, allowed by the brief (Week 14 p.22), fleet 150-200; outside_brief: capacity != 10 (or vans outside 2-5) - answers \"what would bigger vans buy\", never presented as compliant."
+  },
+  "task": {
+    "base": {
+      "scope": "brief_default",
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 200,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 11,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 1.9375,
+              "std": 3.2494,
+              "min": 0,
+              "max": 10
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 153.0747,
+              "std": 35.3668,
+              "min": 93.2237,
+              "max": 217.3615
+            },
+            "makespan_minutes": {
+              "n": 11,
+              "mean": 231.668,
+              "std": 39.8057,
+              "min": 178.2169,
+              "max": 295.0616
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -549.0791,
+              "std": 120.5587,
+              "min": -760.6973,
+              "max": -347.6209
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -610.234,
+              "std": 123.409,
+              "min": -835.7127,
+              "max": -416.9543
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 35,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 1.9167,
+              "std": 3.4571,
+              "min": 0,
+              "max": 12
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 151.5607,
+              "std": 34.4084,
+              "min": 90.5123,
+              "max": 207.6407
+            },
+            "makespan_minutes": {
+              "n": 35,
+              "mean": 230.226,
+              "std": 37.436,
+              "min": 170.8313,
+              "max": 299.3441
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -543.6108,
+              "std": 117.4105,
+              "min": -736.5959,
+              "max": -337.2723
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -606.7766,
+              "std": 118.2287,
+              "min": -808.5503,
+              "max": -386.8312
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 66.4,
+          "median_ms": 57.0,
+          "max_ms": 170.4
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 1395.6,
+          "median_ms": 1491.8,
+          "max_ms": 1798.0
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1651.8,
+          "median_ms": 1685.5,
+          "max_ms": 2130.9
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.375,
+        "remaining_range_max": 2,
+        "completed_flag_disagrees": 1
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 4,
+          "first_worse": 4,
+          "ties": 40,
+          "mean_difference": -0.0208
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 23,
+          "first_worse": 23,
+          "ties": 2,
+          "mean_difference": -1.514
+        },
+        "makespan_minutes": {
+          "pairs": 32,
+          "first_better": 16,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": -5.6255
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -38.875
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 153.0747
+        }
+      },
+      "by_period": {
+        "morning": {
+          "quality": {
+            "none": {
+              "runs": 4,
+              "completed_runs": 0,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 4,
+                  "mean": 41.25,
+                  "std": 3.4187,
+                  "min": 38,
+                  "max": 47
+                },
+                "distance_km": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                },
+                "makespan_minutes": {
+                  "n": 0
+                },
+                "served": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                },
+                "energy_penalty": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                }
+              }
+            },
+            "greedy": {
+              "runs": 4,
+              "completed_runs": 0,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 4,
+                  "mean": 7.25,
+                  "std": 1.9203,
+                  "min": 5,
+                  "max": 10
+                },
+                "distance_km": {
+                  "n": 4,
+                  "mean": 99.0575,
+                  "std": 5.0056,
+                  "min": 93.2237,
+                  "max": 107.0463
+                },
+                "makespan_minutes": {
+                  "n": 0
+                },
+                "served": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 4,
+                  "mean": -369.0727,
+                  "std": 17.961,
+                  "min": -397.4648,
+                  "max": -347.6209
+                },
+                "energy_penalty": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 4,
+                  "mean": -426.7022,
+                  "std": 8.3755,
+                  "min": -439.5077,
+                  "max": -416.9543
+                }
+              }
+            },
+            "sa": {
+              "runs": 12,
+              "completed_runs": 0,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 12,
+                  "mean": 7.5833,
+                  "std": 2.2158,
+                  "min": 5,
+                  "max": 12
+                },
+                "distance_km": {
+                  "n": 12,
+                  "mean": 97.6225,
+                  "std": 4.7219,
+                  "min": 90.5123,
+                  "max": 107.0463
+                },
+                "makespan_minutes": {
+                  "n": 0
+                },
+                "served": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 12,
+                  "mean": -363.6319,
+                  "std": 17.3044,
+                  "min": -397.4648,
+                  "max": -337.2723
+                },
+                "energy_penalty": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 12,
+                  "mean": -423.6056,
+                  "std": 18.6751,
+                  "min": -451.6698,
+                  "max": -386.8312
+                }
+              }
+            }
+          },
+          "sa_vs_greedy_remaining": {
+            "pairs": 12,
+            "first_better": 1,
+            "first_worse": 3,
+            "ties": 8,
+            "mean_difference": 0.3333
+          }
+        },
+        "daytime": {
+          "quality": {
+            "none": {
+              "runs": 4,
+              "completed_runs": 0,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 4,
+                  "mean": 35.25,
+                  "std": 3.9607,
+                  "min": 32,
+                  "max": 42
+                },
+                "distance_km": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                },
+                "makespan_minutes": {
+                  "n": 0
+                },
+                "served": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                },
+                "energy_penalty": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                }
+              }
+            },
+            "greedy": {
+              "runs": 4,
+              "completed_runs": 4,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "distance_km": {
+                  "n": 4,
+                  "mean": 157.5048,
+                  "std": 11.9411,
+                  "min": 143.2334,
+                  "max": 175.3686
+                },
+                "makespan_minutes": {
+                  "n": 4,
+                  "mean": 197.2599,
+                  "std": 16.8448,
+                  "min": 178.2169,
+                  "max": 221.6578
+                },
+                "served": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 4,
+                  "mean": -553.3851,
+                  "std": 41.3419,
+                  "min": -614.4716,
+                  "max": -503.4554
+                },
+                "energy_penalty": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 4,
+                  "mean": -629.0099,
+                  "std": 49.0895,
+                  "min": -709.979,
+                  "max": -588.8294
+                }
+              }
+            },
+            "sa": {
+              "runs": 12,
+              "completed_runs": 12,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "distance_km": {
+                  "n": 12,
+                  "mean": 154.5788,
+                  "std": 9.0342,
+                  "min": 136.6164,
+                  "max": 171.5151
+                },
+                "makespan_minutes": {
+                  "n": 12,
+                  "mean": 197.6208,
+                  "std": 11.8061,
+                  "min": 170.8313,
+                  "max": 217.2732
+                },
+                "served": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 12,
+                  "mean": -543.0655,
+                  "std": 31.4324,
+                  "min": -600.8771,
+                  "max": -480.7016
+                },
+                "energy_penalty": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 12,
+                  "mean": -621.3289,
+                  "std": 34.6988,
+                  "min": -690.9371,
+                  "max": -560.6527
+                }
+              }
+            }
+          },
+          "sa_vs_greedy_remaining": {
+            "pairs": 12,
+            "first_better": 0,
+            "first_worse": 0,
+            "ties": 12,
+            "mean_difference": 0
+          }
+        },
+        "evening": {
+          "quality": {
+            "none": {
+              "runs": 4,
+              "completed_runs": 0,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 4,
+                  "mean": 38.25,
+                  "std": 2.2776,
+                  "min": 36,
+                  "max": 42
+                },
+                "distance_km": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                },
+                "makespan_minutes": {
+                  "n": 0
+                },
+                "served": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                },
+                "energy_penalty": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                }
+              }
+            },
+            "greedy": {
+              "runs": 4,
+              "completed_runs": 3,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 4,
+                  "mean": 0.5,
+                  "std": 0.866,
+                  "min": 0,
+                  "max": 2
+                },
+                "distance_km": {
+                  "n": 4,
+                  "mean": 177.9814,
+                  "std": 6.1519,
+                  "min": 167.9479,
+                  "max": 184.3154
+                },
+                "makespan_minutes": {
+                  "n": 3,
+                  "mean": 279.7812,
+                  "std": 18.8739,
+                  "min": 253.1879,
+                  "max": 295.0616
+                },
+                "served": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 4,
+                  "mean": -649.3157,
+                  "std": 21.2039,
+                  "min": -670.9242,
+                  "max": -614.6893
+                },
+                "energy_penalty": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 4,
+                  "mean": -698.6395,
+                  "std": 31.7342,
+                  "min": -730.6542,
+                  "max": -646.1281
+                }
+              }
+            },
+            "sa": {
+              "runs": 12,
+              "completed_runs": 11,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 12,
+                  "mean": 0.0833,
+                  "std": 0.2764,
+                  "min": 0,
+                  "max": 1
+                },
+                "distance_km": {
+                  "n": 12,
+                  "mean": 176.1751,
+                  "std": 16.1708,
+                  "min": 147.5287,
+                  "max": 203.0642
+                },
+                "makespan_minutes": {
+                  "n": 11,
+                  "mean": 278.2572,
+                  "std": 21.9762,
+                  "min": 232.8807,
+                  "max": 299.3441
+                },
+                "served": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 12,
+                  "mean": -643.2447,
+                  "std": 56.1228,
+                  "min": -736.5959,
+                  "max": -543.8536
+                },
+                "energy_penalty": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 12,
+                  "mean": -691.1448,
+                  "std": 61.8314,
+                  "min": -787.0728,
+                  "max": -573.2179
+                }
+              }
+            }
+          },
+          "sa_vs_greedy_remaining": {
+            "pairs": 12,
+            "first_better": 3,
+            "first_worse": 1,
+            "ties": 8,
+            "mean_difference": -0.4167
+          }
+        },
+        "night": {
+          "quality": {
+            "none": {
+              "runs": 4,
+              "completed_runs": 0,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 4,
+                  "mean": 48.5,
+                  "std": 5.6789,
+                  "min": 41,
+                  "max": 57
+                },
+                "distance_km": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                },
+                "makespan_minutes": {
+                  "n": 0
+                },
+                "served": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                },
+                "energy_penalty": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 4,
+                  "mean": 0.0,
+                  "std": 0.0,
+                  "min": 0.0,
+                  "max": 0.0
+                }
+              }
+            },
+            "greedy": {
+              "runs": 4,
+              "completed_runs": 4,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "distance_km": {
+                  "n": 4,
+                  "mean": 177.7551,
+                  "std": 25.1156,
+                  "min": 148.201,
+                  "max": 217.3615
+                },
+                "makespan_minutes": {
+                  "n": 4,
+                  "mean": 229.9911,
+                  "std": 29.7247,
+                  "min": 203.5346,
+                  "max": 277.0449
+                },
+                "served": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 4,
+                  "mean": -624.5428,
+                  "std": 86.5636,
+                  "min": -760.6973,
+                  "max": -522.3934
+                },
+                "energy_penalty": {
+                  "n": 4,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 4,
+                  "mean": -686.5842,
+                  "std": 98.746,
+                  "min": -835.7127,
+                  "max": -558.9055
+                }
+              }
+            },
+            "sa": {
+              "runs": 12,
+              "completed_runs": 12,
+              "quality": {
+                "remaining_imbalance": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "distance_km": {
+                  "n": 12,
+                  "mean": 177.8663,
+                  "std": 12.412,
+                  "min": 160.6016,
+                  "max": 207.6407
+                },
+                "makespan_minutes": {
+                  "n": 12,
+                  "mean": 218.8026,
+                  "std": 14.0407,
+                  "min": 197.6222,
+                  "max": 248.9785
+                },
+                "served": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "energy_blocked": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "operating_profit": {
+                  "n": 12,
+                  "mean": -624.5011,
+                  "std": 42.9044,
+                  "min": -726.8602,
+                  "max": -564.8757
+                },
+                "energy_penalty": {
+                  "n": 12,
+                  "mean": 0,
+                  "std": 0.0,
+                  "min": 0,
+                  "max": 0
+                },
+                "objective": {
+                  "n": 12,
+                  "mean": -691.027,
+                  "std": 50.5633,
+                  "min": -808.5503,
+                  "max": -606.8641
+                }
+              }
+            }
+          },
+          "sa_vs_greedy_remaining": {
+            "pairs": 12,
+            "first_better": 0,
+            "first_worse": 0,
+            "ties": 12,
+            "mean_difference": 0
+          }
+        }
+      }
+    },
+    "iter50": {
+      "scope": "brief_default",
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 50,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 11,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 1.9375,
+              "std": 3.2494,
+              "min": 0,
+              "max": 10
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 153.0747,
+              "std": 35.3668,
+              "min": 93.2237,
+              "max": 217.3615
+            },
+            "makespan_minutes": {
+              "n": 11,
+              "mean": 231.668,
+              "std": 39.8057,
+              "min": 178.2169,
+              "max": 295.0616
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -549.0791,
+              "std": 120.5587,
+              "min": -760.6973,
+              "max": -347.6209
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -610.234,
+              "std": 123.409,
+              "min": -835.7127,
+              "max": -416.9543
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 36,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 1.8333,
+              "std": 3.2935,
+              "min": 0,
+              "max": 10
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 151.1616,
+              "std": 34.0826,
+              "min": 92.3467,
+              "max": 209.2483
+            },
+            "makespan_minutes": {
+              "n": 36,
+              "mean": 229.4564,
+              "std": 39.3186,
+              "min": 160.6152,
+              "max": 297.3585
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -542.3555,
+              "std": 116.4251,
+              "min": -732.7066,
+              "max": -344.4156
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -603.1809,
+              "std": 116.5137,
+              "min": -810.0859,
+              "max": -390.2176
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 106.7,
+          "median_ms": 83.0,
+          "max_ms": 234.3
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 1587.9,
+          "median_ms": 1637.4,
+          "max_ms": 2148.0
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1587.3,
+          "median_ms": 1631.3,
+          "max_ms": 1913.7
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.1875,
+        "remaining_range_max": 1,
+        "completed_flag_disagrees": 0
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 5,
+          "first_worse": 3,
+          "ties": 40,
+          "mean_difference": -0.1042
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 25,
+          "first_worse": 19,
+          "ties": 4,
+          "mean_difference": -1.9131
+        },
+        "makespan_minutes": {
+          "pairs": 33,
+          "first_better": 22,
+          "first_worse": 11,
+          "ties": 0,
+          "mean_difference": -7.3251
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -38.875
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 153.0747
+        }
+      }
+    },
+    "iter800": {
+      "scope": "brief_default",
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 800,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 11,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 1.9375,
+              "std": 3.2494,
+              "min": 0,
+              "max": 10
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 153.0747,
+              "std": 35.3668,
+              "min": 93.2237,
+              "max": 217.3615
+            },
+            "makespan_minutes": {
+              "n": 11,
+              "mean": 231.668,
+              "std": 39.8057,
+              "min": 178.2169,
+              "max": 295.0616
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -549.0791,
+              "std": 120.5587,
+              "min": -760.6973,
+              "max": -347.6209
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -610.234,
+              "std": 123.409,
+              "min": -835.7127,
+              "max": -416.9543
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 33,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 2,
+              "std": 3.5237,
+              "min": 0,
+              "max": 12
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 153.3238,
+              "std": 34.1274,
+              "min": 92.5863,
+              "max": 211.7708
+            },
+            "makespan_minutes": {
+              "n": 33,
+              "mean": 228.2676,
+              "std": 32.1446,
+              "min": 172.8296,
+              "max": 298.7206
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -549.7195,
+              "std": 114.8107,
+              "min": -741.1092,
+              "max": -343.8025
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -615.3237,
+              "std": 116.1529,
+              "min": -808.1286,
+              "max": -416.8819
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 61.1,
+          "median_ms": 54.0,
+          "max_ms": 128.5
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 1190.8,
+          "median_ms": 1145.0,
+          "max_ms": 1381.3
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1650.3,
+          "median_ms": 1633.3,
+          "max_ms": 2194.2
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.4375,
+        "remaining_range_max": 2,
+        "completed_flag_disagrees": 3
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 4,
+          "first_worse": 8,
+          "ties": 36,
+          "mean_difference": 0.0625
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 20,
+          "first_worse": 28,
+          "ties": 0,
+          "mean_difference": 0.2491
+        },
+        "makespan_minutes": {
+          "pairs": 31,
+          "first_better": 15,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": -2.6776
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -38.875
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 153.0747
+        }
+      }
+    },
+    "speed15": {
+      "scope": "brief_default",
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 15,
+        "iterations": 200,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 8,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 3.3125,
+              "std": 4.606,
+              "min": 0,
+              "max": 14
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 137.7322,
+              "std": 41.3958,
+              "min": 72.1158,
+              "max": 217.3615
+            },
+            "makespan_minutes": {
+              "n": 8,
+              "mean": 277.6092,
+              "std": 37.7786,
+              "min": 234.9911,
+              "max": 361.0599
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -516.3662,
+              "std": 143.9494,
+              "min": -793.3015,
+              "max": -284.2055
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -578.8986,
+              "std": 152.861,
+              "min": -872.7104,
+              "max": -333.1371
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 24,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 3.25,
+              "std": 4.7015,
+              "min": 0,
+              "max": 16
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 138.6638,
+              "std": 40.455,
+              "min": 71.025,
+              "max": 205.1614
+            },
+            "makespan_minutes": {
+              "n": 24,
+              "mean": 276.5091,
+              "std": 24.9955,
+              "min": 243.5517,
+              "max": 335.7292
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -519.7197,
+              "std": 139.8881,
+              "min": -749.0812,
+              "max": -282.1553
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -581.9547,
+              "std": 149.0709,
+              "min": -831.0548,
+              "max": -337.2988
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 64.7,
+          "median_ms": 54.0,
+          "max_ms": 150.2
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 1061.5,
+          "median_ms": 1086.0,
+          "max_ms": 1377.4
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1148.9,
+          "median_ms": 1189.6,
+          "max_ms": 1470.4
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.5625,
+        "remaining_range_max": 3,
+        "completed_flag_disagrees": 0
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 8,
+          "first_worse": 7,
+          "ties": 33,
+          "mean_difference": -0.0625
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 21,
+          "first_worse": 26,
+          "ties": 1,
+          "mean_difference": 0.9316
+        },
+        "makespan_minutes": {
+          "pairs": 24,
+          "first_better": 9,
+          "first_worse": 15,
+          "ties": 0,
+          "mean_difference": -1.1001
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -37.5
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 137.7322
+        }
+      }
+    },
+    "speed25": {
+      "scope": "brief_default",
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 25,
+        "iterations": 200,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 12,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 1.25,
+              "std": 2.3049,
+              "min": 0,
+              "max": 7
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 160.9668,
+              "std": 31.5093,
+              "min": 114.4759,
+              "max": 221.7927
+            },
+            "makespan_minutes": {
+              "n": 12,
+              "mean": 200.575,
+              "std": 40.2544,
+              "min": 146.2735,
+              "max": 274.3912
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -561.8324,
+              "std": 106.3315,
+              "min": -781.2564,
+              "max": -410.956
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -619.8995,
+              "std": 110.1349,
+              "min": -832.2951,
+              "max": -465.8255
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 36,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 1.3125,
+              "std": 2.3993,
+              "min": 0,
+              "max": 7
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 157.0812,
+              "std": 24.5814,
+              "min": 112.0679,
+              "max": 205.8473
+            },
+            "makespan_minutes": {
+              "n": 36,
+              "mean": 193.5405,
+              "std": 34.0429,
+              "min": 138.7936,
+              "max": 252.8653
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -548.6711,
+              "std": 81.8691,
+              "min": -702.1468,
+              "max": -403.367
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -608.5161,
+              "std": 84.7463,
+              "min": -780.9745,
+              "max": -444.7773
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 76.6,
+          "median_ms": 48.4,
+          "max_ms": 191.9
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 1096.3,
+          "median_ms": 1089.5,
+          "max_ms": 1434.1
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1224.2,
+          "median_ms": 1192.0,
+          "max_ms": 1612.8
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.25,
+        "remaining_range_max": 2,
+        "completed_flag_disagrees": 0
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 2,
+          "first_worse": 4,
+          "ties": 42,
+          "mean_difference": 0.0625
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 28,
+          "first_worse": 19,
+          "ties": 1,
+          "mean_difference": -3.8856
+        },
+        "makespan_minutes": {
+          "pairs": 36,
+          "first_better": 23,
+          "first_worse": 13,
+          "ties": 0,
+          "mean_difference": -7.0344
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -39.5625
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 160.9668
+        }
+      }
+    },
+    "cap15": {
+      "scope": "outside_brief",
+      "parameters": {
+        "capacity": 15,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 200,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 11,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 1.9375,
+              "std": 3.2494,
+              "min": 0,
+              "max": 10
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 153.0747,
+              "std": 35.3668,
+              "min": 93.2237,
+              "max": 217.3615
+            },
+            "makespan_minutes": {
+              "n": 11,
+              "mean": 231.668,
+              "std": 39.8057,
+              "min": 178.2169,
+              "max": 295.0616
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -549.0791,
+              "std": 120.5587,
+              "min": -760.6973,
+              "max": -347.6209
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -610.234,
+              "std": 123.409,
+              "min": -835.7127,
+              "max": -416.9543
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 35,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 1.9167,
+              "std": 3.4571,
+              "min": 0,
+              "max": 12
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 151.5607,
+              "std": 34.4084,
+              "min": 90.5123,
+              "max": 207.6407
+            },
+            "makespan_minutes": {
+              "n": 35,
+              "mean": 230.226,
+              "std": 37.436,
+              "min": 170.8313,
+              "max": 299.3441
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -543.6108,
+              "std": 117.4105,
+              "min": -736.5959,
+              "max": -337.2723
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -606.7766,
+              "std": 118.2287,
+              "min": -808.5503,
+              "max": -386.8312
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 67.0,
+          "median_ms": 53.5,
+          "max_ms": 171.4
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 1070.5,
+          "median_ms": 1102.7,
+          "max_ms": 1381.0
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1181.4,
+          "median_ms": 1169.2,
+          "max_ms": 1712.7
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.375,
+        "remaining_range_max": 2,
+        "completed_flag_disagrees": 1
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 4,
+          "first_worse": 4,
+          "ties": 40,
+          "mean_difference": -0.0208
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 23,
+          "first_worse": 23,
+          "ties": 2,
+          "mean_difference": -1.514
+        },
+        "makespan_minutes": {
+          "pairs": 32,
+          "first_better": 16,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": -5.6255
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -38.875
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 153.0747
+        }
+      }
+    },
+    "cap20": {
+      "scope": "outside_brief",
+      "parameters": {
+        "capacity": 20,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 200,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 11,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 1.9375,
+              "std": 3.2494,
+              "min": 0,
+              "max": 10
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 153.0747,
+              "std": 35.3668,
+              "min": 93.2237,
+              "max": 217.3615
+            },
+            "makespan_minutes": {
+              "n": 11,
+              "mean": 231.668,
+              "std": 39.8057,
+              "min": 178.2169,
+              "max": 295.0616
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -549.0791,
+              "std": 120.5587,
+              "min": -760.6973,
+              "max": -347.6209
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -610.234,
+              "std": 123.409,
+              "min": -835.7127,
+              "max": -416.9543
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 35,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 1.9167,
+              "std": 3.4571,
+              "min": 0,
+              "max": 12
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 151.5607,
+              "std": 34.4084,
+              "min": 90.5123,
+              "max": 207.6407
+            },
+            "makespan_minutes": {
+              "n": 35,
+              "mean": 230.226,
+              "std": 37.436,
+              "min": 170.8313,
+              "max": 299.3441
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -543.6108,
+              "std": 117.4105,
+              "min": -736.5959,
+              "max": -337.2723
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -606.7766,
+              "std": 118.2287,
+              "min": -808.5503,
+              "max": -386.8312
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 43.8,
+          "median_ms": 41.3,
+          "max_ms": 56.7
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 1154.3,
+          "median_ms": 1145.2,
+          "max_ms": 1569.0
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1246.9,
+          "median_ms": 1264.4,
+          "max_ms": 1554.8
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.375,
+        "remaining_range_max": 2,
+        "completed_flag_disagrees": 1
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 4,
+          "first_worse": 4,
+          "ties": 40,
+          "mean_difference": -0.0208
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 23,
+          "first_worse": 23,
+          "ties": 2,
+          "mean_difference": -1.514
+        },
+        "makespan_minutes": {
+          "pairs": 32,
+          "first_better": 16,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": -5.6255
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -38.875
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 153.0747
+        }
+      }
+    },
+    "veh4": {
+      "scope": "brief_alternative",
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 4,
+        "speed_kmh": 20,
+        "iterations": 200,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 12,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 1,
+              "std": 1.8371,
+              "min": 0,
+              "max": 6
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 164.6298,
+              "std": 29.1685,
+              "min": 112.2381,
+              "max": 215.3991
+            },
+            "makespan_minutes": {
+              "n": 12,
+              "mean": 199.2021,
+              "std": 39.8443,
+              "min": 144.2114,
+              "max": 260.7093
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -592.9182,
+              "std": 102.413,
+              "min": -773.4373,
+              "max": -418.1572
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -668.6498,
+              "std": 103.2198,
+              "min": -852.5905,
+              "max": -484.4888
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 36,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 1.1042,
+              "std": 2.2196,
+              "min": 0,
+              "max": 9
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 162.292,
+              "std": 23.4826,
+              "min": 112.5982,
+              "max": 202.6088
+            },
+            "makespan_minutes": {
+              "n": 36,
+              "mean": 189.5191,
+              "std": 34.1284,
+              "min": 127.2515,
+              "max": 263.477
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -584.7195,
+              "std": 80.1667,
+              "min": -744.1677,
+              "max": -419.5845
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -661.2568,
+              "std": 84.0128,
+              "min": -799.9794,
+              "max": -482.5775
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 72.1,
+          "median_ms": 54.0,
+          "max_ms": 151.4
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 1088.0,
+          "median_ms": 1081.7,
+          "max_ms": 1332.2
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1184.2,
+          "median_ms": 1177.3,
+          "max_ms": 1706.6
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.375,
+        "remaining_range_max": 3,
+        "completed_flag_disagrees": 0
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 2,
+          "first_worse": 3,
+          "ties": 43,
+          "mean_difference": 0.1042
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 24,
+          "first_worse": 24,
+          "ties": 0,
+          "mean_difference": -2.3378
+        },
+        "makespan_minutes": {
+          "pairs": 36,
+          "first_better": 26,
+          "first_worse": 10,
+          "ties": 0,
+          "mean_difference": -9.6829
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -39.8125
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 164.6298
+        }
+      }
+    },
+    "veh5": {
+      "scope": "brief_alternative",
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 5,
+        "speed_kmh": 20,
+        "iterations": 200,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 16,
+      "quality": {
+        "none": {
+          "runs": 16,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 40.8125,
+              "std": 6.3563,
+              "min": 32,
+              "max": 57
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            }
+          }
+        },
+        "greedy": {
+          "runs": 16,
+          "completed_runs": 12,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 16,
+              "mean": 0.5625,
+              "std": 0.998,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 16,
+              "mean": 167.9547,
+              "std": 24.5208,
+              "min": 130.4285,
+              "max": 214.9516
+            },
+            "makespan_minutes": {
+              "n": 12,
+              "mean": 173.5361,
+              "std": 38.6999,
+              "min": 122.7023,
+              "max": 232.7942
+            },
+            "served": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 16,
+              "mean": -607.0068,
+              "std": 89.2858,
+              "min": -752.383,
+              "max": -472.805
+            },
+            "energy_penalty": {
+              "n": 16,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 16,
+              "mean": -702.1008,
+              "std": 88.4142,
+              "min": -878.9711,
+              "max": -541.963
+            }
+          }
+        },
+        "sa": {
+          "runs": 48,
+          "completed_runs": 36,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 48,
+              "mean": 0.5625,
+              "std": 1.0975,
+              "min": 0,
+              "max": 4
+            },
+            "distance_km": {
+              "n": 48,
+              "mean": 167.9506,
+              "std": 15.1623,
+              "min": 144.2694,
+              "max": 203.4593
+            },
+            "makespan_minutes": {
+              "n": 36,
+              "mean": 162.5964,
+              "std": 32.5013,
+              "min": 116.4477,
+              "max": 225.9133
+            },
+            "served": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "energy_blocked": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "operating_profit": {
+              "n": 48,
+              "mean": -607.2553,
+              "std": 56.3446,
+              "min": -753.5537,
+              "max": -507.0294
+            },
+            "energy_penalty": {
+              "n": 48,
+              "mean": 0,
+              "std": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "objective": {
+              "n": 48,
+              "mean": -704.8424,
+              "std": 56.6935,
+              "min": -855.6084,
+              "max": -618.78
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 16,
+          "mean_ms": 51.3,
+          "median_ms": 39.6,
+          "max_ms": 165.6
+        },
+        "greedy": {
+          "n": 16,
+          "mean_ms": 935.8,
+          "median_ms": 946.6,
+          "max_ms": 1135.3
+        },
+        "sa": {
+          "n": 48,
+          "mean_ms": 1046.3,
+          "median_ms": 1031.5,
+          "max_ms": 1575.1
+        }
+      },
+      "sa_seed_spread": {
+        "scenarios": 16,
+        "remaining_range_mean": 0.375,
+        "remaining_range_max": 2,
+        "completed_flag_disagrees": 0
+      },
+      "sa_vs_greedy": {
+        "remaining_imbalance": {
+          "pairs": 48,
+          "first_better": 4,
+          "first_worse": 4,
+          "ties": 40,
+          "mean_difference": 0
+        },
+        "distance_km": {
+          "pairs": 48,
+          "first_better": 20,
+          "first_worse": 28,
+          "ties": 0,
+          "mean_difference": -0.0041
+        },
+        "makespan_minutes": {
+          "pairs": 36,
+          "first_better": 26,
+          "first_worse": 10,
+          "ties": 0,
+          "mean_difference": -10.9397
+        }
+      },
+      "greedy_vs_none": {
+        "remaining_imbalance": {
+          "pairs": 16,
+          "first_better": 16,
+          "first_worse": 0,
+          "ties": 0,
+          "mean_difference": -40.25
+        },
+        "distance_km": {
+          "pairs": 16,
+          "first_better": 0,
+          "first_worse": 16,
+          "ties": 0,
+          "mean_difference": 167.9547
+        }
+      }
+    }
+  },
+  "operations": {
+    "forecast|base": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1.2,
+              "std": 1.1662,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1480,
+              "std": 556.4171,
+              "min": 500,
+              "max": 2200
+            },
+            "objective": {
+              "n": 5,
+              "mean": -96.2847,
+              "std": 586.6801,
+              "min": -802.49,
+              "max": 971.7667
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 1.1194,
+              "std": 2.2387,
+              "min": 0.0,
+              "max": 5.5968
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 420.8,
+              "std": 21.6647,
+              "min": 380,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 11.6,
+              "std": 4.2708,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1389.2025,
+              "std": 58.1159,
+              "min": 1310.0593,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1160,
+              "std": 427.0831,
+              "min": 500,
+              "max": 1700
+            },
+            "objective": {
+              "n": 5,
+              "mean": 229.2025,
+              "std": 456.5767,
+              "min": -356.04,
+              "max": 971.7667
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 1.1194,
+              "std": 2.2387,
+              "min": 0.0,
+              "max": 5.5968
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 420.8,
+              "std": 21.6647,
+              "min": 380,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 11.6,
+              "std": 4.2708,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1389.2025,
+              "std": 58.1159,
+              "min": 1310.0593,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1160,
+              "std": 427.0831,
+              "min": 500,
+              "max": 1700
+            },
+            "objective": {
+              "n": 5,
+              "mean": 229.2025,
+              "std": 456.5767,
+              "min": -356.04,
+              "max": 971.7667
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 136.8,
+          "median_ms": 110.0,
+          "max_ms": 185.0
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 277.6,
+          "median_ms": 264.8,
+          "max_ms": 347.0
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 321.2,
+          "median_ms": 359.6,
+          "max_ms": 390.6
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 2,
+        "mean_difference": 325.4872
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 2,
+        "mean_difference": 325.4872
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 0,
+        "ties": 5,
+        "mean_difference": 0.0
+      }
+    },
+    "forecast|van0.5": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 0.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1.2,
+              "std": 1.1662,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1480,
+              "std": 556.4171,
+              "min": 500,
+              "max": 2200
+            },
+            "objective": {
+              "n": 5,
+              "mean": -96.2847,
+              "std": 586.6801,
+              "min": -802.49,
+              "max": 971.7667
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 0.6,
+              "std": 0.8,
+              "min": 0,
+              "max": 2
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 14.6286,
+              "std": 13.6656,
+              "min": 0.0,
+              "max": 38.3463
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 423,
+              "std": 19.6469,
+              "min": 386,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 9.4,
+              "std": 5.3141,
+              "min": 3,
+              "max": 15
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1384.7623,
+              "std": 52.344,
+              "min": 1302.2793,
+              "max": 1450.3433
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 940,
+              "std": 531.4132,
+              "min": 300,
+              "max": 1500
+            },
+            "objective": {
+              "n": 5,
+              "mean": 444.7623,
+              "std": 529.8666,
+              "min": -109.6267,
+              "max": 1150.3433
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 0.6,
+              "std": 0.8,
+              "min": 0,
+              "max": 2
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 12.8395,
+              "std": 10.7091,
+              "min": 0.0,
+              "max": 29.4008
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 422.8,
+              "std": 20.024,
+              "min": 385,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 9.6,
+              "std": 5.0833,
+              "min": 3,
+              "max": 15
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1386.0234,
+              "std": 50.3807,
+              "min": 1308.5849,
+              "max": 1450.3433
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 960,
+              "std": 508.3306,
+              "min": 300,
+              "max": 1500
+            },
+            "objective": {
+              "n": 5,
+              "mean": 426.0234,
+              "std": 511.1445,
+              "min": -109.6267,
+              "max": 1150.3433
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 108.8,
+          "median_ms": 112.1,
+          "max_ms": 115.8
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 389.9,
+          "median_ms": 405.3,
+          "max_ms": 453.6
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 473.1,
+          "median_ms": 459.2,
+          "max_ms": 669.7
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 5,
+        "first_worse": 0,
+        "ties": 0,
+        "mean_difference": 541.047
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 5,
+        "first_worse": 0,
+        "ties": 0,
+        "mean_difference": 522.3081
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 1,
+        "ties": 4,
+        "mean_difference": -18.7389
+      }
+    },
+    "forecast|van3": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 3.0,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1.2,
+              "std": 1.1662,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1480,
+              "std": 556.4171,
+              "min": 500,
+              "max": 2200
+            },
+            "objective": {
+              "n": 5,
+              "mean": -96.2847,
+              "std": 586.6801,
+              "min": -802.49,
+              "max": 971.7667
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 419.8,
+              "std": 23.5576,
+              "min": 375,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 12.6,
+              "std": 4.128,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1390.1693,
+              "std": 55.4163,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1260,
+              "std": 412.7953,
+              "min": 500,
+              "max": 1700
+            },
+            "objective": {
+              "n": 5,
+              "mean": 130.1693,
+              "std": 460.0127,
+              "min": -356.04,
+              "max": 971.7667
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 419.8,
+              "std": 23.5576,
+              "min": 375,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 12.6,
+              "std": 4.128,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1390.1693,
+              "std": 55.4163,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1260,
+              "std": 412.7953,
+              "min": 500,
+              "max": 1700
+            },
+            "objective": {
+              "n": 5,
+              "mean": 130.1693,
+              "std": 460.0127,
+              "min": -356.04,
+              "max": 971.7667
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 101.1,
+          "median_ms": 101.1,
+          "max_ms": 101.6
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 285.8,
+          "median_ms": 251.4,
+          "max_ms": 455.4
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 298.8,
+          "median_ms": 285.2,
+          "max_ms": 365.7
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 2,
+        "first_worse": 0,
+        "ties": 3,
+        "mean_difference": 226.454
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 2,
+        "first_worse": 0,
+        "ties": 3,
+        "mean_difference": 226.454
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 0,
+        "ties": 5,
+        "mean_difference": 0.0
+      }
+    },
+    "forecast|penalty50": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 50
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1.2,
+              "std": 1.1662,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 740,
+              "std": 278.2086,
+              "min": 250,
+              "max": 1100
+            },
+            "objective": {
+              "n": 5,
+              "mean": 643.7153,
+              "std": 309.9474,
+              "min": 297.51,
+              "max": 1221.7667
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 1.1194,
+              "std": 2.2387,
+              "min": 0.0,
+              "max": 5.5968
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 420.8,
+              "std": 21.6647,
+              "min": 380,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 11.6,
+              "std": 4.2708,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1389.2025,
+              "std": 58.1159,
+              "min": 1310.0593,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 580,
+              "std": 213.5416,
+              "min": 250,
+              "max": 850
+            },
+            "objective": {
+              "n": 5,
+              "mean": 809.2025,
+              "std": 245.601,
+              "min": 493.96,
+              "max": 1221.7667
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 1.1194,
+              "std": 2.2387,
+              "min": 0.0,
+              "max": 5.5968
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 420.8,
+              "std": 21.6647,
+              "min": 380,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 11.6,
+              "std": 4.2708,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1389.2025,
+              "std": 58.1159,
+              "min": 1310.0593,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 580,
+              "std": 213.5416,
+              "min": 250,
+              "max": 850
+            },
+            "objective": {
+              "n": 5,
+              "mean": 809.2025,
+              "std": 245.601,
+              "min": 493.96,
+              "max": 1221.7667
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 110.4,
+          "median_ms": 102.5,
+          "max_ms": 146.4
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 269.2,
+          "median_ms": 259.3,
+          "max_ms": 323.4
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 326.1,
+          "median_ms": 308.3,
+          "max_ms": 417.3
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 2,
+        "mean_difference": 165.4872
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 2,
+        "mean_difference": 165.4872
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 0,
+        "ties": 5,
+        "mean_difference": 0.0
+      }
+    },
+    "forecast|penalty300": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 300
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1.2,
+              "std": 1.1662,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 4440,
+              "std": 1669.2513,
+              "min": 1500,
+              "max": 6600
+            },
+            "objective": {
+              "n": 5,
+              "mean": -3056.2847,
+              "std": 1698.4399,
+              "min": -5202.49,
+              "max": -28.2333
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 1.1194,
+              "std": 2.2387,
+              "min": 0.0,
+              "max": 5.5968
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 420.8,
+              "std": 21.6647,
+              "min": 380,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 11.6,
+              "std": 4.2708,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1389.2025,
+              "std": 58.1159,
+              "min": 1310.0593,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 3480,
+              "std": 1281.2494,
+              "min": 1500,
+              "max": 5100
+            },
+            "objective": {
+              "n": 5,
+              "mean": -2090.7975,
+              "std": 1308.8284,
+              "min": -3756.04,
+              "max": -28.2333
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 1.1194,
+              "std": 2.2387,
+              "min": 0.0,
+              "max": 5.5968
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 420.8,
+              "std": 21.6647,
+              "min": 380,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 11.6,
+              "std": 4.2708,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1389.2025,
+              "std": 58.1159,
+              "min": 1310.0593,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 3480,
+              "std": 1281.2494,
+              "min": 1500,
+              "max": 5100
+            },
+            "objective": {
+              "n": 5,
+              "mean": -2090.7975,
+              "std": 1308.8284,
+              "min": -3756.04,
+              "max": -28.2333
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 108.3,
+          "median_ms": 102.3,
+          "max_ms": 132.6
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 309.9,
+          "median_ms": 304.5,
+          "max_ms": 390.5
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 305.9,
+          "median_ms": 315.9,
+          "max_ms": 382.5
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 2,
+        "mean_difference": 965.4872
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 2,
+        "mean_difference": 965.4872
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 0,
+        "ties": 5,
+        "mean_difference": 0.0
+      }
+    },
+    "forecast|penalty1000": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 1000
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1.2,
+              "std": 1.1662,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 14800,
+              "std": 5564.1711,
+              "min": 5000,
+              "max": 22000
+            },
+            "objective": {
+              "n": 5,
+              "mean": -13416.2847,
+              "std": 5592.9656,
+              "min": -20602.49,
+              "max": -3528.2333
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 1.1194,
+              "std": 2.2387,
+              "min": 0.0,
+              "max": 5.5968
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 420.8,
+              "std": 21.6647,
+              "min": 380,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 11.6,
+              "std": 4.2708,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1389.2025,
+              "std": 58.1159,
+              "min": 1310.0593,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 11600,
+              "std": 4270.8313,
+              "min": 5000,
+              "max": 17000
+            },
+            "objective": {
+              "n": 5,
+              "mean": -10210.7975,
+              "std": 4297.7,
+              "min": -15656.04,
+              "max": -3528.2333
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 1,
+              "std": 1.2649,
+              "min": 0,
+              "max": 3
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 1.1194,
+              "std": 2.2387,
+              "min": 0.0,
+              "max": 5.5968
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 420.8,
+              "std": 21.6647,
+              "min": 380,
+              "max": 444
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 11.6,
+              "std": 4.2708,
+              "min": 5,
+              "max": 17
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1389.2025,
+              "std": 58.1159,
+              "min": 1310.0593,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 11600,
+              "std": 4270.8313,
+              "min": 5000,
+              "max": 17000
+            },
+            "objective": {
+              "n": 5,
+              "mean": -10210.7975,
+              "std": 4297.7,
+              "min": -15656.04,
+              "max": -3528.2333
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 121.9,
+          "median_ms": 101.1,
+          "max_ms": 193.0
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 278.3,
+          "median_ms": 262.5,
+          "max_ms": 355.9
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 334.5,
+          "median_ms": 353.5,
+          "max_ms": 458.3
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 2,
+        "mean_difference": 3205.4872
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 2,
+        "mean_difference": 3205.4872
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 0,
+        "ties": 5,
+        "mean_difference": 0.0
+      }
+    },
+    "fleet|base": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 95.4,
+              "std": 6.1514,
+              "min": 87,
+              "max": 103
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1480,
+              "std": 556.4171,
+              "min": 500,
+              "max": 2200
+            },
+            "objective": {
+              "n": 5,
+              "mean": -96.2847,
+              "std": 586.6801,
+              "min": -802.49,
+              "max": 971.7667
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 48,
+              "std": 6.229,
+              "min": 38,
+              "max": 55
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 364.2359,
+              "std": 22.1753,
+              "min": 334.9866,
+              "max": 393.736
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 435.4,
+              "std": 25.1921,
+              "min": 389,
+              "max": 458
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 3.2,
+              "std": 1.7205,
+              "min": 1,
+              "max": 6
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 87.9019,
+              "std": 101.2899,
+              "min": -81.5296,
+              "max": 195.6219
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 320,
+              "std": 172.0465,
+              "min": 100,
+              "max": 600
+            },
+            "objective": {
+              "n": 5,
+              "mean": -232.0981,
+              "std": 207.2486,
+              "min": -445.5509,
+              "max": 42.7
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 45.6,
+              "std": 5.4259,
+              "min": 39,
+              "max": 53
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 391.4845,
+              "std": 44.1567,
+              "min": 343.8722,
+              "max": 445.63
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 436.2,
+              "std": 24.5471,
+              "min": 389,
+              "max": 453
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 3.6,
+              "std": 3.4409,
+              "min": 0,
+              "max": 10
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 6.4523,
+              "std": 178.6122,
+              "min": -292.4774,
+              "max": 174.1421
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 360,
+              "std": 344.093,
+              "min": 0,
+              "max": 1000
+            },
+            "objective": {
+              "n": 5,
+              "mean": -353.5477,
+              "std": 246.0084,
+              "min": -825.8579,
+              "max": -107.9887
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 110.7,
+          "median_ms": 109.2,
+          "max_ms": 128.8
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 1519.1,
+          "median_ms": 1593.5,
+          "max_ms": 1644.1
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 2734.6,
+          "median_ms": 2680.7,
+          "max_ms": 3007.3
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 2,
+        "first_worse": 3,
+        "ties": 0,
+        "mean_difference": -135.8134
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 1,
+        "first_worse": 4,
+        "ties": 0,
+        "mean_difference": -257.263
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 2,
+        "ties": 0,
+        "mean_difference": -121.4496
+      }
+    },
+    "fleet|van0.5": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 0.5,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 95.4,
+              "std": 6.1514,
+              "min": 87,
+              "max": 103
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1480,
+              "std": 556.4171,
+              "min": 500,
+              "max": 2200
+            },
+            "objective": {
+              "n": 5,
+              "mean": -96.2847,
+              "std": 586.6801,
+              "min": -802.49,
+              "max": 971.7667
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 10.6,
+              "std": 1.7436,
+              "min": 8,
+              "max": 13
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 2672.341,
+              "std": 83.0495,
+              "min": 2531.0395,
+              "max": 2773.0024
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 447.2,
+              "std": 24.7095,
+              "min": 399,
+              "max": 465
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 0.6,
+              "std": 0.8,
+              "min": 0,
+              "max": 2
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": -1732.1442,
+              "std": 46.9954,
+              "min": -1785.4402,
+              "max": -1673.1931
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 140,
+              "std": 120.0,
+              "min": 0,
+              "max": 300
+            },
+            "objective": {
+              "n": 5,
+              "mean": -1884.619,
+              "std": 127.5945,
+              "min": -2000.3951,
+              "max": -1691.5042
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 10,
+              "std": 1.0954,
+              "min": 9,
+              "max": 12
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 2730.6863,
+              "std": 28.3455,
+              "min": 2683.2751,
+              "max": 2761.1165
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 448.2,
+              "std": 26.2404,
+              "min": 397,
+              "max": 469
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 1.2,
+              "std": 0.9798,
+              "min": 0,
+              "max": 3
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": -1799.2173,
+              "std": 44.3782,
+              "min": -1862.3263,
+              "max": -1733.4826
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 160,
+              "std": 120.0,
+              "min": 100,
+              "max": 400
+            },
+            "objective": {
+              "n": 5,
+              "mean": -1966.8747,
+              "std": 139.9765,
+              "min": -2231.1945,
+              "max": -1835.9298
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 115.7,
+          "median_ms": 115.9,
+          "max_ms": 137.7
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 6411.5,
+          "median_ms": 6554.3,
+          "max_ms": 6751.4
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 9214.6,
+          "median_ms": 9215.9,
+          "max_ms": 9396.6
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 5,
+        "ties": 0,
+        "mean_difference": -1788.3343
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 5,
+        "ties": 0,
+        "mean_difference": -1870.59
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 2,
+        "first_worse": 3,
+        "ties": 0,
+        "mean_difference": -82.2557
+      }
+    },
+    "fleet|van3": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 3.0,
+        "penalty_per_refusal": 100
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 95.4,
+              "std": 6.1514,
+              "min": 87,
+              "max": 103
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1480,
+              "std": 556.4171,
+              "min": 500,
+              "max": 2200
+            },
+            "objective": {
+              "n": 5,
+              "mean": -96.2847,
+              "std": 586.6801,
+              "min": -802.49,
+              "max": 971.7667
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 61.2,
+              "std": 4.7497,
+              "min": 53,
+              "max": 66
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 77.1127,
+              "std": 10.373,
+              "min": 59.3553,
+              "max": 89.8612
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 429.6,
+              "std": 22.1775,
+              "min": 388,
+              "max": 452
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 5,
+              "std": 4.6904,
+              "min": 1,
+              "max": 14
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 838.0198,
+              "std": 98.0622,
+              "min": 697.4049,
+              "max": 976.2576
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 500,
+              "std": 469.0416,
+              "min": 100,
+              "max": 1400
+            },
+            "objective": {
+              "n": 5,
+              "mean": 338.0198,
+              "std": 528.169,
+              "min": -702.5951,
+              "max": 713.806
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 60.2,
+              "std": 3.1875,
+              "min": 56,
+              "max": 64
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 89.9835,
+              "std": 10.7955,
+              "min": 76.7268,
+              "max": 109.01
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 428.4,
+              "std": 21.9691,
+              "min": 388,
+              "max": 453
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 5.6,
+              "std": 4.8,
+              "min": 1,
+              "max": 14
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 737.066,
+              "std": 91.0435,
+              "min": 555.827,
+              "max": 798.6083
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 560,
+              "std": 480.0,
+              "min": 100,
+              "max": 1400
+            },
+            "objective": {
+              "n": 5,
+              "mean": 177.066,
+              "std": 562.6217,
+              "min": -844.173,
+              "max": 698.6083
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 119.7,
+          "median_ms": 104.3,
+          "max_ms": 171.5
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 753.8,
+          "median_ms": 770.2,
+          "max_ms": 856.0
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 1272.5,
+          "median_ms": 1279.2,
+          "max_ms": 1473.5
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 2,
+        "ties": 0,
+        "mean_difference": 434.3045
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 2,
+        "ties": 0,
+        "mean_difference": 273.3507
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 5,
+        "ties": 0,
+        "mean_difference": -160.9538
+      }
+    },
+    "fleet|penalty50": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 50
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 95.4,
+              "std": 6.1514,
+              "min": 87,
+              "max": 103
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 740,
+              "std": 278.2086,
+              "min": 250,
+              "max": 1100
+            },
+            "objective": {
+              "n": 5,
+              "mean": 643.7153,
+              "std": 309.9474,
+              "min": 297.51,
+              "max": 1221.7667
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 48,
+              "std": 6.229,
+              "min": 38,
+              "max": 55
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 364.2359,
+              "std": 22.1753,
+              "min": 334.9866,
+              "max": 393.736
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 435.4,
+              "std": 25.1921,
+              "min": 389,
+              "max": 458
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 3.2,
+              "std": 1.7205,
+              "min": 1,
+              "max": 6
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 87.9019,
+              "std": 101.2899,
+              "min": -81.5296,
+              "max": 195.6219
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 160,
+              "std": 86.0233,
+              "min": 50,
+              "max": 300
+            },
+            "objective": {
+              "n": 5,
+              "mean": -72.0981,
+              "std": 138.585,
+              "min": -231.5296,
+              "max": 95.6219
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 45.6,
+              "std": 5.4259,
+              "min": 39,
+              "max": 53
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 391.4845,
+              "std": 44.1567,
+              "min": 343.8722,
+              "max": 445.63
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 436.2,
+              "std": 24.5471,
+              "min": 389,
+              "max": 453
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 3.6,
+              "std": 3.4409,
+              "min": 0,
+              "max": 10
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 6.4523,
+              "std": 178.6122,
+              "min": -292.4774,
+              "max": 174.1421
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 180,
+              "std": 172.0465,
+              "min": 0,
+              "max": 500
+            },
+            "objective": {
+              "n": 5,
+              "mean": -173.5477,
+              "std": 128.8846,
+              "min": -325.8579,
+              "max": -7.9887
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 113.2,
+          "median_ms": 100.4,
+          "max_ms": 156.5
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 1424.4,
+          "median_ms": 1467.8,
+          "max_ms": 1486.3
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 2711.8,
+          "median_ms": 2700.2,
+          "max_ms": 2925.1
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 5,
+        "ties": 0,
+        "mean_difference": -715.8134
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 0,
+        "first_worse": 5,
+        "ties": 0,
+        "mean_difference": -817.263
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 1,
+        "first_worse": 4,
+        "ties": 0,
+        "mean_difference": -101.4496
+      }
+    },
+    "fleet|penalty300": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 300
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 95.4,
+              "std": 6.1514,
+              "min": 87,
+              "max": 103
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 4440,
+              "std": 1669.2513,
+              "min": 1500,
+              "max": 6600
+            },
+            "objective": {
+              "n": 5,
+              "mean": -3056.2847,
+              "std": 1698.4399,
+              "min": -5202.49,
+              "max": -28.2333
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 48,
+              "std": 6.229,
+              "min": 38,
+              "max": 55
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 364.2359,
+              "std": 22.1753,
+              "min": 334.9866,
+              "max": 393.736
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 435.4,
+              "std": 25.1921,
+              "min": 389,
+              "max": 458
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 3.2,
+              "std": 1.7205,
+              "min": 1,
+              "max": 6
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 87.9019,
+              "std": 101.2899,
+              "min": -81.5296,
+              "max": 195.6219
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 960,
+              "std": 516.1395,
+              "min": 300,
+              "max": 1800
+            },
+            "objective": {
+              "n": 5,
+              "mean": -872.0981,
+              "std": 534.7304,
+              "min": -1645.5509,
+              "max": -157.3
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 45.6,
+              "std": 5.4259,
+              "min": 39,
+              "max": 53
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 391.4845,
+              "std": 44.1567,
+              "min": 343.8722,
+              "max": 445.63
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 436.2,
+              "std": 24.5471,
+              "min": 389,
+              "max": 453
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 3.6,
+              "std": 3.4409,
+              "min": 0,
+              "max": 10
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 6.4523,
+              "std": 178.6122,
+              "min": -292.4774,
+              "max": 174.1421
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 1080,
+              "std": 1032.279,
+              "min": 0,
+              "max": 3000
+            },
+            "objective": {
+              "n": 5,
+              "mean": -1073.5477,
+              "std": 910.0307,
+              "min": -2825.8579,
+              "max": -292.4774
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 114.3,
+          "median_ms": 103.0,
+          "max_ms": 153.2
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 1481.6,
+          "median_ms": 1479.6,
+          "max_ms": 1600.1
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 2660.1,
+          "median_ms": 2761.0,
+          "max_ms": 2859.0
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 4,
+        "first_worse": 1,
+        "ties": 0,
+        "mean_difference": 2184.1866
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 4,
+        "first_worse": 1,
+        "ties": 0,
+        "mean_difference": 1982.737
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 2,
+        "ties": 0,
+        "mean_difference": -201.4496
+      }
+    },
+    "fleet|penalty1000": {
+      "parameters": {
+        "capacity": 10,
+        "vehicles": 3,
+        "speed_kmh": 20,
+        "iterations": 100,
+        "van_cost_multiplier": 1.5,
+        "penalty_per_refusal": 1000
+      },
+      "scenarios": 5,
+      "quality": {
+        "none": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 95.4,
+              "std": 6.1514,
+              "min": 87,
+              "max": 103
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 417.6,
+              "std": 21.6942,
+              "min": 375,
+              "max": 434
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 14.8,
+              "std": 5.5642,
+              "min": 5,
+              "max": 22
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 1383.7153,
+              "std": 52.3569,
+              "min": 1319.0933,
+              "max": 1471.7667
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 14800,
+              "std": 5564.1711,
+              "min": 5000,
+              "max": 22000
+            },
+            "objective": {
+              "n": 5,
+              "mean": -13416.2847,
+              "std": 5592.9656,
+              "min": -20602.49,
+              "max": -3528.2333
+            }
+          }
+        },
+        "greedy": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 48,
+              "std": 6.229,
+              "min": 38,
+              "max": 55
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 364.2359,
+              "std": 22.1753,
+              "min": 334.9866,
+              "max": 393.736
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 435.4,
+              "std": 25.1921,
+              "min": 389,
+              "max": 458
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 3.2,
+              "std": 1.7205,
+              "min": 1,
+              "max": 6
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 87.9019,
+              "std": 101.2899,
+              "min": -81.5296,
+              "max": 195.6219
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 3200,
+              "std": 1720.4651,
+              "min": 1000,
+              "max": 6000
+            },
+            "objective": {
+              "n": 5,
+              "mean": -3112.0981,
+              "std": 1732.3923,
+              "min": -5845.5509,
+              "max": -857.3
+            }
+          }
+        },
+        "sa": {
+          "runs": 5,
+          "completed_runs": 0,
+          "quality": {
+            "remaining_imbalance": {
+              "n": 5,
+              "mean": 45.6,
+              "std": 5.4259,
+              "min": 39,
+              "max": 53
+            },
+            "distance_km": {
+              "n": 5,
+              "mean": 391.4845,
+              "std": 44.1567,
+              "min": 343.8722,
+              "max": 445.63
+            },
+            "makespan_minutes": {
+              "n": 0
+            },
+            "served": {
+              "n": 5,
+              "mean": 436.2,
+              "std": 24.5471,
+              "min": 389,
+              "max": 453
+            },
+            "energy_blocked": {
+              "n": 5,
+              "mean": 3.6,
+              "std": 3.4409,
+              "min": 0,
+              "max": 10
+            },
+            "operating_profit": {
+              "n": 5,
+              "mean": 6.4523,
+              "std": 178.6122,
+              "min": -292.4774,
+              "max": 174.1421
+            },
+            "energy_penalty": {
+              "n": 5,
+              "mean": 3600,
+              "std": 3440.9301,
+              "min": 0,
+              "max": 10000
+            },
+            "objective": {
+              "n": 5,
+              "mean": -3593.5477,
+              "std": 3312.715,
+              "min": -9825.8579,
+              "max": -292.4774
+            }
+          }
+        }
+      },
+      "runtime": {
+        "none": {
+          "n": 5,
+          "mean_ms": 130.8,
+          "median_ms": 105.7,
+          "max_ms": 204.8
+        },
+        "greedy": {
+          "n": 5,
+          "mean_ms": 1434.5,
+          "median_ms": 1413.5,
+          "max_ms": 1565.5
+        },
+        "sa": {
+          "n": 5,
+          "mean_ms": 2725.0,
+          "median_ms": 2761.4,
+          "max_ms": 2919.2
+        }
+      },
+      "greedy_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 4,
+        "first_worse": 1,
+        "ties": 0,
+        "mean_difference": 10304.1866
+      },
+      "sa_vs_none_objective": {
+        "pairs": 5,
+        "first_better": 5,
+        "first_worse": 0,
+        "ties": 0,
+        "mean_difference": 9822.737
+      },
+      "sa_vs_greedy_objective": {
+        "pairs": 5,
+        "first_better": 3,
+        "first_worse": 2,
+        "ties": 0,
+        "mean_difference": -481.4496
+      }
+    }
+  },
+  "reprice_fixed_trajectories": {
+    "forecast|van0.5|pen0": {
+      "none": 1383.72,
+      "greedy": 1392.49,
+      "sa": 1392.49,
+      "greedy_minus_none": 8.77,
+      "sa_minus_none": 8.77
+    },
+    "forecast|van0.5|pen50": {
+      "none": 643.72,
+      "greedy": 812.49,
+      "sa": 812.49,
+      "greedy_minus_none": 168.77,
+      "sa_minus_none": 168.77
+    },
+    "forecast|van0.5|pen100": {
+      "none": -96.28,
+      "greedy": 232.49,
+      "sa": 232.49,
+      "greedy_minus_none": 328.77,
+      "sa_minus_none": 328.77
+    },
+    "forecast|van0.5|pen300": {
+      "none": -3056.28,
+      "greedy": -2087.51,
+      "sa": -2087.51,
+      "greedy_minus_none": 968.77,
+      "sa_minus_none": 968.77
+    },
+    "forecast|van0.5|pen1000": {
+      "none": -13416.28,
+      "greedy": -10207.51,
+      "sa": -10207.51,
+      "greedy_minus_none": 3208.77,
+      "sa_minus_none": 3208.77
+    },
+    "forecast|van1.5|pen0": {
+      "none": 1383.72,
+      "greedy": 1389.2,
+      "sa": 1389.2,
+      "greedy_minus_none": 5.48,
+      "sa_minus_none": 5.48
+    },
+    "forecast|van1.5|pen50": {
+      "none": 643.72,
+      "greedy": 809.2,
+      "sa": 809.2,
+      "greedy_minus_none": 165.48,
+      "sa_minus_none": 165.48
+    },
+    "forecast|van1.5|pen100": {
+      "none": -96.28,
+      "greedy": 229.2,
+      "sa": 229.2,
+      "greedy_minus_none": 325.48,
+      "sa_minus_none": 325.48
+    },
+    "forecast|van1.5|pen300": {
+      "none": -3056.28,
+      "greedy": -2090.8,
+      "sa": -2090.8,
+      "greedy_minus_none": 965.48,
+      "sa_minus_none": 965.48
+    },
+    "forecast|van1.5|pen1000": {
+      "none": -13416.28,
+      "greedy": -10210.8,
+      "sa": -10210.8,
+      "greedy_minus_none": 3205.48,
+      "sa_minus_none": 3205.48
+    },
+    "forecast|van3.0|pen0": {
+      "none": 1383.72,
+      "greedy": 1384.28,
+      "sa": 1384.28,
+      "greedy_minus_none": 0.56,
+      "sa_minus_none": 0.56
+    },
+    "forecast|van3.0|pen50": {
+      "none": 643.72,
+      "greedy": 804.28,
+      "sa": 804.28,
+      "greedy_minus_none": 160.56,
+      "sa_minus_none": 160.56
+    },
+    "forecast|van3.0|pen100": {
+      "none": -96.28,
+      "greedy": 224.28,
+      "sa": 224.28,
+      "greedy_minus_none": 320.56,
+      "sa_minus_none": 320.56
+    },
+    "forecast|van3.0|pen300": {
+      "none": -3056.28,
+      "greedy": -2095.72,
+      "sa": -2095.72,
+      "greedy_minus_none": 960.56,
+      "sa_minus_none": 960.56
+    },
+    "forecast|van3.0|pen1000": {
+      "none": -13416.28,
+      "greedy": -10215.72,
+      "sa": -10215.72,
+      "greedy_minus_none": 3200.56,
+      "sa_minus_none": 3200.56
+    },
+    "fleet|van0.5|pen0": {
+      "none": 1383.72,
+      "greedy": 985.98,
+      "sa": 966.55,
+      "greedy_minus_none": -397.74,
+      "sa_minus_none": -417.17
+    },
+    "fleet|van0.5|pen50": {
+      "none": 643.72,
+      "greedy": 825.98,
+      "sa": 786.55,
+      "greedy_minus_none": 182.26,
+      "sa_minus_none": 142.83
+    },
+    "fleet|van0.5|pen100": {
+      "none": -96.28,
+      "greedy": 665.98,
+      "sa": 606.55,
+      "greedy_minus_none": 762.26,
+      "sa_minus_none": 702.83
+    },
+    "fleet|van0.5|pen300": {
+      "none": -3056.28,
+      "greedy": 25.98,
+      "sa": -113.45,
+      "greedy_minus_none": 3082.26,
+      "sa_minus_none": 2942.83
+    },
+    "fleet|van0.5|pen1000": {
+      "none": -13416.28,
+      "greedy": -2214.02,
+      "sa": -2633.45,
+      "greedy_minus_none": 11202.26,
+      "sa_minus_none": 10782.83
+    },
+    "fleet|van1.5|pen0": {
+      "none": 1383.72,
+      "greedy": 87.9,
+      "sa": 6.45,
+      "greedy_minus_none": -1295.82,
+      "sa_minus_none": -1377.27
+    },
+    "fleet|van1.5|pen50": {
+      "none": 643.72,
+      "greedy": -72.1,
+      "sa": -173.55,
+      "greedy_minus_none": -715.82,
+      "sa_minus_none": -817.27
+    },
+    "fleet|van1.5|pen100": {
+      "none": -96.28,
+      "greedy": -232.1,
+      "sa": -353.55,
+      "greedy_minus_none": -135.82,
+      "sa_minus_none": -257.27
+    },
+    "fleet|van1.5|pen300": {
+      "none": -3056.28,
+      "greedy": -872.1,
+      "sa": -1073.55,
+      "greedy_minus_none": 2184.18,
+      "sa_minus_none": 1982.73
+    },
+    "fleet|van1.5|pen1000": {
+      "none": -13416.28,
+      "greedy": -3112.1,
+      "sa": -3593.55,
+      "greedy_minus_none": 10304.18,
+      "sa_minus_none": 9822.73
+    },
+    "fleet|van3.0|pen0": {
+      "none": 1383.72,
+      "greedy": -1259.22,
+      "sa": -1433.69,
+      "greedy_minus_none": -2642.94,
+      "sa_minus_none": -2817.41
+    },
+    "fleet|van3.0|pen50": {
+      "none": 643.72,
+      "greedy": -1419.22,
+      "sa": -1613.69,
+      "greedy_minus_none": -2062.94,
+      "sa_minus_none": -2257.41
+    },
+    "fleet|van3.0|pen100": {
+      "none": -96.28,
+      "greedy": -1579.22,
+      "sa": -1793.69,
+      "greedy_minus_none": -1482.94,
+      "sa_minus_none": -1697.41
+    },
+    "fleet|van3.0|pen300": {
+      "none": -3056.28,
+      "greedy": -2219.22,
+      "sa": -2513.69,
+      "greedy_minus_none": 837.06,
+      "sa_minus_none": 542.59
+    },
+    "fleet|van3.0|pen1000": {
+      "none": -13416.28,
+      "greedy": -4459.22,
+      "sa": -5033.69,
+      "greedy_minus_none": 8957.06,
+      "sa_minus_none": 8382.59
+    }
+  },
+  "violations_total": 0
+}

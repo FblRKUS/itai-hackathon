@@ -80,7 +80,11 @@ def calculate(date, capacity, speed_kmh, fleet_fraction, iterations, seed):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "dataset_present": (DATA / "bundle.json.gz").exists()}
+    return {
+        "status": "ok",
+        "dataset_present": (DATA / "bundle.json.gz").exists(),
+        "dispatch_dataset_present": (ROOT / "data/processed/dispatch/bundle.json.gz").exists(),
+    }
 
 
 @app.get("/api/bootstrap")

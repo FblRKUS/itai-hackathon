@@ -47,7 +47,7 @@ OPS_CONDITIONS = {
 REPRICE_VAN = (0.5, 1.5, 3.0)
 REPRICE_PENALTY = (0, 50, 100, 300, 1000)
 QUALITY = ['remaining_imbalance', 'distance_km', 'makespan_minutes', 'served', 'energy_blocked', 'operating_profit',
-           'energy_penalty', 'objective']
+           'energy_penalty', 'service_penalty', 'objective']
 HIGHER_BETTER = ('served', 'operating_profit', 'objective')
 DESIGN = dict(
     rationale='Stratified subset to bound cost: every period (4) x two weekdays (first and third of the evaluation '
@@ -85,7 +85,7 @@ def job(spec):
                                 seed=seed if seed is not None else 42, environment_seed=env, capacity=p['capacity'],
                                 vehicles=p['vehicles'], speed_kmh=p['speed_kmh'],
                                 van_cost_multiplier=p['van_cost_multiplier'],
-                                energy_penalty=p['penalty_per_refusal'])
+                                energy_penalty=p['penalty_per_refusal'], empty_penalty=p['penalty_per_refusal'])
         started = perf_counter()
         result = run_dispatch(world, config)
         runtime = (perf_counter() - started) * 1000
@@ -144,7 +144,7 @@ def method_block(rows):
     for m in bd.METHODS:
         part = [r for r in rows if r['method'] == m]
         out[m] = dict(runs=len(part), completed_runs=sum(1 for r in part if r['completed']),
-                      quality={k: stats([r[k] for r in part]) for k in QUALITY})
+                      quality={k: stats([r.get(k) for r in part]) for k in QUALITY})
     return out
 
 
@@ -172,7 +172,8 @@ def seed_spread(rows):
 def reprice(row, van, penalty, base_van=OPS_BASE['van_cost_multiplier']):
     """Objective of a FIXED trajectory under other rates: van cost and terminal return scale with the multiplier."""
     scale = van / base_van
-    blocked = row['energy_blocked'] + row['maintenance_blocked']
+    # New rows use the uniform refusal objective; old archives retain their original energy-only protocol.
+    blocked = row['unserved'] if 'service_penalty' in row else row['energy_blocked'] + row['maintenance_blocked']
     return (row['revenue'] - row['van_cost'] * scale - row['charging_cost'] - penalty * blocked
             - row['terminal_return_cost'] * scale)
 

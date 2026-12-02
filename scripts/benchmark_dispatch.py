@@ -23,7 +23,7 @@ PERIODS = ("morning", "daytime", "evening", "night")
 METHODS = ('none', 'greedy', 'sa')
 KEYS = ['remaining_imbalance', 'completed', 'makespan_minutes', 'distance_km', 'vehicle_minutes', 'relocated',
         'collected', 'deployed', 'charged', 'served', 'unserved', 'empty_blocked', 'energy_blocked', 'maintenance_blocked',
-        'service_rate', 'revenue', 'van_cost', 'charging_cost', 'operating_profit', 'energy_penalty',
+        'service_rate', 'revenue', 'van_cost', 'charging_cost', 'operating_profit', 'energy_penalty', 'empty_penalty', 'service_penalty',
         'terminal_return_cost', 'objective', 'replans', 'constraint_violations']
 _bundle = None
 
@@ -59,7 +59,7 @@ def summarize(rows):
         part = [r for r in rows if r['method'] == method]
         entry = dict(runs=len(part))
         for key in KEYS + ['runtime_ms']:
-            values = [r[key] for r in part if isinstance(r[key], (int, float)) and r[key] is not None]
+            values = [r[key] for r in part if isinstance(r.get(key), (int, float)) and r[key] is not None]
             if values:
                 entry[key] = dict(mean=round(mean(values), 4), std=round(pstdev(values), 4),
                                   min=min(values), max=max(values))

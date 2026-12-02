@@ -23,6 +23,7 @@ export type RunRequest = {
   charging_places: number;
   charge_minutes: number;
   van_cost_multiplier: number;
+  refusal_penalty: number;
   return_weight: number;
   /** Мягкий возврат в депо. null — выбор пользователя не сделан: по умолчанию API (task — выкл., operations — вкл.). */
   return_to_depot: boolean | null;
@@ -122,6 +123,8 @@ export type DMetrics = {
   charging_cost: number;
   operating_profit: number;
   energy_penalty: number;
+  empty_penalty?: number;
+  service_penalty?: number;
   terminal_return_cost: number;
   objective: number;
   initial_scooters?: number;

@@ -33,6 +33,10 @@
 
 Параметры зарядки/тарифы/износ синтетические и подписываются в UI. Прибыль не заменяет makespan обязательной задачи. В task показывать остаток дисбаланса; в operations — обслуживание/энергию/экономику, не выдавать постоянный текущий дефицит за завершённую статическую задачу.
 
+`refusal_penalty` (0–1000, default 100) задаёт одинаковый штраф за любую необслуженную заявку в operations: обычную пустоту, энергию или maintenance. В конфигурации ответа он также присутствует явно; Python-коэффициенты `energy_penalty`/`empty_penalty` равны выбранному значению. В метриках новые `empty_penalty` и `service_penalty`; общий штраф — сумма энергетической компоненты и обычной пустоты без maintenance-дублирования, то есть `refusal_penalty × unserved`. `objective = operating_profit − service_penalty − terminal_return_cost`. При нуле штрафы отключены. Прежние клиенты без нового поля получают default 100.
+
+Ответы больше 1000 байт поддерживают gzip при `Accept-Encoding: gzip`, с `Vary: Accept-Encoding`. После распаковки JSON тот же; браузер выполняет распаковку автоматически. Без согласования сжатия возвращается обычный JSON. Кеш хранит не более 4 готовых несжатых JSON-ответов, не объектные деревья результатов; сжатие — отдельный транспортный слой.
+
 ## Данные
 
 `data/processed/dispatch/bundle.json.gz`, рецепт `scripts/prepare_dispatch.py`: graph `{nodes: [lon,lat][], edges: [u,v,km,coords,road_id,sensitivity][]}`, `zone_nodes`, `zones`, `profiles`, `initial` (исторические веса по районам), `distances`, `requests: [id,minute_from_June10_07,duration_minutes,origin,destination,km][]`, `dates`, `depot`, `manifest`. Замкнутый городской сценарий исключает неизвестные/trail-концы явно. Самокаты/заявки масштабируются к 175; исходные агрегаты — не траектории идентифицируемых самокатов.

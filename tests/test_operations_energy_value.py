@@ -11,7 +11,7 @@ def scenario(penalty=100, expected=0.6, maintenance=False):
     w = forecast_world([0, expected], stock=(1, 1), targets=(0, 0))
     w.start_hour = 10
     cfg = DispatchConfig(mode='operations', battery=True, method='greedy', vehicles=1,
-                         energy_penalty=penalty, soc_min=1, soc_max=1, health_min=1,
+                         energy_penalty=penalty, empty_penalty=0, soc_min=1, soc_max=1, health_min=1,
                          return_weight=1)
     sim = Sim(w, cfg, [])
     if maintenance:

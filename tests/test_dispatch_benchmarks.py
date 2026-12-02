@@ -137,7 +137,7 @@ def test_reprice_reproduces_engine_objective_for_fixed_trajectory_under_other_ra
     assert base['relocated'] + base['deployed'] > 0 and base['van_cost'] > 0 and base['terminal_return_cost'] > 0
     assert ds.reprice(base, 1.5, 100) == pytest.approx(base['objective'], abs=1e-3)
     for van, pen in ((3.0, 100), (0.5, 300), (1.5, 0)):
-        again = demo_row(DispatchConfig(**kw, van_cost_multiplier=van, energy_penalty=pen))
+        again = demo_row(DispatchConfig(**kw, van_cost_multiplier=van, energy_penalty=pen, empty_penalty=pen))
         assert again['distance_km'] == base['distance_km']             # the trajectory really is unchanged
         assert ds.reprice(base, van, pen) == pytest.approx(again['objective'], abs=1e-2)
     assert ds.reprice(base, 3.0, 100) != pytest.approx(base['objective'], abs=1)

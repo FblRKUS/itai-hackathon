@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.dispatch_api import router as dispatch_router
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/processed/experiment"
 RUN_SLOTS = threading.BoundedSemaphore(2)
 app = FastAPI(title="Minneapolis Dispatch", version="0.1.0")
+app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=3)
 app.include_router(dispatch_router)
 
 

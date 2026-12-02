@@ -71,7 +71,15 @@ export default function MapView(p: Props) {
   );
 
   const zoom = (factor: number, cx = 0.5, cy = 0.5) =>
-    setView(([x, y, w, h]) => [x + w * cx * (1 - factor), y + h * cy * (1 - factor), w * factor, h * factor]);
+    setView(([x, y, w, h]) => {
+      const boundedFactor = Math.min(factor, base[2] / w, base[3] / h);
+      return [
+        x + w * cx * (1 - boundedFactor),
+        y + h * cy * (1 - boundedFactor),
+        w * boundedFactor,
+        h * boundedFactor,
+      ];
+    });
   // Колесо мыши: нужен неpassive-обработчик, чтобы страница не прокручивалась.
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;

@@ -181,7 +181,6 @@ export default function DispatchApp() {
           <span>rebalance<span className="brand-period">.</span><small>Minneapolis dispatch lab</small></span>
         </a>
         <div className="header-context"><span>Intro to AI</span><b>Синтетическая симуляция на данных Миннеаполиса 2024</b></div>
-        <a className="quiet-button dv-legacy" href="/legacy">Старый интерфейс</a>
         <button className="quiet-button dv-assume" onClick={() => setInfo(true)}><CircleHelp size={17} /><span>Допущения модели</span></button>
       </header>
       <main>

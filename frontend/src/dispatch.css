@@ -1,8 +1,6 @@
 /* Диспетчер. Подключается после styles.css и берёт те же токены (--c-*, --r-*, --map-*, --van-*). */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dv-app .header-context { gap: 12px; }
-.dv-app .dv-legacy { margin-left: auto; font-size: 12px; }
-.dv-app .dv-legacy:hover { text-decoration: underline; text-underline-offset: 3px; }
 .dv-app .dv-assume { margin-left: 0; }
 .dv-run { display: flex; align-items: center; gap: 16px; }
 .dv-applied { padding: 12px 20px; font-size: 12px; line-height: 1.6; color: rgb(var(--c-fg-2)); background: rgb(var(--c-island)); border-radius: var(--r-ctl); }
@@ -138,7 +136,6 @@
   .dv-app .time-labels span:not(:first-child):not(:last-child) { display: none; }
 }
 @media (max-width: 550px) {
-  .dv-app .dv-legacy { display: none; }
   .dv-pair { grid-template-columns: 1fr; gap: 0; }
   .dv-metrics { grid-template-columns: 1fr 1fr; }
   .dv-heading-tools { justify-content: flex-start; }

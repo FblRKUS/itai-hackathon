@@ -3,7 +3,7 @@ import type { Geometry, Position, Zone } from "../types";
 export type { Position, Zone };
 export type Method = "none" | "greedy" | "sa";
 export type Mode = "task" | "operations";
-export type Period = "morning" | "daytime" | "evening" | "night";
+export type Period = "full_day" | "morning" | "daytime" | "evening" | "night";
 
 export type Closure = { road_id: string; minute: number; duration: number };
 
@@ -29,7 +29,7 @@ export type RunRequest = {
   closures: Closure[];
 };
 
-export type RoadFeature = { id: string; path: Position[] };
+export type RoadFeature = { id: string; name?: string; path: Position[] };
 export type DispatchBootstrap = {
   zones: Zone[];
   dates: string[];

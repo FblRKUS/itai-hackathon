@@ -18,12 +18,14 @@ export const DEFAULT_CLOSURE_MINUTES = 120;
 export const TRUCK_COLORS = ["var(--van-1)", "var(--van-2)", "var(--van-3)", "var(--van-4)", "var(--van-5)"];
 
 export const PERIOD_START: Record<Period, number> = {
+  full_day: 7,
   morning: 7,
   daytime: 10,
   evening: 17,
   night: 22,
 };
 export const PERIOD_LABEL: Record<Period, string> = {
+  full_day: "Полный день 07:00–07:00 (+1 день)",
   morning: "Утро 07:00–10:00",
   daytime: "День 10:00–17:00",
   evening: "Вечер 17:00–22:00",

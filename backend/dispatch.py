@@ -1487,13 +1487,18 @@ def run_dispatch(world, config, closures=None):
 
 
 # ---- scenario construction from the prepared bundle ---------------------------------
-PERIODS = {'morning': (7, 10), 'daytime': (10, 17), 'evening': (17, 22), 'night': (22, 7)}
+PERIODS = {'full_day': (7, 31), 'morning': (7, 10), 'daytime': (10, 17), 'evening': (17, 22), 'night': (22, 7)}
 NEXT = {'morning': 'daytime', 'daytime': 'evening', 'evening': 'night', 'night': 'morning'}
 RESERVE = 15  # fully charged depot units, part of the fleet
 
 
+def period_hours(start, end):
+    span = end - start
+    return span if span > 0 else span % 24
+
+
 def hours(start, end):
-    return [h % 24 for h in range(start, start + (end - start) % 24)]
+    return [h % 24 for h in range(start, start + period_hours(start, end))]
 
 
 def weights(bundle, kind, clock_hours):
@@ -1513,17 +1518,27 @@ def make_world(bundle, date, mode='task', period='morning', fleet_size=175, days
                 depot=bundle['depot'])
     if mode == 'task':
         start, end = PERIODS[period]
-        span = (end - start) % 24
-        following = NEXT[period]
-        nxt = hours(PERIODS[following][0], PERIODS[following][1])
+        span = period_hours(start, end)
         rng = random.Random(f'{environment_seed}:{date}:{period}:stock')
         zones = list(range(len(bundle['zone_nodes'])))
-        returns = weights(bundle, 'returns', hours(start, end))
+        returns = weights(bundle, 'returns', hours(start, start + 3) if period == 'full_day' else hours(start, end))
         initial = [0] * len(zones)
         for z in rng.choices(zones, weights=returns, k=fleet_size):
             initial[z] += 1
-        targets = largest_remainder(weights(bundle, 'pickups', nxt), fleet_size)
-        return World(initial=initial, target_schedule=[(0, targets)], horizon=span * 60, start_hour=start,
+        if period == 'full_day':
+            target_schedule = []
+            offset = 0
+            for slot in ('morning', 'daytime', 'evening', 'night'):
+                following = NEXT[slot]
+                nxt = hours(*PERIODS[following])
+                target_schedule.append((offset, largest_remainder(weights(bundle, 'pickups', nxt), fleet_size)))
+                offset += period_hours(*PERIODS[slot]) * 60
+        else:
+            following = NEXT[period]
+            nxt = hours(*PERIODS[following])
+            targets = largest_remainder(weights(bundle, 'pickups', nxt), fleet_size)
+            target_schedule = [(0, targets)]
+        return World(initial=initial, target_schedule=target_schedule, horizon=span * 60, start_hour=start,
                      requests=[], **base)
     city = fleet_size - reserve
     initial = largest_remainder(bundle['initial'], city)

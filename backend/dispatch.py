@@ -1251,6 +1251,20 @@ class Sim:
         value = uv * (served(h[d] + q, forecast[d]) - served(h[d], forecast[d]))
         if kind == 'relocate':
             value -= uv * (served(h[s], forecast[s]) - served(h[s] - q, forecast[s]))
+        if self.c.mode == 'operations' and self.c.battery:
+            # The final objective penalises energy/maintenance refusals as well as lost revenue.
+            # Approximate their marginal reduction with the same training-only demand window.
+            # Removing a flat unit is deliberately NOT credited: collect returns above.
+            maintenance = st.get('maintenance', self.maint)
+
+            def risk(z, available, replacements=0):
+                energy_limited = st['low'][z] > 0 or maintenance[z] > replacements
+                return max(0.0, forecast[z] - max(0, available)) if energy_limited else 0.0
+
+            avoided = risk(d, h[d]) - risk(d, h[d] + q, q)
+            if kind == 'relocate':
+                avoided -= risk(s, h[s] - q) - risk(s, h[s])
+            value += self.c.energy_penalty * avoided
         return value
 
     def minutes_for(self, km):
@@ -1272,6 +1286,12 @@ class Sim:
         for z in range(n):
             have[z] = sum(1 for s in self.zone_scooters[z] if s.reserved is None and self.usable(s)) + incoming[z]
         forecast = self.active_forecast(self.now)
+        if c.mode == 'operations' and c.battery and forecast is not None:
+            # Rounding a forecast below 0.25 to zero must not erase a costly energy-service gap.
+            # A scooter is indivisible; the gain still uses fractional expected demand, not ceil().
+            for z in range(n):
+                if low[z] or self.maint[z]:
+                    deficit[z] = max(deficit[z], math.ceil(max(0, forecast[z] - have[z])))
         ready = sum(1 for s in self.depot_ready if s.reserved is None)
         pipeline = ready + len(self.depot_charging) + len(self.depot_wait) + sum(
             v.job['qty'] for v in self.vans if v.job and v.job['kind'] == 'collect')
@@ -1296,7 +1316,8 @@ class Sim:
                     if self.now + self.minutes_for(dist[s_][depot]) + charge + back <= self.w.horizon:
                         pairs.append(('collect', s_, depot))
         pairs = [p for p in pairs if dist[p[1]][p[2]] is not None]
-        state = dict(surplus=surplus, deficit=deficit, low=low, ready=ready, need=need)
+        state = dict(surplus=surplus, deficit=deficit, low=low, ready=ready, need=need,
+                     maintenance=list(self.maint))
         vans = {v.id: v for v in idle}
 
         def room(kind, s, d, st):
@@ -1316,6 +1337,9 @@ class Sim:
             else:
                 st['low'][s] -= q
                 st['need'] = max(0, st['need'] - q)
+                st['maintenance'][s] += q
+            if kind != 'collect':
+                st['maintenance'][d] = max(0, st['maintenance'][d] - q)
 
         def terminal(zone):
             km = dist[zone][depot]
@@ -1326,7 +1350,7 @@ class Sim:
 
         def decode(order):
             st = dict(surplus=list(surplus), deficit=list(deficit), low=list(low), ready=ready, need=need,
-                      have=list(have))
+                      have=list(have), maintenance=list(self.maint))
             free = {v: 0.0 for v in vans}
             pos = {v: vans[v].zone for v in vans}
             count = {v: 0 for v in vans}
@@ -1351,6 +1375,9 @@ class Sim:
                 finish, v, km, work = best
                 cost = c.van_cost_multiplier * (c.van_km_cost * km + c.van_minute_cost * work)
                 net = self.gain(kind, s, d, q, st, forecast) - cost
+                if c.mode == 'operations':
+                    # Use the complete marginal score before rejecting/accepting the job.
+                    net -= terminal(d) - terminal(pos[v])
                 if net <= 0:           # uneconomic job: leave it out (empty plan stays possible)
                     continue
                 take(kind, s, d, q, st)
@@ -1364,8 +1391,6 @@ class Sim:
                 score += net
             if c.mode == 'task':
                 score -= c.makespan_weight * max(free.values())
-            else:   # terminal-return delta: ending farther from the depot raises the soft return cost
-                score -= sum(terminal(pos[v]) - terminal(vans[v].zone) for v in vans)
             return plan, score
 
         anchor = idle[0].zone

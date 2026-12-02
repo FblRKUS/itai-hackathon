@@ -358,7 +358,7 @@ export default function DispatchApp() {
         {!run && !busy && !error && bootstrap && <p className="dv-empty dv-card">Результатов пока нет. Нажмите «Рассчитать сценарий» в панели «Эксперимент».</p>}
         {run && result && bootstrap && (
           <>
-            <RouteSheets result={result} bootstrap={bootstrap} startHour={sh} minute={now} />
+            <RouteSheets result={result} bootstrap={bootstrap} startHour={sh} minute={now} mode={run.mode} method={method} />
             <Comparison run={run} method={method} setMethod={setMethod} stale={stale} />
           </>
         )}

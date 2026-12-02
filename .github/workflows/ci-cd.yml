@@ -47,7 +47,25 @@ jobs:
         run: |
           docker run --detach --name telescopefish-ci -p 127.0.0.1:8000:8000 telescopefish:ci
           trap 'docker logs telescopefish-ci; docker rm -f telescopefish-ci' EXIT
-          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/api/health
+          attempt=0
+          status=starting
+          while [ "$attempt" -lt 60 ]; do
+            status="$(docker inspect --format '{{.State.Health.Status}}' telescopefish-ci)"
+            if [ "$status" = healthy ]; then
+              break
+            fi
+            if [ "$status" = unhealthy ]; then
+              echo 'Container healthcheck reported unhealthy' >&2
+              exit 1
+            fi
+            attempt=$((attempt + 1))
+            sleep 2
+          done
+          if [ "$status" != healthy ]; then
+            echo 'Container did not become healthy within 120 seconds' >&2
+            exit 1
+          fi
+          curl --fail http://127.0.0.1:8000/api/health
           curl --fail http://127.0.0.1:8000/api/dispatch/bootstrap > /dev/null
           curl --fail http://127.0.0.1:8000/ > /dev/null
 

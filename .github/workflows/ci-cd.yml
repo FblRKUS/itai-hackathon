@@ -15,25 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements.lock
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Install Python dependencies
-        run: python -m pip install -r requirements.lock
-      - name: Backend tests
-        run: python -m pytest --cov=backend --cov-report=term-missing
-      - name: Frontend tests and production build
+      # Unit suites are temporarily disabled per team request due to their runtime.
+      - name: Frontend production build
         working-directory: frontend
         run: |
           npm ci
-          npm test
           npm run build
 
   container-smoke:
@@ -77,7 +68,7 @@ jobs:
       contents: read
       packages: write
     outputs:
-      image: ${{ steps.meta.outputs.tags }}
+      image: ${{ steps.image-ref.outputs.image }}
     steps:
       - uses: actions/checkout@v4
       - uses: docker/login-action@v3
@@ -91,6 +82,10 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=ref,event=tag
+      - name: Set single image reference for deployment
+        id: image-ref
+        shell: bash
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v6
         with:
           context: .

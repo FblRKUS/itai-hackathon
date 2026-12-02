@@ -22,11 +22,9 @@
    "environment_seed": 2026
   },
   "provenance": {
-   "git_revision": "ac6d1f2c78d2acf6dc97635d9a76139dbf977894",
-   "git_branch": "FblRKUS/add-hackathon-agent-guides",
-   "tracked_changes": [
-    " M docs/table.md"
-   ],
+   "git_revision": "da8046dda02be8646c80b0b7be0761a5f4c85329",
+   "git_branch": "fblrkus/telescopefish-docker-cicd",
+   "tracked_changes": [],
    "sha256": {
     "backend/dispatch.py": "545a99f54c38ae988c29e373562f27b11c81188b9c69160be652bdf90e68cffe",
     "backend/dispatch_routes.py": "837b161a6e0a25494beacff9ca8e74b0f32cc6276a322b3f37c35b3f3a787f9c",

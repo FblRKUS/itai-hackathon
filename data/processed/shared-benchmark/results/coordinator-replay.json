@@ -1,33 +1,111 @@
 {
-  "source_revision": "68cb16aa3fcc81416d9d11be6f07edcbd86dc7ff",
-  "archive_sha256": "7dd6c9f8ff074483a3a477e8caa593c422783af6204f1bae64c200c528e63d7d",
-  "evaluator_sha256": "20aafab6e95d3930856facebdc01c571ba0c60bfcc03573743e2cca2ec432e09",
-  "original_cases_identical": 1000,
-  "replayed_solutions": 5000,
-  "explicit_primary_solutions": 4000,
-  "metric_differences": 0,
-  "methods": {
-    "none": {
-      "valid": 1000,
-      "complete": 1
-    },
-    "greedy": {
-      "valid": 1000,
-      "complete": 1000
-    },
-    "sa": {
-      "valid": 1000,
-      "complete": 1000
-    },
-    "official_greedy_adapted": {
-      "valid": 1000,
-      "complete": 1000
-    },
-    "official_greedy_auto": {
-      "valid": 1000,
-      "complete": 1000
-    }
+ "source_revision": "d78e86195e17d19f5b6f71389bd047f3fee47843",
+ "checked_at": "2026-12-02T13:53:26.338154+00:00",
+ "archive_sha256": "7dd6c9f8ff074483a3a477e8caa593c422783af6204f1bae64c200c528e63d7d",
+ "evaluator_sha256": "20aafab6e95d3930856facebdc01c571ba0c60bfcc03573743e2cca2ec432e09",
+ "evaluator_source": "original ZIP bytes",
+ "original_cases_identical": 1000,
+ "normalized_case_hashes_verified": 1000,
+ "replayed_solutions": 5000,
+ "explicit_primary_solutions": 4000,
+ "explicit_stops_checked": 107170,
+ "metric_differences": 0,
+ "methods": {
+  "none": {
+   "valid": 1000,
+   "complete": 1
   },
-  "wall_seconds": 4.36,
-  "note": "Coordinator replayed saved solutions using evaluator bytes from the downloaded original ZIP, without running our planners."
+  "greedy": {
+   "valid": 1000,
+   "complete": 1000
+  },
+  "sa": {
+   "valid": 1000,
+   "complete": 1000
+  },
+  "official_greedy_adapted": {
+   "valid": 1000,
+   "complete": 1000
+  },
+  "official_greedy_auto": {
+   "valid": 1000,
+   "complete": 1000
+  }
+ },
+ "csv_sha256": "57eb7d4dc513d78f0da3e3ea3617fcb2081f5aab8ba5b53efcdc78b88a0ea72a",
+ "solutions_sha256": "43f4a394b036695d1ce25ee9831cd5bf96e1e8bd23474b4c014dc6a861ea9af2",
+ "representative_cases": 21,
+ "representative_solutions_and_metrics": 63,
+ "stale_representative_files": 0,
+ "wall_seconds": 5.717599875002634,
+ "previous_run_comparison": {
+  "previous_csv_sha256": "62d7e01054ebc18c2d2ee96fb42e22d508a5a09f028ea53696efd4cb242f2607",
+  "matched_rows": 5000,
+  "non_runtime_fields": [
+   "case_id",
+   "difficulty",
+   "period",
+   "method",
+   "routing_mode",
+   "seed",
+   "status",
+   "complete",
+   "unmet_target",
+   "target_coverage",
+   "distance_km",
+   "makespan_minutes",
+   "vehicle_minutes",
+   "reroute_count",
+   "deadline_minutes",
+   "lb_distance_km",
+   "selected",
+   "sa_proposals",
+   "sa_accepted",
+   "sa_best_updates",
+   "notes"
+  ],
+  "different_rows": 0,
+  "examples": []
+ },
+ "makespan_counterexamples_sa_vs_greedy": {
+  "count": 103,
+  "examples": [
+   {
+    "case_id": "hard_evening_s41",
+    "sa_distance_km": 148.05999999999997,
+    "greedy_distance_km": 157.32000000000002,
+    "sa_makespan_minutes": 177.97,
+    "greedy_makespan_minutes": 109.42000000000002
+   },
+   {
+    "case_id": "hard_morning_s93",
+    "sa_distance_km": 136.02999999999997,
+    "greedy_distance_km": 141.51,
+    "sa_makespan_minutes": 168.94,
+    "greedy_makespan_minutes": 132.78
+   },
+   {
+    "case_id": "hard_evening_s56",
+    "sa_distance_km": 114.6,
+    "greedy_distance_km": 120.95999999999998,
+    "sa_makespan_minutes": 120.44000000000004,
+    "greedy_makespan_minutes": 86.50999999999999
+   },
+   {
+    "case_id": "hard_night_s67",
+    "sa_distance_km": 150.23,
+    "greedy_distance_km": 169.12999999999997,
+    "sa_makespan_minutes": 125.58999999999996,
+    "greedy_makespan_minutes": 94.94
+   },
+   {
+    "case_id": "hard_daytime_s33",
+    "sa_distance_km": 125.77,
+    "greedy_distance_km": 154.98000000000002,
+    "sa_makespan_minutes": 103.14999999999999,
+    "greedy_makespan_minutes": 79.07999999999998
+   }
+  ]
+ },
+ "note": "Повторная оценка сохранённых решений исходным evaluator из ZIP; не независимый аудит алгоритма и не повторный запуск планировщиков. Runtime сравнивается отдельно от качества."
 }

@@ -10,14 +10,14 @@
   "sa_seed": 2026,
   "sa_iterations": 150,
   "sa_moves_per_iteration": 10,
-  "workers": 4,
+  "workers": 2,
   "smoke": false,
   "cases_source": "default pack",
   "cases": 1000,
   "objective": "lexicographic: complete/unmet, then distance_km, then makespan_minutes"
  },
  "provenance": {
-  "git_commit": "a08bf012858a4995760b211d36111b717636eb6b",
+  "git_commit": "d78e86195e17d19f5b6f71389bd047f3fee47843",
   "git_dirty_code": false,
   "source_archive_sha256": "7dd6c9f8ff074483a3a477e8caa593c422783af6204f1bae64c200c528e63d7d",
   "rules_sha256": "52026633e62d9f617e93577156daa4ea9b5dd2962076df2305ca862f2dbbe1ef",
@@ -39,7 +39,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 77.71239999999999,
    "mean_makespan_min_complete": 75.83916,
-   "mean_solve_ms": 6.451274447259493
+   "mean_solve_ms": 6.507372397289146
   },
   "greedy/edge": {
    "cases": 9,
@@ -49,7 +49,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 2.9555555555555557,
    "mean_makespan_min_complete": 5.333333333333333,
-   "mean_solve_ms": 0.04020822234451771
+   "mean_solve_ms": 0.03789356237070428
   },
   "greedy/easy": {
    "cases": 331,
@@ -59,7 +59,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 16.662537764350454,
    "mean_makespan_min_complete": 27.975558912386706,
-   "mean_solve_ms": 0.22611490364982734
+   "mean_solve_ms": 0.18745597562361566
   },
   "greedy/medium": {
    "cases": 330,
@@ -69,7 +69,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 57.535696969696964,
    "mean_makespan_min_complete": 67.83263636363637,
-   "mean_solve_ms": 1.7181051489332635
+   "mean_solve_ms": 1.6761513102348105
   },
   "greedy/hard": {
    "cases": 330,
@@ -79,7 +79,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 161.1627878787879,
    "mean_makespan_min_complete": 133.77721212121213,
-   "mean_solve_ms": 17.60331466970401
+   "mean_solve_ms": 17.854101499754258
   },
   "none/all": {
    "cases": 1000,
@@ -89,7 +89,7 @@
    "incomplete_valid": 999,
    "mean_distance_km_complete": 0.0,
    "mean_makespan_min_complete": 0.0,
-   "mean_solve_ms": 0.05283233925001696
+   "mean_solve_ms": 0.051681290031410754
   },
   "none/edge": {
    "cases": 9,
@@ -99,7 +99,7 @@
    "incomplete_valid": 8,
    "mean_distance_km_complete": 0.0,
    "mean_makespan_min_complete": 0.0,
-   "mean_solve_ms": 0.010204003451185094
+   "mean_solve_ms": 0.00936111124853293
   },
   "none/easy": {
    "cases": 331,
@@ -109,7 +109,7 @@
    "incomplete_valid": 331,
    "mean_distance_km_complete": null,
    "mean_makespan_min_complete": null,
-   "mean_solve_ms": 0.0176735894453467
+   "mean_solve_ms": 0.014766635200194451
   },
   "none/medium": {
    "cases": 330,
@@ -119,7 +119,7 @@
    "incomplete_valid": 330,
    "mean_distance_km_complete": null,
    "mean_makespan_min_complete": null,
-   "mean_solve_ms": 0.041769460111743574
+   "mean_solve_ms": 0.037055159389803353
   },
   "none/hard": {
    "cases": 330,
@@ -129,7 +129,7 @@
    "incomplete_valid": 330,
    "mean_distance_km_complete": null,
    "mean_makespan_min_complete": null,
-   "mean_solve_ms": 0.10032310083536713
+   "mean_solve_ms": 0.10448812478871057
   },
   "official_greedy_adapted/all": {
    "cases": 1000,
@@ -139,7 +139,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 101.25998,
    "mean_makespan_min_complete": 65.72618,
-   "mean_solve_ms": 10.84335733728949
+   "mean_solve_ms": 10.372821338532958
   },
   "official_greedy_adapted/edge": {
    "cases": 9,
@@ -149,7 +149,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 2.9555555555555557,
    "mean_makespan_min_complete": 5.333333333333333,
-   "mean_solve_ms": 0.06466199799130361
+   "mean_solve_ms": 0.058439670182350606
   },
   "official_greedy_adapted/easy": {
    "cases": 331,
@@ -159,7 +159,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 18.39622356495468,
    "mean_makespan_min_complete": 24.98725075528701,
-   "mean_solve_ms": 0.26914540638168005
+   "mean_solve_ms": 0.2477188097676009
   },
   "official_greedy_adapted/medium": {
    "cases": 330,
@@ -169,7 +169,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 71.81748484848485,
    "mean_makespan_min_complete": 61.84378787878788,
-   "mean_solve_ms": 2.733405308346405
+   "mean_solve_ms": 2.520437389224147
   },
   "official_greedy_adapted/hard": {
    "cases": 330,
@@ -179,7 +179,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 216.49836363636362,
    "mean_makespan_min_complete": 112.1180303030303,
-   "mean_solve_ms": 29.853528781942178
+   "mean_solve_ms": 28.662291263709918
   },
   "official_greedy_auto/all": {
    "cases": 1000,
@@ -189,7 +189,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 101.23960000000001,
    "mean_makespan_min_complete": 65.71352,
-   "mean_solve_ms": 9.205299426976126
+   "mean_solve_ms": 8.740741135377903
   },
   "official_greedy_auto/edge": {
    "cases": 9,
@@ -199,7 +199,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 2.9555555555555557,
    "mean_makespan_min_complete": 5.333333333333333,
-   "mean_solve_ms": 0.04499999340623617
+   "mean_solve_ms": 0.03187955331264271
   },
   "official_greedy_auto/easy": {
    "cases": 331,
@@ -209,7 +209,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 18.389758308157102,
    "mean_makespan_min_complete": 24.98725075528701,
-   "mean_solve_ms": 0.1636577377607905
+   "mean_solve_ms": 0.14493968605072297
   },
   "official_greedy_auto/medium": {
    "cases": 330,
@@ -219,7 +219,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 71.80281818181818,
    "mean_makespan_min_complete": 61.82754545454546,
-   "mean_solve_ms": 2.0598715836196346
+   "mean_solve_ms": 1.862115554941931
   },
   "official_greedy_auto/hard": {
    "cases": 330,
@@ -229,7 +229,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 216.45775757575757,
    "mean_makespan_min_complete": 112.09590909090909,
-   "mean_solve_ms": 25.669594221945964
+   "mean_solve_ms": 24.47873045510443
   },
   "sa/all": {
    "cases": 1000,
@@ -239,7 +239,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 59.94849,
    "mean_makespan_min_complete": 52.59221,
-   "mean_solve_ms": 2486.776520385756
+   "mean_solve_ms": 2556.427290300897
   },
   "sa/edge": {
    "cases": 9,
@@ -249,7 +249,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 2.9555555555555557,
    "mean_makespan_min_complete": 5.333333333333333,
-   "mean_solve_ms": 19.142620233146268
+   "mean_solve_ms": 17.968064891950537
   },
   "sa/easy": {
    "cases": 331,
@@ -259,7 +259,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 11.872839879154078,
    "mean_makespan_min_complete": 19.453534743202418,
-   "mean_solve_ms": 77.87354291980141
+   "mean_solve_ms": 70.08939839370571
   },
   "sa/medium": {
    "cases": 330,
@@ -269,7 +269,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 41.38615151515152,
    "mean_makespan_min_complete": 46.37478787878788,
-   "mean_solve_ms": 680.7746184372456
+   "mean_solve_ms": 662.9346194731735
   },
   "sa/hard": {
    "cases": 330,
@@ -279,7 +279,7 @@
    "incomplete_valid": 0,
    "mean_distance_km_complete": 128.28651515151515,
    "mean_makespan_min_complete": 93.33760606060606,
-   "mean_solve_ms": 6776.280212160341
+   "mean_solve_ms": 7013.0229164315315
   }
  },
  "paired": {

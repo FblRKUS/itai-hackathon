@@ -20,7 +20,9 @@ Build context исключает `.venv`, `node_modules`, `data/raw` и лока
 
 GitHub Actions запускает Python/frontend checks и container smoke на pull request в `main`. Обычный push в рабочую ветку ничего не запускает. Version tag `v*` запускает проверочную и релизную цепочку, после чего образ публикуется в GHCR.
 
-Доставка на сервер идёт автоматически после публикации тега: runner забирает образ из GHCR, отправляет его по SSH через `docker save | docker load`, обновляет production Compose и ждёт `healthy`. Если новый контейнер не становится здоровым, возвращается предыдущий image. Серверу не нужен GHCR pull-token. SSH secret и проверенный host key настроены; `DEPLOY_ENABLED=true`. Workflow пока локально не опубликован, поэтому удалённого CI/CD run ещё не было. Адрес/ключ не записаны в Git. Детали — в DEPLOY-02 в `docs/table.md`.
+Доставка на сервер идёт после публикации тега: runner забирает образ из GHCR, отправляет его по SSH через `docker save | docker load`, обновляет production Compose и ждёт `healthy`. Если новый контейнер не становится здоровым, возвращается предыдущий image. Серверу не нужен GHCR pull-token. SSH secret и проверенный host key настроены; `DEPLOY_ENABLED=true`. Проверка `v0.1.0` прошла backend/frontend checks, Docker smoke и GHCR publish, но deploy остановился в transfer step: job output содержал несколько строк с image tags вместо одной ссылки. Исправление workflow находится в PR; после интеграции потребуется следующий version tag. Результат и следующий шаг — DEPLOY-02 в `docs/table.md`.
+
+На сервере уже работает nginx для других сайтов. Конфигурация reverse proxy для `itai.fblrkus.ru` хранится в [deploy/nginx/itai.fblrkus.ru.conf](../deploy/nginx/itai.fblrkus.ru.conf) и проксирует на `127.0.0.1:8000`; production Compose публикует порт только на loopback. Публичный DNS A/AAAA для поддомена пока не обнаружен. После обновления DNS установить конфиг, проверить `nginx -t`, перезагрузить nginx и выпустить сертификат `certbot --nginx -d itai.fblrkus.ru`.
 
 ## Измерение, 01.12.2026
 

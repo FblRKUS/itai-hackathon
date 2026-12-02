@@ -136,6 +136,29 @@ def test_busy_server_returns_429():
         dispatch_api.RUN_SLOTS.release()
 
 
+def test_cached_result_needs_no_calculation_slot():
+    first = client.post('/api/dispatch/run', json=FAST)
+    assert first.status_code == 200
+    assert dispatch_api.RUN_SLOTS.acquire(blocking=False) and dispatch_api.RUN_SLOTS.acquire(blocking=False)
+    try:
+        again = client.post('/api/dispatch/run', json=FAST)
+        assert again.status_code == 200 and again.content == first.content
+        # a refused calculation is not cached
+        assert client.post('/api/dispatch/run', json={**FAST, 'seed': 98}).status_code == 429
+    finally:
+        dispatch_api.RUN_SLOTS.release()
+        dispatch_api.RUN_SLOTS.release()
+    assert client.post('/api/dispatch/run', json={**FAST, 'seed': 98}).status_code == 200
+
+
+def test_failed_calculation_releases_its_slot(monkeypatch):
+    def fail(*args):
+        raise ValueError('boom')
+    monkeypatch.setattr(dispatch_api, 'run_dispatch', fail)
+    for seed in (95, 96, 97):       # more failures than slots
+        assert client.post('/api/dispatch/run', json={**FAST, 'seed': seed}).status_code == 422
+
+
 def test_missing_source_returns_503(monkeypatch):
     def missing():
         raise FileNotFoundError
@@ -158,3 +181,18 @@ def test_nan_and_infinity_rejected():
         r = client.post('/api/dispatch/run', content='{"date":"2024-06-10","refusal_penalty":%s}' % bad,
                         headers={'content-type': 'application/json'})
         assert r.status_code == 422
+
+
+def test_van_event_texts_start_with_the_van_number():
+    """The UI renumbers the first number of a van event (docs/api.md): it must be the van id in any translation."""
+    import ast
+    import inspect
+    from backend import dispatch
+    calls = [n for n in ast.walk(ast.parse(inspect.getsource(dispatch))) if isinstance(n, ast.Call)
+             and isinstance(n.func, ast.Attribute) and n.func.attr == 'log'
+             and any(k.arg == 'truck_id' for k in n.keywords)]
+    assert calls
+    for call in calls:
+        prefix, number = call.args[1].values[:2]
+        assert not any(ch.isdigit() for ch in prefix.value), ast.unparse(call)
+        assert ast.unparse(number.value) == 'van.id', ast.unparse(call)

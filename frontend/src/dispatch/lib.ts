@@ -93,9 +93,9 @@ export const effectiveReturn = (r: Pick<RunRequest, "mode" | "return_to_depot">)
 /** Пользовательский номер фургона (API отсчитывает с нуля). */
 export const vanNo = (id: number): number => id + 1;
 
-/** Тексты событий backend содержат «Фургон N» с нулевой нумерацией; в UI показываем 1..N. */
-export const humanizeEventText = (text: string): string =>
-  text.replace(/Фургон (\d+)/g, (_, n) => `Фургон ${vanNo(Number(n))}`);
+/** Текст события фургона начинается с его API-номера (с нуля), который равен truck_id; в UI показываем 1..N на любом языке. */
+export const humanizeEventText = (text: string, truckId?: number): string =>
+  text.replace(/^(\D*)(\d+)/, (all, prefix, n) => (Number(n) === truckId ? `${prefix}${vanNo(truckId)}` : all));
 
 /** Перекрытие добавляется на текущей минуте; backend отклоняет minute >= horizon. */
 export const canAddClosure = (minute: number, horizon: number | undefined): boolean =>

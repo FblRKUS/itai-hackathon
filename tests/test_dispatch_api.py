@@ -19,7 +19,8 @@ def test_bootstrap_matches_contract():
     assert len(body['zones']) == 87 and len(body['dates']) == 5
     assert len(body['depot_position']) == 2 and 0 <= body['depot'] < 87
     assert body['manifest']['depot_is_real'] is False
-    assert body['map']['roads'][0].keys() == {'id', 'path'}
+    assert {'id', 'path'} <= body['map']['roads'][0].keys()
+    assert any(road.get('name') for road in body['map']['roads'])
 
 
 def test_run_returns_three_policies_on_same_environment():
@@ -31,6 +32,7 @@ def test_run_returns_three_policies_on_same_environment():
     results = body['results']
     assert len({str(v['initial_scooters']) for v in results.values()}) == 1
     for v in results.values():
+        assert [f['minute'] for f in v['frames']] == list(range(181))
         m = v['metrics']
         assert m['runtime_ms'] >= 0 and m['constraint_violations'] == 0 and len(v['route_sheets']) == 3
         assert {'minute', 'stock', 'targets', 'low_battery', 'in_transit', 'mean_soc', 'served', 'unserved',

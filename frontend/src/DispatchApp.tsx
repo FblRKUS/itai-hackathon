@@ -111,7 +111,10 @@ export default function DispatchApp() {
   }, []);
 
   const dates = bootstrap?.dates ?? [];
-  const start = () => void execute(normalizeRequest({ ...req, closures: [] }, dates), "run");
+  const start = () => {
+    setPlaying(false);
+    void execute(normalizeRequest({ ...req, closures: [] }, dates), "run");
+  };
   const firstRun = useRef(false);
   useEffect(() => {
     if (bootstrap && !firstRun.current) {
@@ -128,14 +131,14 @@ export default function DispatchApp() {
     if (!playing) return;
     const timer = setInterval(() => {
       setMinute((m) => {
-        const next = m + rate / 10;
+        const next = m + rate;
         if (next >= end) {
           setPlaying(false);
           return end;
         }
         return next;
       });
-    }, 100);
+    }, 1000);
     return () => clearInterval(timer);
   }, [playing, rate, end]);
 
@@ -189,13 +192,6 @@ export default function DispatchApp() {
             <p className="eyebrow">Диспетчерская перераспределения</p>
             <h1>Фургоны и перекрытия дорог</h1>
             <p>Миннеаполис · 87 районов · none / greedy / simulated annealing на одной среде</p>
-          </div>
-          <div className="dv-run">
-            {dirty && <span className="dirty-note" role="status">Параметры изменены — результаты ниже устарели</span>}
-            <button className="primary-button" disabled={!bootstrap || busy !== null} onClick={start}>
-              {busy === "run" ? <LoaderCircle size={17} className="spin" /> : <Play size={16} />}
-              <span>{busy === "run" ? "Считаем стратегии…" : "Сравнить стратегии"}</span>
-            </button>
           </div>
         </div>
         {applied && (
@@ -298,7 +294,7 @@ export default function DispatchApp() {
                   aria-valuetext={`${time.clock}, день ${time.dayOffset + 1}`}
                   min={0}
                   max={end}
-                  step={5}
+                  step={1}
                   value={Math.min(minute, end)}
                   disabled={!result || busy !== null}
                   onChange={(e) => { setMinute(+e.target.value); setPlaying(false); }}
@@ -324,7 +320,19 @@ export default function DispatchApp() {
                 Район{selectedZone && <span>1</span>}
               </button>
             </div>
-            {tab === "settings" && <Controls req={req} setReq={setReq} dates={dates} busy={busy !== null} />}
+            {tab === "settings" && (
+              <>
+                <div className="dv-run">
+                  {dirty && <span className="dirty-note" role="status">Параметры изменены — примените их для обновления результатов</span>}
+                  <button className="primary-button" disabled={!bootstrap || busy !== null} onClick={start} aria-describedby="run-help">
+                    {busy === "run" ? <LoaderCircle size={17} className="spin" /> : <SlidersHorizontal size={16} />}
+                    <span>{busy === "run" ? "Пересчитываем…" : run ? "Применить и пересчитать" : "Рассчитать сценарий"}</span>
+                  </button>
+                  <p id="run-help">Рассчитать все три стратегии с выбранными параметрами. Таймлайн начнётся с нуля, добавленные перекрытия будут удалены.</p>
+                </div>
+                <Controls req={req} setReq={setReq} dates={dates} busy={busy !== null} />
+              </>
+            )}
             {tab === "zone" && <ZonePanel zone={selectedZone} frame={frame} isDepot={zone === bootstrap?.depot} />}
             {tab === "closures" && (
               <ClosurePanel
@@ -347,7 +355,7 @@ export default function DispatchApp() {
             )}
           </aside>
         </div>
-        {!run && !busy && !error && bootstrap && <p className="dv-empty dv-card">Результатов пока нет. Нажмите «Сравнить стратегии».</p>}
+        {!run && !busy && !error && bootstrap && <p className="dv-empty dv-card">Результатов пока нет. Нажмите «Рассчитать сценарий» в панели «Эксперимент».</p>}
         {run && result && bootstrap && (
           <>
             <RouteSheets result={result} bootstrap={bootstrap} startHour={sh} minute={now} />

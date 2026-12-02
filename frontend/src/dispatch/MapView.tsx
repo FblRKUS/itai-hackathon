@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
+import { streetLabel, nonOverlappingLabels } from "./streetLabels";
 import type { Geometry } from "../types";
 import { TRUCK_COLORS, isRoadFeature, moveStatus } from "./lib";
 import type { Closure, DFrame, DMove, DispatchBootstrap, Position } from "./types";
@@ -80,12 +81,12 @@ export default function MapView(p: Props) {
       const key = name.toLocaleUpperCase();
       if (length > (longestByName.get(key)?.length ?? 0)) longestByName.set(key, { id: road.id, name, path: road.path, length });
     }
-    return [...longestByName.values()].map(({ id, name, path }) => {
-      const [x1, y1] = project(path[0]);
-      const [x2, y2] = project(path[path.length - 1]);
-      const reverse = x2 < x1 || (Math.abs(x2 - x1) < Math.abs(y2 - y1) * 0.25 && y2 > y1);
-      return { id, name, path: reverse ? [...path].reverse() : path };
-    });
+    return nonOverlappingLabels([...longestByName.values()]
+      .sort((a, b) => b.length - a.length || a.id.localeCompare(b.id))
+      .flatMap(({ id, name, path }) => {
+        const label = streetLabel(id, name, path.map(project));
+        return label ? [label] : [];
+      }));
   }, [bootstrap]);
   const showStreetLabels = view[2] <= base[2] * 0.82;
   const water = useMemo(() => bootstrap.map.water.map(geometryPath).join(""), [bootstrap]);
@@ -207,12 +208,11 @@ export default function MapView(p: Props) {
         <path d={water} fill="rgb(var(--map-water))" fillRule="evenodd" pointerEvents="none" />
         <path d={roads} fill="none" stroke="rgb(var(--map-road))" strokeWidth="9" opacity="0.1" pointerEvents="none" />
         {showStreetLabels && streetLabels.map((road) => (
-          <g key={road.id} className="dv-street-label">
-            <path id={`street-label-path-${road.id}`} d={line(road.path)} />
-            <text aria-label={road.name}>
-              <textPath href={`#street-label-path-${road.id}`} startOffset="50%" textAnchor="middle">{road.name}</textPath>
-            </text>
-          </g>
+          <text key={road.id} className="dv-street-label"
+            transform={`translate(${road.x} ${road.y}) rotate(${road.angle})`}
+            textAnchor="middle" dominantBaseline="central" aria-label={road.name}>
+            {road.name}
+          </text>
         ))}
         {routeLayer}
         {[...closedNow].map((road) => {

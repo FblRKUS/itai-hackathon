@@ -3,9 +3,10 @@
 .dv-app .header-context { gap: 12px; }
 .dv-app .dv-assume { margin-left: 0; }
 .dv-street-label { pointer-events: none; }
-.dv-street-label path { fill: none; stroke: none; }
-.dv-street-label text { fill: rgb(var(--c-fg-2)); stroke: rgb(var(--map-bg)); stroke-width: 48px; paint-order: stroke; font: 600 100px/1 Onest, sans-serif; letter-spacing: 10px; }
-.dv-run { display: flex; align-items: center; gap: 16px; }
+.dv-street-label { fill: rgb(var(--c-fg-2)); stroke: rgb(var(--map-bg)); stroke-width: 48px; paint-order: stroke; font: 600 100px/1 Onest, sans-serif; letter-spacing: 10px; }
+.dv-run { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 20px; border-bottom: 1px solid rgb(var(--c-border)); }
+.dv-run p { margin: 0; color: rgb(var(--c-fg-2)); font-size: 12px; line-height: 1.6; }
+.dv-run .primary-button { justify-content: center; }
 .dv-applied { padding: 12px 20px; font-size: 12px; line-height: 1.6; color: rgb(var(--c-fg-2)); background: rgb(var(--c-island)); border-radius: var(--r-ctl); }
 .dv-applied b { font-weight: 500; color: rgb(var(--c-fg)); }
 .dv-applied.stale { color: rgb(var(--c-warn)); background: rgb(var(--c-warn) / 0.12); }

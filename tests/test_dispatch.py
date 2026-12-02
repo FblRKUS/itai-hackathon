@@ -103,3 +103,23 @@ def test_closed_only_road_leaves_tasks_unfinished_with_explanation():
 def test_invalid_configuration_rejected():
     with pytest.raises(ValueError):
         run_dispatch(world(), DispatchConfig(vehicles=0))
+
+
+def test_minute_snapshots_preserve_simulation_and_capture_motion():
+    w = world(horizon=12)
+    cfg = DispatchConfig(method='greedy', vehicles=1, speed_kmh=20)
+    coarse = run_dispatch(w, cfg)
+    fine = run_dispatch(w, replace(cfg, frame_interval=1))
+    assert [f['minute'] for f in fine['frames']] == list(range(13))
+    assert [f for f in fine['frames'] if f['minute'] % 5 == 0 or f['minute'] == 12] == coarse['frames']
+    assert fine['moves'] == coarse['moves']
+    assert fine['metrics'] == coarse['metrics']
+    driving = [f for f in fine['frames'] if f['trucks'][0]['next_road_id']]
+    assert len(driving) >= 2
+    assert driving[0]['trucks'][0]['position'] != driving[1]['trucks'][0]['position']
+
+
+@pytest.mark.parametrize('interval', [0, -1, float('nan'), float('inf')])
+def test_invalid_frame_interval(interval):
+    with pytest.raises(ValueError):
+        DispatchConfig(frame_interval=interval)

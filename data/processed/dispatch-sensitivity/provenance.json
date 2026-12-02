@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "corpus": "dispatch-sensitivity",
+  "fixed_commit": "d78e86195e17d19f5b6f71389bd047f3fee47843",
+  "code_clean": true,
+  "python": "3.14.2 (v3.14.2:df793163d58, Dec  5 2025, 12:18:06) [Clang 16.0.0 (clang-1600.0.26.6)]",
+  "executable": "/Users/fblrkus/orca/workspaces/itai-hackathon/telescopefish/.venv/bin/python",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "defaults": {
+    "mode": "task",
+    "method": "greedy",
+    "vehicles": 3,
+    "capacity": 10,
+    "speed_kmh": 20,
+    "iterations": 200,
+    "seed": 42,
+    "environment_seed": 2026,
+    "battery": false,
+    "charging_places": 20,
+    "charge_minutes": 240,
+    "van_cost_multiplier": 1.5,
+    "return_weight": 1.1,
+    "soc_min": 0.0,
+    "soc_max": 1.0,
+    "health_min": 0.9,
+    "health_max": 1.0,
+    "nominal_range_km": 50,
+    "reserve_km": 1.0,
+    "low_range_km": 10.0,
+    "degradation_max": 0.001,
+    "health_floor": 0.7,
+    "energy_penalty": 100,
+    "empty_penalty": 100,
+    "ride_base": 1.0,
+    "ride_per_minute": 0.2,
+    "van_km_cost": 2.0,
+    "van_minute_cost": 0.1,
+    "charge_cost": 1.0,
+    "stop_minutes": 1.0,
+    "handling_minutes": 0.25,
+    "frame_interval": 5,
+    "decision_interval": 15,
+    "plan_minutes": 90,
+    "max_candidates": 80,
+    "max_jobs_per_van": 3,
+    "unit_value": null,
+    "makespan_weight": 2.0,
+    "return_to_depot": null,
+    "return_window": 60,
+    "multistop": false,
+    "tour_pairs": 6
+  },
+  "inputs_sha256": {
+    "backend/dispatch.py": "56f6e296411a29fea3183861652d7cd05992affc4f656e37cc77bb7484ea1b66",
+    "backend/dispatch_routes.py": "0af8401b003c00894abbabe26a009443601efd54e51f00b0254ce6a38f341828",
+    "backend/routing.py": "4837d31c6f27fd545af10f18a95909ecbb8ec7ca11e28f3f037758c6225c9398",
+    "scripts/benchmark_dispatch.py": "763176233d5c33e28767aa709756da449df543261e74ddd90590f97f65a01a17",
+    "scripts/dispatch_sensitivity.py": "2170bf56721ca2280bf189267b8ae76ff5c6a3907df84cee7e13f87429fc65e1",
+    "data/processed/dispatch/bundle.json.gz": "55a1ecdab2ea9b0b672e0f89332e36c69552e192a32020d44c3165860b26c64a",
+    "requirements.lock": "009813540373f118115eab73d50e9335cfa8595518fdb85c7d5745dfe3e76004"
+  },
+  "command": "PYTHONPATH=. /Users/fblrkus/orca/workspaces/itai-hackathon/telescopefish/.venv/bin/python scripts/dispatch_sensitivity.py --workers 2",
+  "cwd": "/Users/fblrkus/orca/workspaces/itai-hackathon/final-dispatch",
+  "workers": 2,
+  "package_versions": {
+    "networkx": "3.7",
+    "numpy": "2.5.5",
+    "fastapi": "0.165.0"
+  },
+  "runtime_note": "Измерено локально в пуле из 2 процессов, одновременно с независимым экспериментом (ещё 2 процесса); не latency сайта и не изолированный CPU benchmark.",
+  "result_written_utc": "2026-12-02T13:39:42.247088+00:00",
+  "reconstructed_worlds_sha256": "64a01967b524771e714152fe18d2c5ef1dd3e27ec61b78df1faa025edab6ec20",
+  "bundle": {
+    "zones": 87,
+    "depots": 1,
+    "depot_zone": 79,
+    "graph_nodes": 7912,
+    "graph_edges": 24252,
+    "dates": [
+      "2024-06-10",
+      "2024-06-11",
+      "2024-06-12",
+      "2024-06-13",
+      "2024-06-14"
+    ],
+    "gzip_decompressed_sha256": "c794a267e7c627002d47130a6ec73741675522457c7b09b7bb2f47147c5718b3"
+  },
+  "csv_serialization": {
+    "generated_sha256": "e2aaa1d2d36b9b4c16ade0d17d6917c84281fe6eb96718d71d919c9a73c71de0",
+    "stored_line_endings": "LF",
+    "postprocessing": "summary.csv: replace CRLF bytes with LF before hashing and commit; values unchanged"
+  },
+  "parameters": {
+    "fleet": 175,
+    "dates": [
+      "2024-06-10",
+      "2024-06-12"
+    ],
+    "task_seeds": 2,
+    "ops_seeds": 5,
+    "ops_days": 3,
+    "workers": 2,
+    "rows": 900,
+    "distinct_worlds": 26,
+    "wall_seconds": 452.3,
+    "runtime_note": "runtime_ms measured inside a parallel pool: relative, not benchmark-grade"
+  },
+  "base_model": {
+    "fleet": 175,
+    "vehicles": 3,
+    "capacity": 10,
+    "speed_kmh": 20,
+    "initial_van_load": 0,
+    "depots": 1,
+    "zones": 87,
+    "multistop": false,
+    "service_penalty_per_refusal": 100
+  },
+  "protocol": {
+    "rationale": "Stratified subset to bound cost: every period (4) x two weekdays (first and third of the evaluation week) x two environment seeds for task; 3-day operations from the first weekday x five environment seeds x two target models. One-factor-at-a-time around the default, fixed before running; nothing was tuned on results. Greedy and none have no randomness; SA seeds change only the optimizer RNG, so each SA row is paired with the single greedy/none row of the same scenario and condition.",
+    "task_conditions": {
+      "base": {},
+      "iter50": {
+        "iterations": 50
+      },
+      "iter800": {
+        "iterations": 800
+      },
+      "speed15": {
+        "speed_kmh": 15
+      },
+      "speed25": {
+        "speed_kmh": 25
+      },
+      "cap15": {
+        "capacity": 15
+      },
+      "cap20": {
+        "capacity": 20
+      },
+      "veh4": {
+        "vehicles": 4
+      },
+      "veh5": {
+        "vehicles": 5
+      }
+    },
+    "task_base": {
+      "capacity": 10,
+      "vehicles": 3,
+      "speed_kmh": 20,
+      "iterations": 200,
+      "van_cost_multiplier": 1.5,
+      "penalty_per_refusal": 100
+    },
+    "sa_seeds": [
+      42,
+      43,
+      44
+    ],
+    "ops_conditions": {
+      "base": {},
+      "van0.5": {
+        "van_cost_multiplier": 0.5
+      },
+      "van3": {
+        "van_cost_multiplier": 3.0
+      },
+      "penalty50": {
+        "penalty_per_refusal": 50
+      },
+      "penalty300": {
+        "penalty_per_refusal": 300
+      },
+      "penalty1000": {
+        "penalty_per_refusal": 1000
+      }
+    },
+    "ops_base": {
+      "capacity": 10,
+      "vehicles": 3,
+      "speed_kmh": 20,
+      "iterations": 100,
+      "van_cost_multiplier": 1.5,
+      "penalty_per_refusal": 100
+    },
+    "reprice_van": [
+      0.5,
+      1.5,
+      3.0
+    ],
+    "reprice_penalty": [
+      0,
+      50,
+      100,
+      300,
+      1000
+    ],
+    "scope_note": "scope=brief_default: 3 vans x capacity 10 (our default); brief_alternative: 2-5 vans x capacity 10, allowed by the brief (Week 14 p.22), fleet 150-200; outside_brief: capacity != 10 (or vans outside 2-5) - answers \"what would bigger vans buy\", never presented as compliant."
+  },
+  "outputs_sha256": {
+    "runs.json": "9bb43b2a0aff8815f945a6895454ad2200338ba8b8a9591c5a0a11bf6909fcb1",
+    "summary.json": "0b7e2918675ab6e74fed94c56ac7ac4d3e40d7464c76d2eb1ef4232ea3e965bf",
+    "summary.csv": "661c4ba68059a2abadc34dc3e0efc3951687cae9dc3bd10f465443613b16da6e"
+  },
+  "checks": {
+    "rows": 900,
+    "task_rows": 720,
+    "operations_rows": 180,
+    "scenario_condition_groups": 204,
+    "duplicate_identities": 0,
+    "method_scenario_equality": true,
+    "expected_grid_exact": true,
+    "csv_json_equal": true,
+    "summary_recomputed_equal": true,
+    "violations_total": 0,
+    "operations_penalty_and_objective_components_equal": true,
+    "inputs_unchanged": true,
+    "config_defaults_unchanged": true,
+    "shared_world_check": "26 reconstructed full scenario worlds match stored world_sha across every method/condition",
+    "verification_script_sha256": "fbcaf3badc22c69c0ca21578b869dc4f19aa8e1e3d7d70d53540fac07caf5a3b"
+  },
+  "limitations": [
+    "Синтетическая симуляция, не результат оператора.",
+    "Не независимый аудит алгоритма и не saved-solution replay.",
+    "Незавершённое утро не доказывает невозможность или оптимальность.",
+    "Корпуса 216 и 900 имеют разные seeds/battery/target условия; не объединять.",
+    "Optional multistop 540, архивная trace и manifest не изменялись."
+  ]
+}

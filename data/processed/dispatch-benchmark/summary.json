@@ -14,7 +14,7 @@
     "task_iterations": 200,
     "operations_iterations": 100,
     "operations_days": 3,
-    "wall_seconds": 35.0
+    "wall_seconds": 81.8
   },
   "task": {
     "overall": {
@@ -128,6 +128,18 @@
           "min": 0,
           "max": 0
         },
+        "empty_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "service_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
         "terminal_return_cost": {
           "mean": 0.0,
           "std": 0.0,
@@ -153,10 +165,10 @@
           "max": 0
         },
         "runtime_ms": {
-          "mean": 46.7683,
-          "std": 27.057,
-          "min": 27.3,
-          "max": 137.6
+          "mean": 39.745,
+          "std": 15.2691,
+          "min": 29.3,
+          "max": 114.9
         },
         "completed_runs": 0
       },
@@ -276,6 +288,18 @@
           "min": 0,
           "max": 0
         },
+        "empty_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "service_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
         "terminal_return_cost": {
           "mean": 59.8547,
           "std": 17.098,
@@ -301,10 +325,10 @@
           "max": 0
         },
         "runtime_ms": {
-          "mean": 771.2567,
-          "std": 127.2146,
-          "min": 570.1,
-          "max": 1023.6
+          "mean": 766.5567,
+          "std": 123.3274,
+          "min": 566.4,
+          "max": 1078.4
         },
         "completed_runs": 35
       },
@@ -424,6 +448,18 @@
           "min": 0,
           "max": 0
         },
+        "empty_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "service_penalty": {
+          "mean": 0,
+          "std": 0.0,
+          "min": 0,
+          "max": 0
+        },
         "terminal_return_cost": {
           "mean": 63.537,
           "std": 16.7177,
@@ -449,10 +485,10 @@
           "max": 0
         },
         "runtime_ms": {
-          "mean": 868.6233,
-          "std": 148.0175,
-          "min": 563.4,
-          "max": 1190.6
+          "mean": 866.205,
+          "std": 133.1673,
+          "min": 590.6,
+          "max": 1114.0
         },
         "completed_runs": 39
       }
@@ -569,6 +605,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 0.0,
             "std": 0.0,
@@ -594,10 +642,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 34.7133,
-            "std": 4.0151,
-            "min": 27.3,
-            "max": 42.0
+            "mean": 40.8533,
+            "std": 17.2717,
+            "min": 29.3,
+            "max": 101.4
           },
           "completed_runs": 0
         },
@@ -711,6 +759,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 56.4926,
             "std": 7.4724,
@@ -736,10 +796,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 613.82,
-            "std": 42.4658,
-            "min": 570.1,
-            "max": 724.1
+            "mean": 625.92,
+            "std": 40.8913,
+            "min": 566.4,
+            "max": 731.5
           },
           "completed_runs": 0
         },
@@ -853,6 +913,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 58.6391,
             "std": 11.1562,
@@ -878,10 +950,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 682.9,
-            "std": 64.7863,
-            "min": 563.4,
-            "max": 802.3
+            "mean": 695.3733,
+            "std": 54.2927,
+            "min": 590.6,
+            "max": 783.3
           },
           "completed_runs": 0
         }
@@ -997,6 +1069,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 0.0,
             "std": 0.0,
@@ -1022,10 +1106,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 50.4333,
-            "std": 28.9615,
-            "min": 30.4,
-            "max": 137.6
+            "mean": 41.34,
+            "std": 20.2469,
+            "min": 31.8,
+            "max": 114.9
           },
           "completed_runs": 0
         },
@@ -1145,6 +1229,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 74.8718,
             "std": 21.606,
@@ -1170,10 +1266,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 775.0533,
-            "std": 103.579,
-            "min": 608.5,
-            "max": 986.6
+            "mean": 783.6,
+            "std": 91.2055,
+            "min": 593.5,
+            "max": 937.7
           },
           "completed_runs": 15
         },
@@ -1293,6 +1389,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 76.8194,
             "std": 21.765,
@@ -1318,10 +1426,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 883.72,
-            "std": 92.1051,
-            "min": 651.2,
-            "max": 1090.6
+            "mean": 878.6933,
+            "std": 105.5416,
+            "min": 740.3,
+            "max": 1093.5
           },
           "completed_runs": 15
         }
@@ -1437,6 +1545,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 0.0,
             "std": 0.0,
@@ -1462,10 +1582,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 54.9467,
-            "std": 36.5207,
-            "min": 31.1,
-            "max": 124.4
+            "mean": 36.4467,
+            "std": 11.3518,
+            "min": 30.3,
+            "max": 73.8
           },
           "completed_runs": 0
         },
@@ -1585,6 +1705,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 51.0477,
             "std": 10.2292,
@@ -1610,10 +1742,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 873.2533,
-            "std": 97.8504,
-            "min": 680.1,
-            "max": 1023.6
+            "mean": 882.06,
+            "std": 85.1619,
+            "min": 761.0,
+            "max": 1078.4
           },
           "completed_runs": 5
         },
@@ -1733,6 +1865,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 55.0145,
             "std": 7.2484,
@@ -1758,10 +1902,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 982.82,
-            "std": 98.5162,
-            "min": 737.0,
-            "max": 1109.9
+            "mean": 982.0867,
+            "std": 71.971,
+            "min": 873.8,
+            "max": 1114.0
           },
           "completed_runs": 9
         }
@@ -1877,6 +2021,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 0.0,
             "std": 0.0,
@@ -1902,10 +2058,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 46.98,
-            "std": 22.6716,
-            "min": 34.4,
-            "max": 113.8
+            "mean": 40.34,
+            "std": 8.9701,
+            "min": 33.4,
+            "max": 59.8
           },
           "completed_runs": 0
         },
@@ -2025,6 +2181,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 57.0068,
             "std": 14.8183,
@@ -2050,10 +2218,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 822.9,
-            "std": 68.9674,
-            "min": 675.1,
-            "max": 911.3
+            "mean": 774.6467,
+            "std": 100.5978,
+            "min": 566.5,
+            "max": 923.0
           },
           "completed_runs": 15
         },
@@ -2173,6 +2341,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "service_penalty": {
+            "mean": 0,
+            "std": 0.0,
+            "min": 0,
+            "max": 0
+          },
           "terminal_return_cost": {
             "mean": 63.675,
             "std": 13.9334,
@@ -2198,10 +2378,10 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 925.0533,
-            "std": 119.6009,
-            "min": 699.4,
-            "max": 1190.6
+            "mean": 908.6667,
+            "std": 84.2413,
+            "min": 742.4,
+            "max": 1050.3
           },
           "completed_runs": 15
         }
@@ -2344,6 +2524,18 @@
             "min": 500,
             "max": 1700
           },
+          "empty_penalty": {
+            "mean": 3566.6667,
+            "std": 758.6538,
+            "min": 2500,
+            "max": 4200
+          },
+          "service_penalty": {
+            "mean": 4766.6667,
+            "std": 837.987,
+            "min": 3900,
+            "max": 5900
+          },
           "terminal_return_cost": {
             "mean": 0.0,
             "std": 0.0,
@@ -2351,10 +2543,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": 178.2733,
-            "std": 572.217,
-            "min": -356.04,
-            "max": 971.7667
+            "mean": -3388.3933,
+            "std": 845.606,
+            "min": -4556.04,
+            "max": -2580.9067
           },
           "replans": {
             "mean": 0,
@@ -2369,38 +2561,38 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 125.1,
-            "std": 34.9345,
-            "min": 99.8,
-            "max": 174.5
+            "mean": 99.9333,
+            "std": 0.5907,
+            "min": 99.1,
+            "max": 100.4
           },
           "completed_runs": 0
         },
         "greedy": {
           "runs": 3,
           "remaining_imbalance": {
-            "mean": 0.6667,
-            "std": 0.9428,
+            "mean": 0,
+            "std": 0.0,
             "min": 0,
-            "max": 2
+            "max": 0
           },
           "distance_km": {
-            "mean": 1.8656,
-            "std": 2.6384,
-            "min": 0.0,
-            "max": 5.5968
+            "mean": 348.3046,
+            "std": 24.1994,
+            "min": 316.2333,
+            "max": 374.684
           },
           "vehicle_minutes": {
-            "mean": 8.0968,
-            "std": 11.4507,
-            "min": 0.0,
-            "max": 24.2905
+            "mean": 1463.5233,
+            "std": 86.0656,
+            "min": 1352.0484,
+            "max": 1561.5802
           },
           "relocated": {
-            "mean": 0.6667,
-            "std": 0.9428,
-            "min": 0,
-            "max": 2
+            "mean": 104,
+            "std": 6.6833,
+            "min": 95,
+            "max": 111
           },
           "collected": {
             "mean": 0,
@@ -2409,10 +2601,10 @@
             "max": 0
           },
           "deployed": {
-            "mean": 1.6667,
-            "std": 2.357,
-            "min": 0,
-            "max": 5
+            "mean": 5.3333,
+            "std": 0.4714,
+            "min": 5,
+            "max": 6
           },
           "charged": {
             "mean": 0,
@@ -2421,28 +2613,28 @@
             "max": 0
           },
           "served": {
-            "mean": 411,
-            "std": 22.2261,
-            "min": 380,
-            "max": 431
+            "mean": 441.6667,
+            "std": 30.2141,
+            "min": 399,
+            "max": 465
           },
           "unserved": {
-            "mean": 46,
-            "std": 10.2307,
-            "min": 34,
-            "max": 59
+            "mean": 15.3333,
+            "std": 0.4714,
+            "min": 15,
+            "max": 16
           },
           "empty_blocked": {
-            "mean": 35.6667,
-            "std": 7.5865,
-            "min": 25,
-            "max": 42
+            "mean": 13.6667,
+            "std": 0.9428,
+            "min": 13,
+            "max": 15
           },
           "energy_blocked": {
-            "mean": 10.3333,
-            "std": 4.9889,
-            "min": 5,
-            "max": 17
+            "mean": 1.6667,
+            "std": 0.4714,
+            "min": 1,
+            "max": 2
           },
           "maintenance_blocked": {
             "mean": 0,
@@ -2451,22 +2643,22 @@
             "max": 0
           },
           "service_rate": {
-            "mean": 0.9002,
-            "std": 0.017,
-            "min": 0.8773,
-            "max": 0.9179
+            "mean": 0.9663,
+            "std": 0.0019,
+            "min": 0.9638,
+            "max": 0.9685
           },
           "revenue": {
-            "mean": 1382.0733,
-            "std": 63.6606,
-            "min": 1330.4933,
-            "max": 1471.7667
+            "mean": 1485.4089,
+            "std": 83.4452,
+            "min": 1379.27,
+            "max": 1583.15
           },
           "van_cost": {
-            "mean": 6.8113,
-            "std": 9.6327,
-            "min": 0.0,
-            "max": 20.434
+            "mean": 1264.4424,
+            "std": 85.4906,
+            "min": 1151.5072,
+            "max": 1358.2891
           },
           "charging_cost": {
             "mean": 0.0,
@@ -2475,16 +2667,28 @@
             "max": 0.0
           },
           "operating_profit": {
-            "mean": 1375.262,
-            "std": 69.6285,
-            "min": 1310.0593,
-            "max": 1471.7667
+            "mean": 220.9665,
+            "std": 7.6517,
+            "min": 210.2758,
+            "max": 227.7628
           },
           "energy_penalty": {
-            "mean": 1033.3333,
-            "std": 498.8877,
-            "min": 500,
-            "max": 1700
+            "mean": 166.6667,
+            "std": 47.1405,
+            "min": 100,
+            "max": 200
+          },
+          "empty_penalty": {
+            "mean": 1366.6667,
+            "std": 94.2809,
+            "min": 1300,
+            "max": 1500
+          },
+          "service_penalty": {
+            "mean": 1533.3333,
+            "std": 47.1405,
+            "min": 1500,
+            "max": 1600
           },
           "terminal_return_cost": {
             "mean": 0.0,
@@ -2493,16 +2697,16 @@
             "max": 0.0
           },
           "objective": {
-            "mean": 341.9287,
-            "std": 544.2114,
-            "min": -356.04,
-            "max": 971.7667
+            "mean": -1312.3668,
+            "std": 54.7127,
+            "min": -1389.7242,
+            "max": -1272.2372
           },
           "replans": {
-            "mean": 0,
-            "std": 0.0,
+            "mean": 0.6667,
+            "std": 0.4714,
             "min": 0,
-            "max": 0
+            "max": 1
           },
           "constraint_violations": {
             "mean": 0,
@@ -2511,38 +2715,38 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 258.7,
-            "std": 28.7313,
-            "min": 227.8,
-            "max": 297.0
+            "mean": 1713.5333,
+            "std": 119.3375,
+            "min": 1575.3,
+            "max": 1866.5
           },
           "completed_runs": 0
         },
         "sa": {
           "runs": 3,
           "remaining_imbalance": {
-            "mean": 0.6667,
-            "std": 0.9428,
+            "mean": 0,
+            "std": 0.0,
             "min": 0,
-            "max": 2
+            "max": 0
           },
           "distance_km": {
-            "mean": 1.8656,
-            "std": 2.6384,
-            "min": 0.0,
-            "max": 5.5968
+            "mean": 309.1972,
+            "std": 38.471,
+            "min": 257.676,
+            "max": 350.0972
           },
           "vehicle_minutes": {
-            "mean": 8.0968,
-            "std": 11.4507,
-            "min": 0.0,
-            "max": 24.2905
+            "mean": 1289.2502,
+            "std": 148.0505,
+            "min": 1106.4742,
+            "max": 1469.0867
           },
           "relocated": {
-            "mean": 0.6667,
-            "std": 0.9428,
-            "min": 0,
-            "max": 2
+            "mean": 94.3333,
+            "std": 9.877,
+            "min": 85,
+            "max": 108
           },
           "collected": {
             "mean": 0,
@@ -2551,10 +2755,10 @@
             "max": 0
           },
           "deployed": {
-            "mean": 1.6667,
-            "std": 2.357,
-            "min": 0,
-            "max": 5
+            "mean": 4.3333,
+            "std": 2.0548,
+            "min": 2,
+            "max": 7
           },
           "charged": {
             "mean": 0,
@@ -2563,28 +2767,28 @@
             "max": 0
           },
           "served": {
-            "mean": 411,
-            "std": 22.2261,
-            "min": 380,
-            "max": 431
+            "mean": 442.6667,
+            "std": 28.802,
+            "min": 402,
+            "max": 465
           },
           "unserved": {
-            "mean": 46,
-            "std": 10.2307,
-            "min": 34,
-            "max": 59
+            "mean": 14.3333,
+            "std": 1.6997,
+            "min": 12,
+            "max": 16
           },
           "empty_blocked": {
-            "mean": 35.6667,
-            "std": 7.5865,
-            "min": 25,
-            "max": 42
+            "mean": 13,
+            "std": 1.4142,
+            "min": 11,
+            "max": 14
           },
           "energy_blocked": {
-            "mean": 10.3333,
-            "std": 4.9889,
-            "min": 5,
-            "max": 17
+            "mean": 1.3333,
+            "std": 0.4714,
+            "min": 1,
+            "max": 2
           },
           "maintenance_blocked": {
             "mean": 0,
@@ -2593,22 +2797,22 @@
             "max": 0
           },
           "service_rate": {
-            "mean": 0.9002,
-            "std": 0.017,
-            "min": 0.8773,
-            "max": 0.9179
+            "mean": 0.9687,
+            "std": 0.0018,
+            "min": 0.9667,
+            "max": 0.971
           },
           "revenue": {
-            "mean": 1382.0733,
-            "std": 63.6606,
-            "min": 1330.4933,
-            "max": 1471.7667
+            "mean": 1489.3022,
+            "std": 72.8804,
+            "min": 1404.0133,
+            "max": 1582.0633
           },
           "van_cost": {
-            "mean": 6.8113,
-            "std": 9.6327,
-            "min": 0.0,
-            "max": 20.434
+            "mean": 1120.979,
+            "std": 137.3111,
+            "min": 938.9991,
+            "max": 1270.6546
           },
           "charging_cost": {
             "mean": 0.0,
@@ -2617,16 +2821,28 @@
             "max": 0.0
           },
           "operating_profit": {
-            "mean": 1375.262,
-            "std": 69.6285,
-            "min": 1310.0593,
-            "max": 1471.7667
+            "mean": 368.3232,
+            "std": 68.7279,
+            "min": 311.4087,
+            "max": 465.0142
           },
           "energy_penalty": {
-            "mean": 1033.3333,
-            "std": 498.8877,
-            "min": 500,
-            "max": 1700
+            "mean": 133.3333,
+            "std": 47.1405,
+            "min": 100,
+            "max": 200
+          },
+          "empty_penalty": {
+            "mean": 1300,
+            "std": 141.4214,
+            "min": 1100,
+            "max": 1400
+          },
+          "service_penalty": {
+            "mean": 1433.3333,
+            "std": 169.9673,
+            "min": 1200,
+            "max": 1600
           },
           "terminal_return_cost": {
             "mean": 0.0,
@@ -2635,10 +2851,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": 341.9287,
-            "std": 544.2114,
-            "min": -356.04,
-            "max": 971.7667
+            "mean": -1065.0102,
+            "std": 235.8016,
+            "min": -1271.4534,
+            "max": -734.9858
           },
           "replans": {
             "mean": 0,
@@ -2653,27 +2869,27 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 267.2333,
-            "std": 30.6053,
-            "min": 239.6,
-            "max": 309.9
+            "mean": 3285.0667,
+            "std": 155.5412,
+            "min": 3065.9,
+            "max": 3410.9
           },
           "completed_runs": 0
         }
       },
       "paired_sa_vs_greedy_objective": {
         "pairs": 3,
-        "first_better": 0,
+        "first_better": 3,
         "first_worse": 0,
-        "ties": 3,
-        "mean_difference": 0.0
+        "ties": 0,
+        "mean_difference": 247.3567
       },
       "paired_greedy_vs_none_objective": {
         "pairs": 3,
-        "first_better": 1,
+        "first_better": 3,
         "first_worse": 0,
-        "ties": 2,
-        "mean_difference": 163.6553
+        "ties": 0,
+        "mean_difference": 2076.0265
       }
     },
     "batteries_fleet_targets": {
@@ -2788,6 +3004,18 @@
             "min": 500,
             "max": 1700
           },
+          "empty_penalty": {
+            "mean": 3566.6667,
+            "std": 758.6538,
+            "min": 2500,
+            "max": 4200
+          },
+          "service_penalty": {
+            "mean": 4766.6667,
+            "std": 837.987,
+            "min": 3900,
+            "max": 5900
+          },
           "terminal_return_cost": {
             "mean": 0.0,
             "std": 0.0,
@@ -2795,10 +3023,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": 178.2733,
-            "std": 572.217,
-            "min": -356.04,
-            "max": 971.7667
+            "mean": -3388.3933,
+            "std": 845.606,
+            "min": -4556.04,
+            "max": -2580.9067
           },
           "replans": {
             "mean": 0,
@@ -2813,122 +3041,134 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 102.3,
-            "std": 3.2135,
-            "min": 97.8,
-            "max": 105.1
+            "mean": 126.2,
+            "std": 28.8726,
+            "min": 98.4,
+            "max": 166.0
           },
           "completed_runs": 0
         },
         "greedy": {
           "runs": 3,
           "remaining_imbalance": {
-            "mean": 45.6667,
-            "std": 7.0396,
-            "min": 38,
-            "max": 55
+            "mean": 36,
+            "std": 4.2426,
+            "min": 33,
+            "max": 42
           },
           "distance_km": {
-            "mean": 374.097,
-            "std": 20.9075,
-            "min": 345.1354,
-            "max": 393.736
+            "mean": 471.3878,
+            "std": 25.9016,
+            "min": 436.222,
+            "max": 497.8515
           },
           "vehicle_minutes": {
-            "mean": 1724.3556,
-            "std": 91.3393,
-            "min": 1599.204,
-            "max": 1814.628
+            "mean": 2071.9228,
+            "std": 98.091,
+            "min": 1942.8029,
+            "max": 2180.4011
           },
           "relocated": {
-            "mean": 383.3333,
-            "std": 13.5236,
-            "min": 366,
-            "max": 399
+            "mean": 426.3333,
+            "std": 30.3901,
+            "min": 387,
+            "max": 461
           },
           "collected": {
-            "mean": 16,
-            "std": 7.1181,
-            "min": 6,
-            "max": 22
+            "mean": 25,
+            "std": 4.3205,
+            "min": 19,
+            "max": 29
           },
           "deployed": {
-            "mean": 31,
-            "std": 7.1181,
-            "min": 21,
-            "max": 37
+            "mean": 40,
+            "std": 4.3205,
+            "min": 34,
+            "max": 44
           },
           "charged": {
-            "mean": 16,
-            "std": 7.1181,
-            "min": 6,
-            "max": 22
+            "mean": 25,
+            "std": 4.3205,
+            "min": 19,
+            "max": 29
           },
           "served": {
-            "mean": 430,
-            "std": 29.0631,
-            "min": 389,
-            "max": 453
+            "mean": 424.3333,
+            "std": 28.5463,
+            "min": 384,
+            "max": 446
           },
           "unserved": {
-            "mean": 27,
-            "std": 1.4142,
-            "min": 25,
-            "max": 28
+            "mean": 32.6667,
+            "std": 3.7712,
+            "min": 30,
+            "max": 38
           },
           "empty_blocked": {
-            "mean": 24,
-            "std": 1.633,
-            "min": 22,
-            "max": 26
+            "mean": 30.6667,
+            "std": 3.0912,
+            "min": 28,
+            "max": 35
           },
           "energy_blocked": {
-            "mean": 3,
+            "mean": 2,
             "std": 0.8165,
-            "min": 2,
-            "max": 4
+            "min": 1,
+            "max": 3
           },
           "maintenance_blocked": {
-            "mean": 0,
-            "std": 0.0,
-            "min": 0,
-            "max": 0
+            "mean": 2.6667,
+            "std": 0.4714,
+            "min": 2,
+            "max": 3
           },
           "service_rate": {
-            "mean": 0.9409,
-            "std": 0.0009,
-            "min": 0.9396,
-            "max": 0.9418
+            "mean": 0.9285,
+            "std": 0.0066,
+            "min": 0.921,
+            "max": 0.937
           },
           "revenue": {
-            "mean": 1442.5822,
-            "std": 64.6146,
-            "min": 1352.1833,
-            "max": 1499.34
+            "mean": 1429.1067,
+            "std": 77.5344,
+            "min": 1333.3667,
+            "max": 1523.2667
           },
           "van_cost": {
-            "mean": 1380.9442,
-            "std": 76.4109,
-            "min": 1275.2867,
-            "max": 1453.4021
+            "mean": 1724.9517,
+            "std": 92.368,
+            "min": 1600.0863,
+            "max": 1820.6147
           },
           "charging_cost": {
-            "mean": 14.1845,
-            "std": 6.3197,
-            "min": 5.3146,
-            "max": 19.5691
+            "mean": 22.1718,
+            "std": 3.5235,
+            "min": 17.2529,
+            "max": 25.321
           },
           "operating_profit": {
-            "mean": 47.4535,
-            "std": 113.957,
-            "min": -81.5296,
-            "max": 195.6219
+            "mean": -318.0168,
+            "std": 20.0077,
+            "min": -340.7203,
+            "max": -292.0406
           },
           "energy_penalty": {
-            "mean": 300,
-            "std": 81.6497,
-            "min": 200,
-            "max": 400
+            "mean": 466.6667,
+            "std": 94.2809,
+            "min": 400,
+            "max": 600
+          },
+          "empty_penalty": {
+            "mean": 2800,
+            "std": 282.8427,
+            "min": 2600,
+            "max": 3200
+          },
+          "service_penalty": {
+            "mean": 3266.6667,
+            "std": 377.1236,
+            "min": 3000,
+            "max": 3800
           },
           "terminal_return_cost": {
             "mean": 0.0,
@@ -2937,10 +3177,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": -252.5465,
-            "std": 175.5272,
-            "min": -381.5296,
-            "max": -4.3781
+            "mean": -3584.6835,
+            "std": 393.3587,
+            "min": -4140.7203,
+            "max": -3292.0406
           },
           "replans": {
             "mean": 0,
@@ -2955,122 +3195,134 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 1414.4333,
-            "std": 46.5607,
-            "min": 1352.9,
-            "max": 1465.5
+            "mean": 1343.9667,
+            "std": 30.9171,
+            "min": 1316.2,
+            "max": 1387.1
           },
           "completed_runs": 0
         },
         "sa": {
           "runs": 3,
           "remaining_imbalance": {
-            "mean": 44.3333,
-            "std": 4.9889,
-            "min": 39,
-            "max": 51
+            "mean": 41,
+            "std": 3.559,
+            "min": 36,
+            "max": 44
           },
           "distance_km": {
-            "mean": 420.9771,
-            "std": 32.6736,
-            "min": 374.8051,
-            "max": 445.63
+            "mean": 476.5651,
+            "std": 20.8936,
+            "min": 457.0158,
+            "max": 505.5279
           },
           "vehicle_minutes": {
-            "mean": 1878.2685,
-            "std": 134.819,
-            "min": 1687.6369,
-            "max": 1976.5757
+            "mean": 2092.7279,
+            "std": 89.4096,
+            "min": 2024.0191,
+            "max": 2219.0086
           },
           "relocated": {
-            "mean": 420.6667,
-            "std": 18.3727,
-            "min": 395,
-            "max": 437
+            "mean": 434,
+            "std": 14.9666,
+            "min": 414,
+            "max": 450
           },
           "collected": {
-            "mean": 16.6667,
-            "std": 7.5865,
-            "min": 6,
-            "max": 23
+            "mean": 26,
+            "std": 4.9666,
+            "min": 19,
+            "max": 30
           },
           "deployed": {
-            "mean": 31.6667,
-            "std": 7.5865,
-            "min": 21,
-            "max": 38
+            "mean": 41,
+            "std": 4.9666,
+            "min": 34,
+            "max": 45
           },
           "charged": {
-            "mean": 16.6667,
-            "std": 7.5865,
-            "min": 6,
-            "max": 23
+            "mean": 26,
+            "std": 4.9666,
+            "min": 19,
+            "max": 30
           },
           "served": {
-            "mean": 431,
-            "std": 29.7097,
+            "mean": 426.3333,
+            "std": 26.4491,
             "min": 389,
-            "max": 453
+            "max": 447
           },
           "unserved": {
-            "mean": 26,
-            "std": 1.4142,
+            "mean": 30.6667,
+            "std": 5.4365,
             "min": 25,
-            "max": 28
+            "max": 38
           },
           "empty_blocked": {
-            "mean": 24.6667,
-            "std": 1.2472,
+            "mean": 28.6667,
+            "std": 6.0185,
             "min": 23,
-            "max": 26
+            "max": 37
           },
           "energy_blocked": {
-            "mean": 1.3333,
-            "std": 0.9428,
+            "mean": 2,
+            "std": 0.8165,
+            "min": 1,
+            "max": 3
+          },
+          "maintenance_blocked": {
+            "mean": 1,
+            "std": 0.8165,
             "min": 0,
             "max": 2
           },
-          "maintenance_blocked": {
-            "mean": 0,
-            "std": 0.0,
-            "min": 0,
-            "max": 0
-          },
           "service_rate": {
-            "mean": 0.943,
-            "std": 0.0033,
-            "min": 0.9396,
-            "max": 0.9475
+            "mean": 0.9332,
+            "std": 0.0087,
+            "min": 0.921,
+            "max": 0.9396
           },
           "revenue": {
-            "mean": 1459.0056,
-            "std": 74.8449,
-            "min": 1360.4367,
-            "max": 1541.6933
+            "mean": 1441.5856,
+            "std": 61.3271,
+            "min": 1369.12,
+            "max": 1519.0867
           },
           "van_cost": {
-            "mean": 1544.6715,
-            "std": 118.2161,
-            "min": 1377.5607,
-            "max": 1632.4788
+            "mean": 1743.6045,
+            "std": 75.7474,
+            "min": 1676.3208,
+            "max": 1849.4349
           },
           "charging_cost": {
-            "mean": 14.6412,
-            "std": 6.6592,
-            "min": 5.3146,
-            "max": 20.4353
+            "mean": 22.9708,
+            "std": 4.2306,
+            "min": 16.9929,
+            "max": 26.1731
           },
           "operating_profit": {
-            "mean": -100.3071,
-            "std": 156.9669,
-            "min": -292.4774,
-            "max": 92.0113
+            "mean": -324.9897,
+            "std": 29.4233,
+            "min": -356.0946,
+            "max": -285.5006
           },
           "energy_penalty": {
-            "mean": 133.3333,
-            "std": 94.2809,
-            "min": 0,
-            "max": 200
+            "mean": 300,
+            "std": 141.4214,
+            "min": 200,
+            "max": 500
+          },
+          "empty_penalty": {
+            "mean": 2766.6667,
+            "std": 590.6682,
+            "min": 2300,
+            "max": 3600
+          },
+          "service_penalty": {
+            "mean": 3066.6667,
+            "std": 543.6502,
+            "min": 2500,
+            "max": 3800
           },
           "terminal_return_cost": {
             "mean": 0.0,
@@ -3079,10 +3331,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": -233.6404,
-            "std": 88.9088,
-            "min": -300.4551,
-            "max": -107.9887
+            "mean": -3391.6563,
+            "std": 520.0885,
+            "min": -4085.5006,
+            "max": -2833.3738
           },
           "replans": {
             "mean": 0,
@@ -3097,27 +3349,27 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 2563.3,
-            "std": 138.7904,
-            "min": 2381.7,
-            "max": 2718.6
+            "mean": 4150.4667,
+            "std": 317.7458,
+            "min": 3705.8,
+            "max": 4428.9
           },
           "completed_runs": 0
         }
       },
       "paired_sa_vs_greedy_objective": {
         "pairs": 3,
-        "first_better": 2,
-        "first_worse": 1,
+        "first_better": 3,
+        "first_worse": 0,
         "ties": 0,
-        "mean_difference": 18.9061
+        "mean_difference": 193.0272
       },
       "paired_greedy_vs_none_objective": {
         "pairs": 3,
         "first_better": 1,
         "first_worse": 2,
         "ties": 0,
-        "mean_difference": -430.8199
+        "mean_difference": -196.2902
       }
     },
     "no_batteries_forecast_targets": {
@@ -3232,6 +3484,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 4266.6667,
+            "std": 703.9571,
+            "min": 3500,
+            "max": 5200
+          },
+          "service_penalty": {
+            "mean": 4266.6667,
+            "std": 703.9571,
+            "min": 3500,
+            "max": 5200
+          },
           "terminal_return_cost": {
             "mean": 0.0,
             "std": 0.0,
@@ -3239,10 +3503,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": 1411.9589,
-            "std": 66.8595,
-            "min": 1353.3633,
-            "max": 1505.5233
+            "mean": -2854.7078,
+            "std": 708.6828,
+            "min": -3823.01,
+            "max": -2146.6367
           },
           "replans": {
             "mean": 0,
@@ -3257,38 +3521,38 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 134.8667,
-            "std": 23.4856,
-            "min": 102.3,
-            "max": 156.8
+            "mean": 89.0333,
+            "std": 1.0077,
+            "min": 88.0,
+            "max": 90.4
           },
           "completed_runs": 0
         },
         "greedy": {
           "runs": 3,
           "remaining_imbalance": {
-            "mean": 0.6667,
-            "std": 0.9428,
+            "mean": 0,
+            "std": 0.0,
             "min": 0,
-            "max": 2
+            "max": 0
           },
           "distance_km": {
-            "mean": 1.8656,
-            "std": 2.6384,
-            "min": 0.0,
-            "max": 5.5968
+            "mean": 214.2685,
+            "std": 42.776,
+            "min": 171.0885,
+            "max": 272.5504
           },
           "vehicle_minutes": {
-            "mean": 8.0968,
-            "std": 11.4507,
-            "min": 0.0,
-            "max": 24.2905
+            "mean": 896.5025,
+            "std": 175.9823,
+            "min": 716.4019,
+            "max": 1135.3059
           },
           "relocated": {
-            "mean": 0.6667,
-            "std": 0.9428,
-            "min": 0,
-            "max": 2
+            "mean": 64.3333,
+            "std": 13.2246,
+            "min": 54,
+            "max": 83
           },
           "collected": {
             "mean": 0,
@@ -3309,22 +3573,22 @@
             "max": 0
           },
           "served": {
-            "mean": 416.3333,
-            "std": 22.291,
-            "min": 385,
-            "max": 435
+            "mean": 443.3333,
+            "std": 28.5929,
+            "min": 403,
+            "max": 466
           },
           "unserved": {
-            "mean": 40.6667,
-            "std": 9.3927,
-            "min": 29,
-            "max": 52
+            "mean": 13.6667,
+            "std": 1.8856,
+            "min": 11,
+            "max": 15
           },
           "empty_blocked": {
-            "mean": 40.6667,
-            "std": 9.3927,
-            "min": 29,
-            "max": 52
+            "mean": 13.6667,
+            "std": 1.8856,
+            "min": 11,
+            "max": 15
           },
           "energy_blocked": {
             "mean": 0,
@@ -3339,22 +3603,22 @@
             "max": 0
           },
           "service_rate": {
-            "mean": 0.9119,
-            "std": 0.0156,
-            "min": 0.8919,
-            "max": 0.93
+            "mean": 0.9702,
+            "std": 0.0022,
+            "min": 0.9685,
+            "max": 0.9734
           },
           "revenue": {
-            "mean": 1416.1644,
-            "std": 63.3459,
-            "min": 1365.98,
-            "max": 1505.5233
+            "mean": 1497.2322,
+            "std": 73.2688,
+            "min": 1407.9833,
+            "max": 1587.4467
           },
           "van_cost": {
-            "mean": 6.8113,
-            "std": 9.6327,
-            "min": 0.0,
-            "max": 20.434
+            "mean": 777.2808,
+            "std": 154.7233,
+            "min": 620.7257,
+            "max": 987.9472
           },
           "charging_cost": {
             "mean": 0.0,
@@ -3363,16 +3627,28 @@
             "max": 0.0
           },
           "operating_profit": {
-            "mean": 1409.3531,
-            "std": 69.2036,
-            "min": 1345.546,
-            "max": 1505.5233
+            "mean": 719.9514,
+            "std": 152.914,
+            "min": 508.3195,
+            "max": 864.277
           },
           "energy_penalty": {
             "mean": 0,
             "std": 0.0,
             "min": 0,
             "max": 0
+          },
+          "empty_penalty": {
+            "mean": 1366.6667,
+            "std": 188.5618,
+            "min": 1100,
+            "max": 1500
+          },
+          "service_penalty": {
+            "mean": 1366.6667,
+            "std": 188.5618,
+            "min": 1100,
+            "max": 1500
           },
           "terminal_return_cost": {
             "mean": 0.0,
@@ -3381,10 +3657,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": 1409.3531,
-            "std": 69.2036,
-            "min": 1345.546,
-            "max": 1505.5233
+            "mean": -646.7153,
+            "std": 277.2843,
+            "min": -991.6805,
+            "max": -312.7423
           },
           "replans": {
             "mean": 0,
@@ -3399,38 +3675,38 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 235.6667,
-            "std": 26.4618,
-            "min": 204.9,
-            "max": 269.5
+            "mean": 1263.3,
+            "std": 88.8403,
+            "min": 1155.2,
+            "max": 1372.8
           },
           "completed_runs": 0
         },
         "sa": {
           "runs": 3,
           "remaining_imbalance": {
-            "mean": 0.6667,
-            "std": 0.9428,
+            "mean": 0,
+            "std": 0.0,
             "min": 0,
-            "max": 2
+            "max": 0
           },
           "distance_km": {
-            "mean": 1.8656,
-            "std": 2.6384,
-            "min": 0.0,
-            "max": 5.5968
+            "mean": 168.612,
+            "std": 37.0176,
+            "min": 124.8247,
+            "max": 215.3544
           },
           "vehicle_minutes": {
-            "mean": 8.0968,
-            "std": 11.4507,
-            "min": 0.0,
-            "max": 24.2905
+            "mean": 695.7324,
+            "std": 137.7646,
+            "min": 538.9676,
+            "max": 874.3007
           },
           "relocated": {
-            "mean": 0.6667,
-            "std": 0.9428,
-            "min": 0,
-            "max": 2
+            "mean": 48.6667,
+            "std": 10.2089,
+            "min": 40,
+            "max": 63
           },
           "collected": {
             "mean": 0,
@@ -3439,10 +3715,10 @@
             "max": 0
           },
           "deployed": {
-            "mean": 1.6667,
-            "std": 2.357,
-            "min": 0,
-            "max": 5
+            "mean": 1.3333,
+            "std": 0.4714,
+            "min": 1,
+            "max": 2
           },
           "charged": {
             "mean": 0,
@@ -3451,22 +3727,22 @@
             "max": 0
           },
           "served": {
-            "mean": 416.3333,
-            "std": 22.291,
-            "min": 385,
-            "max": 435
+            "mean": 444.6667,
+            "std": 28.8598,
+            "min": 404,
+            "max": 468
           },
           "unserved": {
-            "mean": 40.6667,
-            "std": 9.3927,
-            "min": 29,
-            "max": 52
+            "mean": 12.3333,
+            "std": 1.6997,
+            "min": 10,
+            "max": 14
           },
           "empty_blocked": {
-            "mean": 40.6667,
-            "std": 9.3927,
-            "min": 29,
-            "max": 52
+            "mean": 12.3333,
+            "std": 1.6997,
+            "min": 10,
+            "max": 14
           },
           "energy_blocked": {
             "mean": 0,
@@ -3481,22 +3757,22 @@
             "max": 0
           },
           "service_rate": {
-            "mean": 0.9119,
-            "std": 0.0156,
-            "min": 0.8919,
-            "max": 0.93
+            "mean": 0.9731,
+            "std": 0.0021,
+            "min": 0.9706,
+            "max": 0.9758
           },
           "revenue": {
-            "mean": 1416.1644,
-            "std": 63.3459,
-            "min": 1365.98,
-            "max": 1505.5233
+            "mean": 1500.7778,
+            "std": 73.8256,
+            "min": 1409.56,
+            "max": 1590.3733
           },
           "van_cost": {
-            "mean": 6.8113,
-            "std": 9.6327,
-            "min": 0.0,
-            "max": 20.434
+            "mean": 610.1959,
+            "std": 131.6905,
+            "min": 455.3193,
+            "max": 777.2082
           },
           "charging_cost": {
             "mean": 0.0,
@@ -3505,16 +3781,28 @@
             "max": 0.0
           },
           "operating_profit": {
-            "mean": 1409.3531,
-            "std": 69.2036,
-            "min": 1345.546,
-            "max": 1505.5233
+            "mean": 890.5818,
+            "std": 117.9768,
+            "min": 725.1918,
+            "max": 992.313
           },
           "energy_penalty": {
             "mean": 0,
             "std": 0.0,
             "min": 0,
             "max": 0
+          },
+          "empty_penalty": {
+            "mean": 1233.3333,
+            "std": 169.9673,
+            "min": 1000,
+            "max": 1400
+          },
+          "service_penalty": {
+            "mean": 1233.3333,
+            "std": 169.9673,
+            "min": 1000,
+            "max": 1400
           },
           "terminal_return_cost": {
             "mean": 0.0,
@@ -3523,10 +3811,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": 1409.3531,
-            "std": 69.2036,
-            "min": 1345.546,
-            "max": 1505.5233
+            "mean": -342.7515,
+            "std": 220.8101,
+            "min": -574.8082,
+            "max": -45.7593
           },
           "replans": {
             "mean": 0,
@@ -3541,27 +3829,27 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 229.5,
-            "std": 38.9313,
-            "min": 190.9,
-            "max": 282.8
+            "mean": 2292.9,
+            "std": 360.2478,
+            "min": 2021.6,
+            "max": 2802.0
           },
           "completed_runs": 0
         }
       },
       "paired_sa_vs_greedy_objective": {
         "pairs": 3,
-        "first_better": 0,
+        "first_better": 3,
         "first_worse": 0,
-        "ties": 3,
-        "mean_difference": 0.0
+        "ties": 0,
+        "mean_difference": 303.9638
       },
       "paired_greedy_vs_none_objective": {
         "pairs": 3,
-        "first_better": 0,
-        "first_worse": 1,
-        "ties": 2,
-        "mean_difference": -2.6058
+        "first_better": 3,
+        "first_worse": 0,
+        "ties": 0,
+        "mean_difference": 2207.9925
       }
     },
     "no_batteries_fleet_targets": {
@@ -3676,6 +3964,18 @@
             "min": 0,
             "max": 0
           },
+          "empty_penalty": {
+            "mean": 4266.6667,
+            "std": 703.9571,
+            "min": 3500,
+            "max": 5200
+          },
+          "service_penalty": {
+            "mean": 4266.6667,
+            "std": 703.9571,
+            "min": 3500,
+            "max": 5200
+          },
           "terminal_return_cost": {
             "mean": 0.0,
             "std": 0.0,
@@ -3683,10 +3983,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": 1411.9589,
-            "std": 66.8595,
-            "min": 1353.3633,
-            "max": 1505.5233
+            "mean": -2854.7078,
+            "std": 708.6828,
+            "min": -3823.01,
+            "max": -2146.6367
           },
           "replans": {
             "mean": 0,
@@ -3701,38 +4001,38 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 116.6,
-            "std": 16.9304,
-            "min": 96.6,
-            "max": 138.0
+            "mean": 108.7333,
+            "std": 42.4151,
+            "min": 77.5,
+            "max": 168.7
           },
           "completed_runs": 0
         },
         "greedy": {
           "runs": 3,
           "remaining_imbalance": {
-            "mean": 29.3333,
-            "std": 4.4969,
-            "min": 23,
-            "max": 33
+            "mean": 32.6667,
+            "std": 0.9428,
+            "min": 32,
+            "max": 34
           },
           "distance_km": {
-            "mean": 494.3582,
-            "std": 23.3013,
-            "min": 469.9828,
-            "max": 525.7503
+            "mean": 532.7946,
+            "std": 17.0484,
+            "min": 510.5661,
+            "max": 551.9953
           },
           "vehicle_minutes": {
-            "mean": 2203.4742,
-            "std": 109.6769,
-            "min": 2081.9762,
-            "max": 2347.7229
+            "mean": 2336.9396,
+            "std": 61.6323,
+            "min": 2253.002,
+            "max": 2399.2474
           },
           "relocated": {
-            "mean": 504.6667,
-            "std": 13.8884,
-            "min": 492,
-            "max": 524
+            "mean": 511.6667,
+            "std": 17.5942,
+            "min": 495,
+            "max": 536
           },
           "collected": {
             "mean": 0,
@@ -3753,22 +4053,22 @@
             "max": 0
           },
           "served": {
-            "mean": 433.3333,
-            "std": 28.5229,
+            "mean": 429.3333,
+            "std": 25.6948,
             "min": 393,
-            "max": 454
+            "max": 448
           },
           "unserved": {
-            "mean": 23.6667,
-            "std": 2.4944,
+            "mean": 27.6667,
+            "std": 4.9889,
             "min": 21,
-            "max": 27
+            "max": 33
           },
           "empty_blocked": {
-            "mean": 23.6667,
-            "std": 2.4944,
+            "mean": 27.6667,
+            "std": 4.9889,
             "min": 21,
-            "max": 27
+            "max": 33
           },
           "energy_blocked": {
             "mean": 0,
@@ -3783,22 +4083,22 @@
             "max": 0
           },
           "service_rate": {
-            "mean": 0.9483,
-            "std": 0.0033,
-            "min": 0.9439,
-            "max": 0.9517
+            "mean": 0.9399,
+            "std": 0.0073,
+            "min": 0.9314,
+            "max": 0.9493
           },
           "revenue": {
-            "mean": 1467.64,
-            "std": 77.9039,
-            "min": 1370.4,
-            "max": 1561.1133
+            "mean": 1453.24,
+            "std": 67.0332,
+            "min": 1371.0233,
+            "max": 1535.22
           },
           "van_cost": {
-            "mean": 1813.5958,
-            "std": 86.3253,
-            "min": 1722.2449,
-            "max": 1929.4093
+            "mean": 1948.9247,
+            "std": 60.329,
+            "min": 1869.6485,
+            "max": 2015.8729
           },
           "charging_cost": {
             "mean": 0.0,
@@ -3807,16 +4107,28 @@
             "max": 0.0
           },
           "operating_profit": {
-            "mean": -345.9558,
-            "std": 70.3396,
-            "min": -418.7331,
-            "max": -250.8382
+            "mean": -495.6847,
+            "std": 11.2665,
+            "min": -507.776,
+            "max": -480.6529
           },
           "energy_penalty": {
             "mean": 0,
             "std": 0.0,
             "min": 0,
             "max": 0
+          },
+          "empty_penalty": {
+            "mean": 2766.6667,
+            "std": 498.8877,
+            "min": 2100,
+            "max": 3300
+          },
+          "service_penalty": {
+            "mean": 2766.6667,
+            "std": 498.8877,
+            "min": 2100,
+            "max": 3300
           },
           "terminal_return_cost": {
             "mean": 0.0,
@@ -3825,16 +4137,16 @@
             "max": 0.0
           },
           "objective": {
-            "mean": -345.9558,
-            "std": 70.3396,
-            "min": -418.7331,
-            "max": -250.8382
+            "mean": -3262.3514,
+            "std": 500.6715,
+            "min": -3807.776,
+            "max": -2598.6252
           },
           "replans": {
-            "mean": 0,
-            "std": 0.0,
+            "mean": 0.3333,
+            "std": 0.4714,
             "min": 0,
-            "max": 0
+            "max": 1
           },
           "constraint_violations": {
             "mean": 0,
@@ -3843,38 +4155,38 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 1404.3333,
-            "std": 151.1131,
-            "min": 1190.9,
-            "max": 1520.4
+            "mean": 1478.4667,
+            "std": 71.5575,
+            "min": 1417.5,
+            "max": 1578.9
           },
           "completed_runs": 0
         },
         "sa": {
           "runs": 3,
           "remaining_imbalance": {
-            "mean": 25.6667,
-            "std": 1.2472,
-            "min": 24,
-            "max": 27
+            "mean": 31,
+            "std": 0.8165,
+            "min": 30,
+            "max": 32
           },
           "distance_km": {
-            "mean": 509.848,
-            "std": 12.5633,
-            "min": 499.4802,
-            "max": 527.5273
+            "mean": 482.7765,
+            "std": 18.6774,
+            "min": 460.5834,
+            "max": 506.2773
           },
           "vehicle_minutes": {
-            "mean": 2278.5975,
-            "std": 64.9337,
-            "min": 2232.4845,
-            "max": 2370.4274
+            "mean": 2088.1042,
+            "std": 77.527,
+            "min": 1993.7374,
+            "max": 2183.6284
           },
           "relocated": {
-            "mean": 524.6667,
-            "std": 18.9795,
-            "min": 507,
-            "max": 551
+            "mean": 476,
+            "std": 14.8549,
+            "min": 465,
+            "max": 497
           },
           "collected": {
             "mean": 0,
@@ -3895,21 +4207,21 @@
             "max": 0
           },
           "served": {
-            "mean": 432.3333,
-            "std": 28.5229,
-            "min": 392,
-            "max": 453
+            "mean": 430.6667,
+            "std": 28.0753,
+            "min": 391,
+            "max": 452
           },
           "unserved": {
-            "mean": 24.6667,
-            "std": 3.0912,
-            "min": 22,
+            "mean": 26.3333,
+            "std": 2.4944,
+            "min": 23,
             "max": 29
           },
           "empty_blocked": {
-            "mean": 24.6667,
-            "std": 3.0912,
-            "min": 22,
+            "mean": 26.3333,
+            "std": 2.4944,
+            "min": 23,
             "max": 29
           },
           "energy_blocked": {
@@ -3925,22 +4237,22 @@
             "max": 0
           },
           "service_rate": {
-            "mean": 0.9461,
-            "std": 0.0049,
+            "mean": 0.9425,
+            "std": 0.002,
             "min": 0.9397,
-            "max": 0.9517
+            "max": 0.9444
           },
           "revenue": {
-            "mean": 1458.7378,
-            "std": 90.3652,
-            "min": 1348.6333,
-            "max": 1569.9733
+            "mean": 1461.1789,
+            "std": 67.0727,
+            "min": 1376.3433,
+            "max": 1540.3433
           },
           "van_cost": {
-            "mean": 1871.3335,
-            "std": 47.3897,
-            "min": 1833.3727,
-            "max": 1938.146
+            "mean": 1761.545,
+            "std": 67.6539,
+            "min": 1680.8107,
+            "max": 1846.3762
           },
           "charging_cost": {
             "mean": 0.0,
@@ -3949,16 +4261,28 @@
             "max": 0.0
           },
           "operating_profit": {
-            "mean": -412.5957,
-            "std": 105.6376,
-            "min": -493.8485,
-            "max": -263.3993
+            "mean": -300.3661,
+            "std": 68.3538,
+            "min": -381.1048,
+            "max": -213.9607
           },
           "energy_penalty": {
             "mean": 0,
             "std": 0.0,
             "min": 0,
             "max": 0
+          },
+          "empty_penalty": {
+            "mean": 2633.3333,
+            "std": 249.4438,
+            "min": 2300,
+            "max": 2900
+          },
+          "service_penalty": {
+            "mean": 2633.3333,
+            "std": 249.4438,
+            "min": 2300,
+            "max": 2900
           },
           "terminal_return_cost": {
             "mean": 0.0,
@@ -3967,10 +4291,10 @@
             "max": 0.0
           },
           "objective": {
-            "mean": -412.5957,
-            "std": 105.6376,
-            "min": -493.8485,
-            "max": -263.3993
+            "mean": -2933.6995,
+            "std": 183.9659,
+            "min": -3113.9607,
+            "max": -2681.1048
           },
           "replans": {
             "mean": 0,
@@ -3985,27 +4309,27 @@
             "max": 0
           },
           "runtime_ms": {
-            "mean": 2870.6333,
-            "std": 169.3815,
-            "min": 2727.9,
-            "max": 3108.6
+            "mean": 3703.8,
+            "std": 59.1572,
+            "min": 3621.1,
+            "max": 3756.1
           },
           "completed_runs": 0
         }
       },
       "paired_sa_vs_greedy_objective": {
         "pairs": 3,
-        "first_better": 1,
-        "first_worse": 2,
+        "first_better": 2,
+        "first_worse": 1,
         "ties": 0,
-        "mean_difference": -66.6399
+        "mean_difference": 328.6519
       },
       "paired_greedy_vs_none_objective": {
         "pairs": 3,
-        "first_better": 0,
-        "first_worse": 3,
+        "first_better": 1,
+        "first_worse": 2,
         "ties": 0,
-        "mean_difference": -1757.9146
+        "mean_difference": -407.6436
       }
     }
   },

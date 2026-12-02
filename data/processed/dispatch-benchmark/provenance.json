@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "corpus": "dispatch-benchmark",
+  "fixed_commit": "d78e86195e17d19f5b6f71389bd047f3fee47843",
+  "code_clean": true,
+  "python": "3.14.2 (v3.14.2:df793163d58, Dec  5 2025, 12:18:06) [Clang 16.0.0 (clang-1600.0.26.6)]",
+  "executable": "/Users/fblrkus/orca/workspaces/itai-hackathon/telescopefish/.venv/bin/python",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "defaults": {
+    "mode": "task",
+    "method": "greedy",
+    "vehicles": 3,
+    "capacity": 10,
+    "speed_kmh": 20,
+    "iterations": 200,
+    "seed": 42,
+    "environment_seed": 2026,
+    "battery": false,
+    "charging_places": 20,
+    "charge_minutes": 240,
+    "van_cost_multiplier": 1.5,
+    "return_weight": 1.1,
+    "soc_min": 0.0,
+    "soc_max": 1.0,
+    "health_min": 0.9,
+    "health_max": 1.0,
+    "nominal_range_km": 50,
+    "reserve_km": 1.0,
+    "low_range_km": 10.0,
+    "degradation_max": 0.001,
+    "health_floor": 0.7,
+    "energy_penalty": 100,
+    "empty_penalty": 100,
+    "ride_base": 1.0,
+    "ride_per_minute": 0.2,
+    "van_km_cost": 2.0,
+    "van_minute_cost": 0.1,
+    "charge_cost": 1.0,
+    "stop_minutes": 1.0,
+    "handling_minutes": 0.25,
+    "frame_interval": 5,
+    "decision_interval": 15,
+    "plan_minutes": 90,
+    "max_candidates": 80,
+    "max_jobs_per_van": 3,
+    "unit_value": null,
+    "makespan_weight": 2.0,
+    "return_to_depot": null,
+    "return_window": 60,
+    "multistop": false,
+    "tour_pairs": 6
+  },
+  "inputs_sha256": {
+    "backend/dispatch.py": "56f6e296411a29fea3183861652d7cd05992affc4f656e37cc77bb7484ea1b66",
+    "backend/dispatch_routes.py": "0af8401b003c00894abbabe26a009443601efd54e51f00b0254ce6a38f341828",
+    "backend/routing.py": "4837d31c6f27fd545af10f18a95909ecbb8ec7ca11e28f3f037758c6225c9398",
+    "scripts/benchmark_dispatch.py": "763176233d5c33e28767aa709756da449df543261e74ddd90590f97f65a01a17",
+    "scripts/dispatch_sensitivity.py": "2170bf56721ca2280bf189267b8ae76ff5c6a3907df84cee7e13f87429fc65e1",
+    "data/processed/dispatch/bundle.json.gz": "55a1ecdab2ea9b0b672e0f89332e36c69552e192a32020d44c3165860b26c64a",
+    "requirements.lock": "009813540373f118115eab73d50e9335cfa8595518fdb85c7d5745dfe3e76004"
+  },
+  "command": "PYTHONPATH=. /Users/fblrkus/orca/workspaces/itai-hackathon/telescopefish/.venv/bin/python scripts/benchmark_dispatch.py --workers 2",
+  "cwd": "/Users/fblrkus/orca/workspaces/itai-hackathon/final-dispatch",
+  "workers": 2,
+  "package_versions": {
+    "networkx": "3.7",
+    "numpy": "2.5.5",
+    "fastapi": "0.165.0"
+  },
+  "runtime_note": "Измерено локально в пуле из 2 процессов, одновременно с независимым экспериментом (ещё 2 процесса); не latency сайта и не изолированный CPU benchmark.",
+  "result_written_utc": "2026-12-02T13:31:54.588574+00:00",
+  "reconstructed_worlds_sha256": "0797d1936be2914dc5c86fb49a1754a255acb516813997c6a3036d98a5bfcb96",
+  "bundle": {
+    "zones": 87,
+    "depots": 1,
+    "depot_zone": 79,
+    "graph_nodes": 7912,
+    "graph_edges": 24252,
+    "dates": [
+      "2024-06-10",
+      "2024-06-11",
+      "2024-06-12",
+      "2024-06-13",
+      "2024-06-14"
+    ],
+    "gzip_decompressed_sha256": "c794a267e7c627002d47130a6ec73741675522457c7b09b7bb2f47147c5718b3"
+  },
+  "csv_serialization": {
+    "generated_sha256": "eff63e0fff6e88e28d7ab1483354ad241fa87d87a5c69ae745d84e40ac0507e0",
+    "stored_line_endings": "LF",
+    "postprocessing": "summary.csv: replace CRLF bytes with LF before hashing and commit; values unchanged"
+  },
+  "parameters": {
+    "fleet": 175,
+    "vehicles": 3,
+    "capacity": 10,
+    "speed_kmh": 20,
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ],
+    "sa_seed": 42,
+    "task_iterations": 200,
+    "operations_iterations": 100,
+    "operations_days": 3,
+    "wall_seconds": 81.8
+  },
+  "base_model": {
+    "fleet": 175,
+    "vehicles": 3,
+    "capacity": 10,
+    "speed_kmh": 20,
+    "initial_van_load": 0,
+    "depots": 1,
+    "zones": 87,
+    "multistop": false,
+    "service_penalty_per_refusal": 100
+  },
+  "protocol": {
+    "periods": [
+      "morning",
+      "daytime",
+      "evening",
+      "night"
+    ],
+    "dates": [
+      "2024-06-10",
+      "2024-06-11",
+      "2024-06-12",
+      "2024-06-13",
+      "2024-06-14"
+    ],
+    "fleet": 175,
+    "vehicles": 3,
+    "capacity": 10,
+    "speed_kmh": 20,
+    "initial_van_load": 0,
+    "depots": 1,
+    "zones": 87,
+    "target_task": "forecast",
+    "task_battery": false,
+    "operations_battery": [
+      true,
+      false
+    ],
+    "operations_target": [
+      "forecast",
+      "fleet"
+    ],
+    "multistop": false,
+    "service_penalty_per_refusal": 100
+  },
+  "outputs_sha256": {
+    "runs.json": "1ee780223fdb7d1341772ff6c214ae34c2f85c5d2f7ce797fc838b700a027624",
+    "summary.json": "e896ad4397893fe8e901b0993b83137ee76c551b7365b1645695dda3c492b9a2",
+    "summary.csv": "5fd0e9e6770910bc225cdb07401cb28f09facb6cbc8798abc002bfda37aec20c"
+  },
+  "checks": {
+    "rows": 216,
+    "task_rows": 180,
+    "operations_rows": 36,
+    "scenario_condition_groups": 72,
+    "duplicate_identities": 0,
+    "method_scenario_equality": true,
+    "expected_grid_exact": true,
+    "csv_json_equal": true,
+    "summary_recomputed_equal": true,
+    "violations_total": 0,
+    "operations_penalty_and_objective_components_equal": true,
+    "inputs_unchanged": true,
+    "config_defaults_unchanged": true,
+    "shared_world_check": "Complete expected scenario identity sets equal across methods; construction shares one world per job in fixed script",
+    "verification_script_sha256": "fbcaf3badc22c69c0ca21578b869dc4f19aa8e1e3d7d70d53540fac07caf5a3b"
+  },
+  "limitations": [
+    "Синтетическая симуляция, не результат оператора.",
+    "Не независимый аудит алгоритма и не saved-solution replay.",
+    "Незавершённое утро не доказывает невозможность или оптимальность.",
+    "Корпуса 216 и 900 имеют разные seeds/battery/target условия; не объединять.",
+    "Optional multistop 540, архивная trace и manifest не изменялись."
+  ]
+}

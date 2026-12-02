@@ -14,7 +14,7 @@
   "streets_sha256": "3170d9a1217200821000241e22576031fb1714acac5890f2df163e1e5a7128bd",
   "neighborhoods_sha256": "2937d4c487d88103b989a70afdd8b91f6409b42446f5388130e9055a88e987d5",
   "overlay_sha256": "2124d418b1e87039a0f0830c521edbbe7ecd111972604c7c690235f1050e3c28",
-  "code_sha256": "fc205b53dbd1f79830102c55702bfbb7be2d9c02d0fd4c9c8aeb30937f9aec26",
+  "code_sha256": "8131aa7dcfad6e66f11b6fbdc8681710f13eb1c59daf236f5e3bf08514cce728",
   "training": "2024-06-03..2024-06-09",
   "snapshot_audit": {
     "street_attached_units": 1641,

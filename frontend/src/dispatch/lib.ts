@@ -152,18 +152,17 @@ export function stamp(date: string, startHourValue: number, minute: number): str
   return `${dateLabel(dateOffset(date, t.dayOffset))}, ${t.clock}`;
 }
 
-/** Ближайший реальный кадр (кадры идут каждые ~5 минут, массив отсортирован). */
+/** Последний доступный кадр на текущую минуту: не показываем будущее состояние. */
 export function nearestFrame(frames: DFrame[], minute: number): DFrame | undefined {
   if (!frames.length) return undefined;
   let lo = 0;
   let hi = frames.length - 1;
   while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (frames[mid].minute < minute) lo = mid + 1;
-    else hi = mid;
+    const mid = Math.ceil((lo + hi) / 2);
+    if (frames[mid].minute <= minute) lo = mid;
+    else hi = mid - 1;
   }
-  const prev = frames[Math.max(0, lo - 1)];
-  return Math.abs(prev.minute - minute) <= Math.abs(frames[lo].minute - minute) ? prev : frames[lo];
+  return frames[lo];
 }
 
 export function lastMinute(run: DispatchRun | undefined, method: Method): number {

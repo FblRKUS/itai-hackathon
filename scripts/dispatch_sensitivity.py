@@ -24,7 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'scripts'))
 import benchmark_dispatch as bd  # noqa: E402
-from backend.dispatch import PERIODS, DispatchConfig, make_world, run_dispatch  # noqa: E402
+from backend.dispatch import DispatchConfig, make_world, run_dispatch  # noqa: E402
+
+# Fixed experiment protocol; the optional full_day UI slot is not part of this corpus.
+PERIODS = ("morning", "daytime", "evening", "night")
 
 FLEET = 175
 SA_SEEDS = (42, 43, 44)

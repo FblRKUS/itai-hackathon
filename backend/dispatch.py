@@ -71,6 +71,7 @@ class DispatchConfig:
     charge_cost: float = 1.0
     stop_minutes: float = 1.0
     handling_minutes: float = 0.25
+    frame_interval: float = 5       # minutes between snapshots; web playback uses 1
     decision_interval: float = 15
     plan_minutes: float = 90
     max_candidates: int = 80
@@ -89,6 +90,7 @@ class DispatchConfig:
                or not 0 <= self.soc_min <= self.soc_max <= 1
                or not 0 < self.health_min <= self.health_max <= 1
                or self.nominal_range_km <= 0 or self.van_cost_multiplier < 0 or self.return_weight < 0
+               or not math.isfinite(self.frame_interval) or self.frame_interval <= 0
                or self.stop_minutes < 0 or self.handling_minutes < 0 or self.decision_interval <= 0
                or not 0 <= self.degradation_max < 1 or not 0 < self.health_floor <= 1)
         if self.multistop and (self.mode != 'task' or self.battery or self.tour_pairs < 1):
@@ -296,7 +298,7 @@ class Sim:
     def emit_frames(self, until):
         while self.next_frame < until and self.next_frame <= self.w.horizon:
             self.frames.append(self.snapshot(self.next_frame))
-            self.next_frame += 5
+            self.next_frame += self.c.frame_interval
 
     # ---- state queries -------------------------------------------------
     def active_targets(self, minute):

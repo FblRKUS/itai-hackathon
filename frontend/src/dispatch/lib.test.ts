@@ -76,10 +76,13 @@ const frame = (minute: number): DFrame => ({
 });
 
 describe("кадры и перекрытия", () => {
-  it("nearestFrame берёт ближайшую реальную минуту", () => {
+  it("nearestFrame берёт последний кадр без просмотра будущего", () => {
     const frames = [0, 5, 10, 15].map(frame);
     expect(nearestFrame(frames, 7)?.minute).toBe(5);
-    expect(nearestFrame(frames, 8)?.minute).toBe(10);
+    expect(nearestFrame(frames, 8)?.minute).toBe(5);
+    expect(nearestFrame(frames, 10)?.minute).toBe(10);
+    expect(nearestFrame([0, 1, 2, 3].map(frame), 1)?.minute).toBe(1);
+    expect(nearestFrame([0, 1, 2, 3].map(frame), 1.9)?.minute).toBe(1);
     expect(nearestFrame(frames, 99)?.minute).toBe(15);
     expect(nearestFrame([], 3)).toBeUndefined();
   });

@@ -106,7 +106,7 @@ def calculate(key):
                                 environment_seed=request.environment_seed, battery=request.battery,
                                 charging_places=request.charging_places, charge_minutes=request.charge_minutes,
                                 van_cost_multiplier=request.van_cost_multiplier, return_weight=request.return_weight,
-                                return_to_depot=request.return_to_depot)
+                                return_to_depot=request.return_to_depot, frame_interval=1)
         started = perf_counter()
         try:
             result = run_dispatch(world, config, closures)

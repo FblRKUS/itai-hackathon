@@ -10,6 +10,7 @@ from time import perf_counter
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend.dispatch import PERIODS, DispatchConfig, make_world, run_dispatch
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data/processed/dispatch'
 LEGACY_MAP = ROOT / 'data/processed/experiment/map.json'
 RUN_SLOTS = threading.BoundedSemaphore(2)
+RUN_CACHE_SIZE = 4  # minute snapshots make multi-day results large; bound retained histories
 router = APIRouter(prefix='/api/dispatch')
 
 
@@ -92,7 +94,7 @@ def bootstrap():
                 manifest=bundle['manifest'], map=dict(roads=road_list(), water=water()))
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=RUN_CACHE_SIZE)
 def calculate(key):
     request = DispatchRequest.model_validate_json(key)
     bundle = load_bundle()
@@ -114,11 +116,14 @@ def calculate(key):
             raise HTTPException(422, str(error)) from None
         result['metrics']['runtime_ms'] = round((perf_counter() - started) * 1000, 2)
         results[method] = result
-    return dict(date=request.date, mode=request.mode, period=request.period, start_hour=world.start_hour,
+    payload = dict(date=request.date, mode=request.mode, period=request.period, start_hour=world.start_hour,
                 horizon=world.horizon, config={**asdict(config), 'method': 'all', 'return_to_depot': request.return_to_depot if request.return_to_depot is not None
                                               else request.mode == 'operations', 'fleet_size': request.fleet_size,
                                               'days': request.days, 'closures': [c.model_dump() for c in request.closures]},
                 results=results)
+    # Retain the wire representation instead of thousands of nested snapshot dictionaries.
+    # Returning it directly also avoids FastAPI walking/serialising the same cached tree again.
+    return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode('utf-8')
 
 
 @router.post('/run')
@@ -141,6 +146,6 @@ def run(request: DispatchRequest):
     if not RUN_SLOTS.acquire(blocking=False):
         raise HTTPException(429, 'Уже выполняются два расчёта. Повторите через несколько секунд.')
     try:
-        return calculate(request.model_dump_json())
+        return Response(content=calculate(request.model_dump_json()), media_type='application/json')
     finally:
         RUN_SLOTS.release()

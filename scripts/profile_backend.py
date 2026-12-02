@@ -20,6 +20,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from backend.dispatch_api import RUN_CACHE_SIZE  # noqa: E402
 
 
 def process_value(pid, field):
@@ -125,8 +127,8 @@ def main():
                     results.append(request(payload))
                 return results
 
-            stage("sixteen_distinct_cached_runs", fill_cache,
-                  dict(entries=16, alternating="3-day operations/high budget and task/default", environment_seeds=[5000, 5015]))
+            stage("sixteen_distinct_runs_with_eviction", fill_cache,
+                  dict(requests=16, cache_limit=RUN_CACHE_SIZE, alternating="3-day operations/high budget and task/default", environment_seeds=[5000, 5015]))
 
             def concurrent():
                 with ThreadPoolExecutor(max_workers=2) as pool:
@@ -144,7 +146,7 @@ def main():
                                  server_processes=1, rss_unit="MiB (ps RSS KiB / 1024)"),
                 limitations=["Development host may be busy with other work; timings are not a VPS SLA.",
                              "RSS samples every 250 ms can miss brief peaks; this is not a load/soak test.",
-                             "One uvicorn process, two dispatch calculation slots, cache maxsize16 per process.",
+                             f"One uvicorn process, two dispatch calculation slots, cache maxsize{RUN_CACHE_SIZE} per process.",
                              "Profile uses the public default single-trip planner; benchmark CLI jobs are separate."],
                 peak_rss_mib=round(max(rss for _, rss in samples), 1), stages=stages)
             path = Path(args.out)

@@ -47,6 +47,18 @@ def test_run_returns_three_policies_on_same_environment():
 def test_second_identical_request_is_cached():
     first = client.post('/api/dispatch/run', json=FAST).json()
     assert client.post('/api/dispatch/run', json=FAST).json() == first
+    # The cache must retain compact wire bytes, while the public endpoint stays normal JSON.
+    key = dispatch_api.DispatchRequest(**FAST).model_dump_json()
+    wire = dispatch_api.calculate(key)
+    assert isinstance(wire, bytes)
+    import json
+    assert json.loads(wire) == first
+    assert client.post('/api/dispatch/run', json=FAST).headers['content-type'] == 'application/json'
+
+
+def test_run_cache_bounds_retained_minute_histories():
+    assert dispatch_api.RUN_CACHE_SIZE == 4
+    assert dispatch_api.calculate.cache_info().maxsize == dispatch_api.RUN_CACHE_SIZE
 
 
 def test_closure_requires_known_road_and_is_replayed():

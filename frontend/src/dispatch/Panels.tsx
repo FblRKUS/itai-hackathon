@@ -318,7 +318,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
 
 /* ---------- Маршрутные листы ---------- */
 
-export function RouteSheets(p: { result: DResult; bootstrap: DispatchBootstrap; startHour: number; minute: number }) {
+export function RouteSheets(p: { result: DResult; bootstrap: DispatchBootstrap; startHour: number; minute: number; mode: RunRequest['mode']; method: Method }) {
   const ids = [...new Set([...p.result.route_sheets.map((s) => s.truck_id), ...p.result.moves.map((m) => m.truck_id)])].sort((a, b) => a - b);
   const [truck, setTruck] = useState(ids[0] ?? 0);
   const current = ids.includes(truck) ? truck : ids[0];
@@ -342,6 +342,13 @@ export function RouteSheets(p: { result: DResult; bootstrap: DispatchBootstrap; 
         <h2>Маршрутные листы</h2>
         <span>фактически выполненные остановки; не доказано, что порядок оптимален</span>
       </div>
+      {p.mode === 'operations' && p.method !== 'none' && p.result.moves.length === 0 && (
+        <p className="dv-empty" role="status">
+          Планировщик не назначил поездок за этот период. В режиме «Операции» перевозки выбираются по ожидаемому обслуживанию,
+          энергетическим отказам и затратам; при слабом спросе или дорогой работе простой возможен.
+          Это решение эвристики, а не доказательство оптимальности. Для задачи с обязательными целевыми запасами выберите «Задача на слот».
+        </p>
+      )}
       <div role="tablist" aria-label="Фургон" className="dv-tabs">
         {ids.map((id) => (
           <button key={id} role="tab" aria-selected={id === current} className={id === current ? "active" : ""} onClick={() => setTruck(id)}>

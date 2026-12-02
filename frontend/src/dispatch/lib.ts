@@ -15,7 +15,7 @@ import type {
 export const METHODS: Method[] = ["none", "greedy", "sa"];
 export const MAX_CLOSURES = 10;
 export const DEFAULT_CLOSURE_MINUTES = 120;
-export const TRUCK_COLORS = ["#e0702f", "#0f8a8a", "#5a55c8", "#b8368a", "#8c7a1f"];
+export const TRUCK_COLORS = ["var(--van-1)", "var(--van-2)", "var(--van-3)", "var(--van-4)", "var(--van-5)"];
 
 export const PERIOD_START: Record<Period, number> = {
   morning: 7,

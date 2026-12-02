@@ -19,11 +19,11 @@ function geometryPath(g: Geometry): string {
 }
 
 const LANDUSE: Record<string, string> = {
-  residential: "#e4ddc1",
-  industrial: "#c9c4d2",
-  institutional: "#d3c9e1",
-  recreation: "#bdd6c6",
-  mixed: "#d7dddf",
+  residential: "var(--lu-residential)",
+  industrial: "var(--lu-industrial)",
+  institutional: "var(--lu-institutional)",
+  recreation: "var(--lu-recreation)",
+  mixed: "var(--lu-mixed)",
 };
 
 type Props = {
@@ -107,7 +107,7 @@ export default function MapView(p: Props) {
             <path
               d={line(seg.path)}
               className={`${cls} ${seg.arrival <= minute ? "done" : ""} ${picked ? "picked" : ""}`}
-              stroke={picked ? "#101828" : color}
+              stroke={picked ? "rgb(var(--c-strong))" : color}
               style={{ pointerEvents: "none" }}
             />
             {pickable && (
@@ -159,21 +159,21 @@ export default function MapView(p: Props) {
         }}
         onPointerCancel={() => (drag.current = null)}
       >
-        <rect x="-30000" y="-30000" width="80000" height="80000" fill="#edf2f3" />
+        <rect x="-30000" y="-30000" width="80000" height="80000" fill="rgb(var(--map-bg))" />
         {zones.map(({ zone, path }) => (
           <path
             key={zone.properties.id}
             d={path}
             fillRule="evenodd"
             className={`zone-shape ${p.selectedZone === zone.properties.id ? "selected" : ""}`}
-            fill={p.showLanduse ? (LANDUSE[zone.properties.area_based_label] ?? "#dfe6e5") : "#e5eceb"}
+            fill={p.showLanduse ? (LANDUSE[zone.properties.area_based_label] ?? "rgb(var(--map-zone))") : "rgb(var(--map-zone))"}
             onClick={() => !dragged.current && p.onSelectZone(zone.properties.id)}
           >
             <title>{zone.properties.name}</title>
           </path>
         ))}
-        <path d={water} fill="#b4d4e0" fillRule="evenodd" pointerEvents="none" />
-        <path d={roads} fill="none" stroke="#fff" strokeWidth="9" opacity="0.92" pointerEvents="none" />
+        <path d={water} fill="rgb(var(--map-water))" fillRule="evenodd" pointerEvents="none" />
+        <path d={roads} fill="none" stroke="rgb(var(--map-road))" strokeWidth="9" opacity="0.1" pointerEvents="none" />
         {routeLayer}
         {[...closedNow].map((road) => {
           const geom = p.roadGeom.get(road);
@@ -202,14 +202,14 @@ export default function MapView(p: Props) {
                 onClick={() => !dragged.current && p.onSelectZone(id)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && p.onSelectZone(id)}
               >
-                <circle cx={x} cy={y} r={r} fill={deficit ? "#df7847" : "#2c7a7b"} opacity="0.88" stroke="#fff" strokeWidth="14" />
-                <text x={x} y={y + 38} textAnchor="middle" fontSize="105" fill="#fff" fontWeight="800">
+                <circle cx={x} cy={y} r={r} fill={deficit ? "rgb(var(--c-warn))" : "rgb(var(--c-accent))"} opacity="0.92" stroke="rgb(var(--map-bg))" strokeWidth="14" />
+                <text x={x} y={y + 38} textAnchor="middle" fontSize="105" fill="rgb(var(--c-on-accent))" fontWeight="600">
                   {stock}
                 </text>
                 {low > 0 && (
                   <g>
-                    <circle cx={x + r * 0.8} cy={y - r * 0.8} r="58" fill="#b42318" stroke="#fff" strokeWidth="10" />
-                    <text x={x + r * 0.8} y={y - r * 0.8 + 28} textAnchor="middle" fontSize="76" fill="#fff" fontWeight="800">
+                    <circle cx={x + r * 0.8} cy={y - r * 0.8} r="58" fill="rgb(var(--c-danger))" stroke="rgb(var(--map-bg))" strokeWidth="10" />
+                    <text x={x + r * 0.8} y={y - r * 0.8 + 28} textAnchor="middle" fontSize="76" fill="rgb(var(--c-on-accent))" fontWeight="600">
                       {low}
                     </text>
                   </g>
@@ -218,8 +218,8 @@ export default function MapView(p: Props) {
             );
           })}
         <g aria-label="Модельное депо (синтетическое)">
-          <rect x={dx - 90} y={dy - 90} width="180" height="180" transform={`rotate(45 ${dx} ${dy})`} fill="#183c50" stroke="#fff" strokeWidth="14" />
-          <text x={dx + 150} y={dy - 110} fontSize="125" fontWeight="800" fill="#183c50" stroke="#fff" strokeWidth="28" paintOrder="stroke">
+          <rect x={dx - 90} y={dy - 90} width="180" height="180" transform={`rotate(45 ${dx} ${dy})`} fill="rgb(var(--c-fg))" stroke="rgb(var(--map-bg))" strokeWidth="14" />
+          <text x={dx + 150} y={dy - 110} fontSize="125" fontWeight="500" fill="rgb(var(--c-fg))" stroke="rgb(var(--map-bg))" strokeWidth="28" paintOrder="stroke">
             Депо (модель)
           </text>
         </g>
@@ -229,8 +229,8 @@ export default function MapView(p: Props) {
           return (
             <g key={t.id} className="dv-truck">
               <title>{`Фургон ${t.id + 1}: ${t.status}, загружено ${t.load}`}</title>
-              <rect x={x - 110} y={y - 80} width="220" height="160" rx="40" fill={color} stroke="#fff" strokeWidth="16" />
-              <text x={x} y={y + 40} textAnchor="middle" fontSize="120" fontWeight="800" fill="#fff">
+              <rect x={x - 110} y={y - 80} width="220" height="160" rx="40" fill={color} stroke="rgb(var(--map-bg))" strokeWidth="16" />
+              <text x={x} y={y + 40} textAnchor="middle" fontSize="120" fontWeight="600" fill="rgb(var(--c-on-accent))">
                 {t.id + 1}
               </text>
             </g>

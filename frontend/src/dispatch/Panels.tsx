@@ -250,7 +250,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
     <section className={`comparison-panel dv-compare ${p.stale ? "stale" : ""}`} aria-label="Сравнение стратегий">
       <div className="comparison-heading">
         <div>
-          <p className="eyebrow">ОДНА СРЕДА, ОДИН SEED, ТРИ СТРАТЕГИИ</p>
+          <p className="eyebrow">Одна среда, один seed, три стратегии</p>
           <h2>Сравнение стратегий</h2>
         </div>
         <span>{ops ? "Операции: модельные экономические единицы" : "Задача: makespan и остаток дисбаланса"}</span>
@@ -553,7 +553,7 @@ export function AssumptionsModal({ onClose, config }: { onClose: () => void; con
     <div className="modal-backdrop" onClick={onClose}>
       <section className="data-modal" role="dialog" aria-modal="true" aria-labelledby="dv-modal-title" onClick={(e) => e.stopPropagation()}>
         <button className="close-modal" autoFocus aria-label="Закрыть" onClick={onClose}><X size={20} /></button>
-        <p className="eyebrow">ДОПУЩЕНИЯ МОДЕЛИ</p>
+        <p className="eyebrow">Допущения модели</p>
         <h2 id="dv-modal-title">Что здесь наблюдение, а что модель</h2>
         <dl>
           {rows.map(([k, v]) => (

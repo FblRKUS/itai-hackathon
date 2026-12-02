@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import DispatchApp from "./DispatchApp";
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/onest";
 import "./styles.css";
 import "./dispatch.css";
 

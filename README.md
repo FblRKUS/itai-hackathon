@@ -5,7 +5,7 @@
 An educational scooter rebalancing dispatcher for Minneapolis.<br>
 Introduction to AI · Innopolis University · Fall 2026 · team **secret deepseek api**
 
-[Open demo](https://itai.fblrkus.ru/) · [Watch video (3:06)](docs/assets/demo/rebalance-demo-en-2026-12-03.mp4) · [Run locally](#running) · [How the AI works](#how-our-ai-works) · [Results](#results) · [Documentation](docs/README.md)
+[Open demo](https://itai.fblrkus.ru/) · [Watch video (3:20)](docs/assets/demo/rebalance-demo-en-2026-12-03.mp4) · [Run locally](#running) · [How the AI works](#how-our-ai-works) · [Results](#results) · [Documentation](docs/README.md)
 
 ![Dispatcher: Minneapolis map, van routes and scenario metrics](docs/assets/demo/dispatch-overview-en-2026-12-03.png)
 

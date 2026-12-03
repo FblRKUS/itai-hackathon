@@ -1,5 +1,5 @@
 'use strict';
-// DEMO-04: record an English walkthrough of the real dispatcher UI with Playwright.
+// DEMO-04/05: record an English walkthrough of the real dispatcher UI with Playwright.
 // Recording-only helper: no mocks, no fixtures, no app changes; cursor and captions are overlays.
 // Usage (Playwright installed outside Git, e.g. in .work/demo-04/rec):
 //   NODE_PATH=.work/demo-04/rec/node_modules node scripts/record_demo.cjs --rehearse
@@ -105,6 +105,23 @@ async function minuteTo(page, target) {
   throw new Error(`STEP FAIL: timeline did not reach minute ${target}`);
 }
 
+async function checkMotion(page) {
+  const samples = await page.evaluate(async () => {
+    const poses = new Set();
+    const heights = new Set();
+    const end = performance.now() + 1000;
+    while (performance.now() < end) {
+      poses.add([...document.querySelectorAll('.dv-truck')].map((el) => el.getAttribute('transform')).join('|'));
+      heights.add(document.querySelector('.dv-vans').getBoundingClientRect().height);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    return { uniquePoses: poses.size, heights: [...heights] };
+  });
+  note('smooth-motion', samples);
+  if (samples.uniquePoses < 10 || samples.heights.length !== 1 || samples.heights[0] !== 70)
+    throw new Error('CHECK FAIL: smooth van motion or stable status strip');
+}
+
 async function flow(page) {
   const expect = (cond, msg) => { if (!cond) throw new Error(`CHECK FAIL: ${msg}`); note('check', msg); };
   await page.goto(URL, { waitUntil: 'networkidle', timeout: 180000 });
@@ -151,11 +168,15 @@ async function flow(page) {
   await click(page, vans.getByRole('tab', { name: 'Van 1' }), 'route sheet van 1', 1500);
 
   // 4. Playback
+  await click(page, page.getByRole('tab', { name: 'Roads' }), 'roads tab for full-map playback', 500);
   await scrollTo(page, page.getByRole('heading', { name: 'Map and van routes' }), 'map heading');
-  await select(page, page.getByLabel('Playback speed'), '15', 'playback speed');
-  await say(page, 'Playback: one frame per simulated minute', 2000);
+  await minuteTo(page, 5);
+  await select(page, page.getByLabel('Playback speed'), '1', 'playback speed');
+  await scrollTo(page, page.getByRole('heading', { name: 'Map and van routes' }), 'map heading');
+  await say(page, 'Smooth van movement along timed street edges', 2000);
   await click(page, page.getByRole('button', { name: 'Play' }), 'play', 0);
-  await page.waitForTimeout(REHEARSE ? 1200 : 1800);
+  await checkMotion(page);
+  await say(page, '1 simulated minute per second · van number and cargo above each van', 5500);
   await click(page, page.getByRole('button', { name: 'Pause' }), 'pause', 500);
   await minuteTo(page, 30);
   await wait(page, 1200);
@@ -201,6 +222,7 @@ async function flow(page) {
     await page.waitForTimeout(REHEARSE ? 30 : 250);
   }
   await page.mouse.move(700, 460, { steps: 15 });
+  await select(page, page.getByLabel('Playback speed'), '1', 'playback speed after closure');
   await click(page, page.getByRole('button', { name: 'Play' }), 'play after closure', 0);
   await say(page, 'Van 1 continues on its recalculated route; nothing teleports', 2600);
   await click(page, page.getByRole('button', { name: 'Pause' }), 'pause', 300);
@@ -243,6 +265,16 @@ async function flow(page) {
   await say(page, 'Synthetic North Loop depot: 20 charging places, 240 min full charge', 3500);
   await click(page, page.getByRole('button', { name: 'Apply and recalculate' }), 'apply operations', 0);
   await idle(page, 'operations three strategies');
+  await click(page, page.getByRole('tab', { name: 'Roads' }), 'roads tab for customer trips', 500);
+  await minuteTo(page, 1);
+  const rideLayer = page.locator('.dv-rides-toggle input');
+  expect(await rideLayer.isChecked(), 'customer-trip layer enabled');
+  await visible(page.locator('.dv-customer-trip').first(), 'active schematic customer ride');
+  await select(page, page.getByLabel('Playback speed'), '1', 'customer trip playback speed');
+  await scrollTo(page, page.getByRole('heading', { name: 'Map and van routes' }), 'customer trip map');
+  await click(page, page.getByRole('button', { name: 'Play' }), 'play customer trips', 0);
+  await say(page, 'Customer rides: schematic zone connections, not GPS tracks', 5500);
+  await click(page, page.getByRole('button', { name: 'Pause' }), 'pause customer trips', 500);
   await select(page, page.getByLabel('Playback speed'), '60', 'playback speed ops');
   await click(page, page.getByRole('button', { name: 'Play' }), 'play ops', 0);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -260,7 +292,7 @@ async function flow(page) {
   // 9. Assumptions and close
   await click(page, page.getByRole('button', { name: 'Model assumptions' }), 'model assumptions', 1500);
   await say(page, 'Every assumption and data source is listed in the app', 3500);
-  await click(page, page.getByRole('button', { name: 'Close' }), 'close modal', 800);
+  await click(page, page.getByRole('button', { name: 'Close', exact: true }), 'close modal', 800);
   await say(page, 'Rebalance · itai.fblrkus.ru · github.com/FblRKUS/itai-hackathon', 4500);
   for (let i = 0; i < 8; i++) { await page.mouse.move(900 + i * 6, 80 + (i % 2) * 6, { steps: 4 }); await wait(page, 250); }
   await say(page, '');

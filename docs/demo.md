@@ -34,29 +34,30 @@ Compare served requests, refusals, actual costs/profit and penalties separately.
 
 Switch to morning 07:00–10:00 and show remaining imbalance. The current heuristics may not finish within 180 minutes under modeled traffic; this does not prove mathematical impossibility of completing the jobs with another algorithm.
 
-Before the defense, choose final verified parameters, save screenshots or a short recording and rehearse on the presenter’s machine. QA-01 was closed by user decision based on the working Docker/Linux server (D-23); this does not replace rehearsal. BENCH-07 is complete; cite its frozen results in [model.md](model.md#benchmark) and [benchmarks.md](benchmarks.md) with sources/individual contributions, and do not present old operations tables as new results. A recorded walkthrough now exists (see [Recorded video](#recorded-video-demo-04)); it does not replace the team rehearsal.
+Before the defense, choose final verified parameters, save screenshots or a short recording and rehearse on the presenter’s machine. QA-01 was closed by user decision based on the working Docker/Linux server (D-23); this does not replace rehearsal. BENCH-07 is complete; cite its frozen results in [model.md](model.md#benchmark) and [benchmarks.md](benchmarks.md) with sources/individual contributions, and do not present old operations tables as new results. A recorded walkthrough now exists (see [Recorded video](#recorded-video)); it does not replace the team rehearsal.
 
-## Recorded video (DEMO-04)
+## Recorded video
 
-[Watch or download the MP4 walkthrough](assets/demo/rebalance-demo-en-2026-12-03.mp4) — 3:06, 1280×720, H.264, about 6.8 MiB, English captions and no audio.
+[Watch or download the MP4 walkthrough](assets/demo/rebalance-demo-en-2026-12-03.mp4) — 3:20, 1280×720, H.264, about 9.2 MiB, English captions and no audio. Smooth van playback starts around **1:02**; schematic customer trips appear around **2:37**.
 
-A 3 min 6 s English walkthrough (1280×720, 25 fps, captions and visible cursor, no audio) was recorded on December 3, 2026 from the live site https://itai.fblrkus.ru/ in a fresh headless Playwright browser. The served frontend bundle (`index-B-982iVk.js`, SHA-256 `dd8a7d95…a60356`) is byte-identical to a local production build of tag `v0.1.6` (`cfa6a4c`); the backend is the same site’s live API, whose revision was checked only via `/api/health`. No fixtures, mocks or app changes were used: the cursor and caption bar are page overlays, and the only edit is trimming 8.5 s of blank page load at the start.
+DEMO-05 replaces the earlier DEMO-04 recording with a 3 min 20 s English walkthrough (1280×720, 25 fps, captions and visible cursor, no audio), recorded on December 3, 2026 from the live site https://itai.fblrkus.ru/ in a fresh headless Playwright browser. It shows release `v0.1.7` (`3dc83e3`); the served frontend bundle (`index-DYjWH4sq.js`, SHA-256 `64a1660b…b2d3eb1`) matches the verified production build. Release deployment and external API checks are recorded in [deployment.md](deployment.md#smooth-map-playback-v017-december-3-2026). No fixtures, mocks or application changes were used: the cursor and caption bar are page overlays, and the only edit is trimming 3.2 s of initial page load. The previous 186.4 s v0.1.6 video remains in Git history.
 
 The order follows the team deck *REBALANCE* (13 slides, received via the team Telegram chat): pipeline and same-scenario comparison, greedy versus SA, routing and closures, results, limitations.
 
 | Segment | Settings | Values shown in the recording |
 | --- | --- | --- |
 | Same-scenario comparison | Task, Mon June 10, 2024, daytime 10:00–17:00, 175 scooters, 3 empty vans × 10, 20 km/h, SA 200 iterations, seeds 42/2026, no depot return | none: incomplete, imbalance 33; greedy: complete, 186 min, 151.2 km; SA: complete, 189 min, 148.2 km |
-| Route sheets and playback | Van 1/2 sheets; playback at 15 min/s | — |
+| Route sheets and playback | Van 1/2 sheets; smooth playback at 1 min/s from minute 5 | Compact vans follow timed street geometry; motion check recorded 44 distinct poses in 1 s, while status height stayed 70 px |
 | Closure and replanning | Road 17049 closed at minute 30 for 120 min (SA) | Event log: closure, Van 1 route recalculated, reopening at 150 min; replans 1; SA still complete, 189 min, 148.5 km; red closed edge on the zoomed map |
 | Morning limitation | Morning 07:00–10:00, otherwise as above | SA incomplete, imbalance 5 (38 without redistribution) |
 | Operations | 1 day from June 10, batteries and depot on, 20 charging places, 240 min charge, other UI defaults | SA served 140/142, operating profit 268, objective 68 model units; depot charging 0 (routine charging did not occur in this run) |
+| Customer-trip layer | Operations at 1 min/s, enabled by default; then 60 min/s for the wider operations overview | At least one served ride visible; curves/loops explicitly labeled schematic zone connections, not GPS tracks |
 
 Captions state the caveats: synthetic simulation on 2024 open data, heuristics without a proven optimum, service versus profit versus penalized objective, morning may remain incomplete. Greedy finishing 3 min earlier than SA in this one scenario is shown as is.
 
-Checks: rehearsal (`--rehearse`) passed every selector and assertion before recording; recording run asserted the default SA metrics, the 120 min duration, ≥1 replan and road 17049 in the event log; 0 browser console errors. `ffprobe`: MP4 H.264 High, yuv420p, `moov` before `mdat` (faststart); WebM VP9; both 1280×720, 4 661 frames, 186.4 s, decoded without errors by `ffmpeg -xerror`; no black segments and no freezes ≥ 8 s (`blackdetect`/`freezedetect`); beginning, closure and end frames inspected manually.
+Checks: rehearsal (`--rehearse`) passed every selector and assertion before recording; recording asserted the default SA metrics, smooth motion/stable status height, visible customer ride, 120 min closure duration, ≥1 replan and road 17049 in the event log; 0 browser console errors. `ffprobe`: MP4 H.264 High, yuv420p, 1280×720 at 25 fps, 5008 frames, 200.32 s, 9 680 642 bytes; `moov` before `mdat` (faststart). Full `ffmpeg -xerror` decode passed; no black segments ≥1 s or freezes ≥8 s were detected. A contact sheet and full-size beginning, smooth-motion, customer-trip and final frames were inspected manually.
 
-At the user’s request, the verified MP4 is committed at `docs/assets/demo/rebalance-demo-en-2026-12-03.mp4` and linked from README. SHA-256: `d3c89db7d5b5f8ee66ef8c2ab86eac3148bfb4694a974e19c51d08ff4d1b3b0a`. The alternate WebM, deck copy, logs, contact sheets and manifest remain ignored under `.work/`; the original delivered copies are in `.work/artifacts/demo/` in the main project workspace. The coordinator checked the delivered hashes and MP4 metadata, and inspected six frames extracted from the final file. Re-record with Playwright installed in an ignored directory:
+The verified MP4 replaces `docs/assets/demo/rebalance-demo-en-2026-12-03.mp4`, preserving existing README/download links. SHA-256: `2f98f14a690b23b0d6f4430e5f50eea3f43c302329e8c1c9e670af86f8e652e1`. Raw VP8 WebM, recording/rehearsal logs, contact sheet and extracted frames remain ignored in `.work/reports/demo-05/`. Re-record with Playwright installed in an ignored directory:
 
 ```sh
 npm i --prefix .work/demo-04/rec playwright && npx --prefix .work/demo-04/rec playwright install chromium

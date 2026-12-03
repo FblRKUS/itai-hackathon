@@ -30,7 +30,36 @@ Compare served requests, refusals, actual costs/profit and penalties separately.
 
 Switch to morning 07:00–10:00 and show remaining imbalance. The current heuristics may not finish within 180 minutes under modeled traffic; this does not prove mathematical impossibility of completing the jobs with another algorithm.
 
-Before the defense, choose final verified parameters, save screenshots or a short recording and rehearse on the presenter’s machine. QA-01 was closed by user decision based on the working Docker/Linux server (D-23); this does not replace rehearsal. Use results from the future final BENCH-07 after coefficient fixation in the presentation, with sources/individual contributions; do not present old operations tables as new results.
+Before the defense, choose final verified parameters, save screenshots or a short recording and rehearse on the presenter’s machine. QA-01 was closed by user decision based on the working Docker/Linux server (D-23); this does not replace rehearsal. BENCH-07 is complete; cite its frozen results in [model.md](model.md#benchmark) and [benchmarks.md](benchmarks.md) with sources/individual contributions, and do not present old operations tables as new results. A recorded walkthrough now exists (see [Recorded video](#recorded-video-demo-04)); it does not replace the team rehearsal.
+
+## Recorded video (DEMO-04)
+
+A 3 min 6 s English walkthrough (1280×720, 25 fps, captions and visible cursor, no audio) was recorded on December 3, 2026 from the live site https://itai.fblrkus.ru/ in a fresh headless Playwright browser. The served frontend bundle (`index-B-982iVk.js`, SHA-256 `dd8a7d95…a60356`) is byte-identical to a local production build of tag `v0.1.6` (`cfa6a4c`); the backend is the same site’s live API, whose revision was checked only via `/api/health`. No fixtures, mocks or app changes were used: the cursor and caption bar are page overlays, and the only edit is trimming 8.5 s of blank page load at the start.
+
+The order follows the team deck *REBALANCE* (13 slides, received via the team Telegram chat): pipeline and same-scenario comparison, greedy versus SA, routing and closures, results, limitations.
+
+| Segment | Settings | Values shown in the recording |
+| --- | --- | --- |
+| Same-scenario comparison | Task, Mon June 10, 2024, daytime 10:00–17:00, 175 scooters, 3 empty vans × 10, 20 km/h, SA 200 iterations, seeds 42/2026, no depot return | none: incomplete, imbalance 33; greedy: complete, 186 min, 151.2 km; SA: complete, 189 min, 148.2 km |
+| Route sheets and playback | Van 1/2 sheets; playback at 15 min/s | — |
+| Closure and replanning | Road 17049 closed at minute 30 for 120 min (SA) | Event log: closure, Van 1 route recalculated, reopening at 150 min; replans 1; SA still complete, 189 min, 148.5 km; red closed edge on the zoomed map |
+| Morning limitation | Morning 07:00–10:00, otherwise as above | SA incomplete, imbalance 5 (38 without redistribution) |
+| Operations | 1 day from June 10, batteries and depot on, 20 charging places, 240 min charge, other UI defaults | SA served 140/142, operating profit 268, objective 68 model units; depot charging 0 (routine charging did not occur in this run) |
+
+Captions state the caveats: synthetic simulation on 2024 open data, heuristics without a proven optimum, service versus profit versus penalized objective, morning may remain incomplete. Greedy finishing 3 min earlier than SA in this one scenario is shown as is.
+
+Checks: rehearsal (`--rehearse`) passed every selector and assertion before recording; recording run asserted the default SA metrics, the 120 min duration, ≥1 replan and road 17049 in the event log; 0 browser console errors. `ffprobe`: MP4 H.264 High, yuv420p, `moov` before `mdat` (faststart); WebM VP9; both 1280×720, 4 661 frames, 186.4 s, decoded without errors by `ffmpeg -xerror`; no black segments and no freezes ≥ 8 s (`blackdetect`/`freezedetect`); beginning, closure and end frames inspected manually.
+
+Videos, the deck copy, logs, contact sheets and a manifest with SHA-256 values stay outside Git (`.work/`). The delivered files on the recording machine are `.work/artifacts/demo/rebalance-demo-en-2026-12-03.mp4` and `.webm` in the main project workspace, with a companion `.manifest.json`. They are not downloaded by cloning the repository. The coordinator checked the delivered hashes and MP4 metadata, and inspected six frames extracted from the final file. Re-record with Playwright installed in an ignored directory:
+
+```sh
+npm i --prefix .work/demo-04/rec playwright && npx --prefix .work/demo-04/rec playwright install chromium
+NODE_PATH=.work/demo-04/rec/node_modules node scripts/record_demo.cjs --rehearse --out .work/demo-04/rehearsal
+NODE_PATH=.work/demo-04/rec/node_modules node scripts/record_demo.cjs --out .work/demo-04/take
+ffmpeg -ss <load seconds> -i .work/demo-04/take/raw.webm -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart -an demo.mp4
+```
+
+`DEMO_URL` selects another deployment (for example a local production build). Server response times vary; re-take if a recalculation wait dominates a segment.
 
 ## Interface
 

@@ -84,7 +84,7 @@ def require_bundle():
     try:
         return load_bundle()
     except FileNotFoundError:
-        raise HTTPException(503, 'Данные диспетчера не подготовлены. Запустите make dispatch-data.') from None
+        raise HTTPException(503, 'Dispatch data is not prepared. Run make dispatch-data.') from None
 
 
 @router.get('/bootstrap')
@@ -100,7 +100,7 @@ def calculate(key):
     # The slot is taken inside the cached function: a cached answer needs no slot, and a refusal (an exception)
     # is never cached.
     if not RUN_SLOTS.acquire(blocking=False):
-        raise HTTPException(429, 'Уже выполняются два расчёта. Повторите через несколько секунд.')
+        raise HTTPException(429, 'Two calculations are already running. Try again in a few seconds.')
     try:
         return compute(key)
     finally:
@@ -145,16 +145,16 @@ def run(request: DispatchRequest):
     bundle = require_bundle()
     dates = bundle['dates']
     if request.date not in dates:
-        raise HTTPException(422, 'Выберите один из подготовленных будних дней.')
+        raise HTTPException(422, 'Select one of the prepared weekdays.')
     if request.mode == 'operations' and dates.index(request.date) + request.days > len(dates):
-        raise HTTPException(422, 'Опыт выходит за последовательные будни среза.')
+        raise HTTPException(422, 'The experiment extends beyond the consecutive weekdays in the dataset.')
     period_start, period_end = PERIODS[request.period]
     task_hours = period_end - period_start if period_end > period_start else (period_end - period_start) % 24
     horizon = task_hours * 60 if request.mode == 'task' else 1440 * request.days
     known = {r['id'] for r in road_list()}
     for closure in request.closures:
         if closure.road_id not in known:
-            raise HTTPException(422, f'Неизвестная дорога {closure.road_id}.')
+            raise HTTPException(422, f'Unknown road {closure.road_id}.')
         if closure.minute >= horizon:
-            raise HTTPException(422, 'Перекрытие начинается после горизонта опыта.')
+            raise HTTPException(422, 'The closure starts beyond the experiment horizon.')
     return Response(content=calculate(request.model_dump_json()), media_type='application/json')

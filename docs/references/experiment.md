@@ -1,55 +1,55 @@
-# Эксперимент и устройство MVP
+# Experiment and MVP design
 
-Описание текущей реализации по первоначально неполному брифу. Полный Week 14 требует дополнений: [requirements.md](../requirements.md), CORE-01–03 в [table.md](../table.md). Новый диспетчер с батареями/3 фургонами/экономикой описан отдельно в [model.md](../model.md).
+Description of the implementation based on the initially incomplete brief. The full Week 14 requires additions: [requirements.md](../requirements.md), CORE-01–03 in [table.md](../table.md). The new dispatcher with batteries/3 vans/economics is described separately in [model.md](../model.md).
 
-## Данные и воспроизведение
+## Data and reproduction
 
-[Скрипт подготовки](../../scripts/prepare_experiment.py), [manifest](../../data/processed/experiment/manifest.json) и [описание источников](datasets.md) фиксируют запросы, даты, контрольные суммы и исключения. City of Minneapolis публикует поездки и запасы с CC0 в metadata. Первичные таблицы: [Trips 2024](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Motorized_Foot_Scooter_and_eBike_Trips_2024/FeatureServer/0) и [Availability 2024](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Scooter_and_Bike_Availability_2024/FeatureServer/0).
+The [preparation script](../../scripts/prepare_experiment.py), [manifest](../../data/processed/experiment/manifest.json), and [source description](datasets.md) record queries, dates, checksums, and exclusions. The City of Minneapolis publishes trips and availability with CC0 in metadata. Primary tables: [Trips 2024](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Motorized_Foot_Scooter_and_eBike_Trips_2024/FeatureServer/0) and [Availability 2024](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Scooter_and_Bike_Availability_2024/FeatureServer/0).
 
-Срез: 3 июня 00:00 — 17 июня 00:00 2024 в America/Chicago. Время API интерпретируется согласно объявленному UTC; независимого подтверждения семантики исходных часов нет. Для запасов запрашиваются только 14 снимков в 07:00 местного времени. Это полный выбранный срез, не полная выгрузка сезона.
+Slice: June 3, 00:00 — June 17, 00:00, 2024 in America/Chicago. API times are interpreted according to the declared UTC; the original clock semantics have not been independently confirmed. Only 14 availability snapshots at 07:00 local time are requested. This is the entire selected slice, not a full-season download.
 
-Получено 50 300 поездок и 18 004 записи запасов: количество и множество ObjectId совпадают с запросом ID. Скрипт возобновляет пакеты из `data/raw/experiment/`, проверяет лимит ответа и полноту; завершённый кэш проверяется по SHA-256. Raw-файлы исключены из Git. Готовый `bundle.json.gz` включён в репозиторий, поэтому для запуска скачивать источник заново не требуется.
+Retrieved 50 300 trips and 18 004 availability records: counts and ObjectId sets match the ID query. The script resumes batches from `data/raw/experiment/`, checks response limits and completeness; completed cache files are checked by SHA-256. Raw files are excluded from Git. The prepared `bundle.json.gz` is included in the repository, so running the application does not require downloading the source again.
 
-Включены самокаты Lime/Veo/Spin, исключены компании с велосипедами; Spin в этом срезе отсутствует. Исключаются длительности ≤60 секунд и >7 часов. После фильтра качества остаётся 35 517 поездок. У 34 810 разрешён origin, у 34 739 — destination; 204 с обоими неизвестными концами исключены. Trail ID и неизвестные концы учитываются отдельным граничным потоком. Не разрешены 25 строк запасов; подробные счётчики — в manifest.
+Lime/Veo/Spin scooters are included; bicycle companies are excluded. Spin is absent from this slice. Durations ≤60 seconds and >7 hours are excluded. The quality filter leaves 35 517 trips. Origins are resolved for 34 810 and destinations for 34 739; 204 with both endpoints unknown are excluded. Trail IDs and unknown endpoints are handled as separate boundary flows. 25 availability rows are unresolved; detailed counts are in the manifest.
 
-87 районов — вычислительные зоны. Street ID связывается с районом через середину сегмента; при неоднозначности используется первый ID района в сортировке. Запасы сначала связываются по явному названию района, затем по улице. Это пространственная агрегация, а не точное положение каждого самоката.
+87 neighborhoods are computational zones. A street ID is linked to a neighborhood through the segment midpoint; ambiguity is resolved using the first neighborhood ID in sorted order. Availability is linked first by explicit neighborhood name, then by street. This is spatial aggregation, not the precise position of each scooter.
 
-## Профили и дорожная сеть
+## Profiles and road network
 
-Только 3–9 июня используются для средних почасовых отправлений/возвратов с разделением weekday/weekend и выбора сервисной точки района. Оценка проводится на 10–16 июня. Возвраты после границы обучающей недели в профиль не попадают.
+Only June 3–9 is used for average hourly departures/returns, split into weekday/weekend, and selection of each neighborhood's service point. Evaluation uses June 10–16. Returns after the training-week boundary do not enter the profile.
 
-Целевой запас на час: `ceil(max(0, pickups_next_2h - returns_next_2h + 0.5 * pickups_next_2h))`. Это простая эвристика с запасом, а не обученный прогноз. Алгоритмы не видят будущие поездки оценочной недели.
+Hourly target inventory: `ceil(max(0, pickups_next_2h - returns_next_2h + 0.5 * pickups_next_2h))`. This is a simple heuristic with a buffer, not a trained forecast. Algorithms cannot see future evaluation-week trips.
 
-Сеть фургона построена из городских улиц: B — оба направления, F — направление геометрии, T — обратное. Концы округлены до метровой сетки в EPSG:26915. Исключены trail-класс и вырожденные сегменты. Крупнейшая сильно связная компонента содержит 7 912 узлов и 24 253 направленных ребра. Между сервисными точками всех районов вычислены кратчайшие пути Dijkstra; расстояния определяют время поездки. Все 87 точек найдены без запасной привязки. Ограничения поворотов, пробки, высота мостов и юридическая проезжаемость всех рёбер не проверены; совпадение концов не гарантирует корректность развязок.
+The van network is built from city streets: B means both directions, F follows the geometry, T reverses it. Endpoints are rounded to a one-meter grid in EPSG:26915. Trail-class and degenerate segments are excluded. The largest strongly connected component contains 7 912 nodes and 24 253 directed edges. Dijkstra shortest paths are computed between all neighborhood service points; distances determine travel time. All 87 points were located without fallback snapping. Turn restrictions, congestion, bridge heights, and legal access on all edges have not been checked; matching endpoints do not guarantee correct interchange topology.
 
-## Симулятор
+## Simulator
 
-[engine.py](../../backend/engine.py) воспроизводит 07:00–22:00. Исходный парк берётся из наблюдаемого снимка 07:00; время отправлений в источнике округлено до 30 минут, время возврата рассчитывается через TripDuration. Клиентская поездка возможна при положительном запасе; до возврата самокат недоступен. Отказанная поездка не порождает возврат. Поездки, начавшиеся до окна и завершившиеся внутри, входят как внешние поступления.
+[engine.py](../../backend/engine.py) replays 07:00–22:00. Initial fleet inventory comes from the observed 07:00 snapshot; source departure times are rounded to 30 minutes, and return times are calculated using TripDuration. A customer trip can start when inventory is positive; the scooter is unavailable until return. A refused trip creates no return. Trips starting before the window and ending within it enter as external arrivals.
 
-При одновременных событиях порядок: возвраты/внешние поступления, фургон, отправления, решение, кадр карты. Проверяется сохранение количества:
+For simultaneous events, the order is: returns/external arrivals, van, departures, decision, map frame. Quantity conservation is checked:
 
-`запасы + в поездках + в фургоне = начальные запасы + вход через границу − выход через границу`.
+`inventory + on customer trips + in van = initial inventory + boundary inflow − boundary outflow`.
 
-Один фургон стартует пустым в Downtown West. По умолчанию: вместимость 20, скорость 20 км/ч, обслуживание 1 минута на остановку + 0.25 минуты на самокат. Перевозка занимает реальное модельное время; фактический pickup ограничен текущим запасом и вместимостью. Решения каждые 30 минут, план до 60 минут, максимум три пары pickup/drop. Возвращение в депо к концу дня не требуется.
+One van starts empty in Downtown West. Defaults: capacity 20, speed 20 km/h, service time 1 minute per stop + 0.25 minutes per scooter. Transport takes actual model time; actual pickup is limited by current inventory and capacity. Decisions occur every 30 minutes, plans cover up to 60 minutes, with at most three pickup/drop pairs. Returning to the depot by the end of the day is not required.
 
-Доли парка 50%/25% уменьшают только начальные запасы по районам с округлением вниз. Спрос, целевые профили и внешние поступления сохраняются. Это стрессовая модификация, не наблюдаемые исторические парки.
+Fleet fractions 50%/25% reduce only initial neighborhood inventories, rounded down. Demand, target profiles, and external arrivals remain unchanged. This is a stress modification, not observed historical fleets.
 
-## Методы
+## Methods
 
-[planners.py](../../backend/planners.py) сравнивает:
+[planners.py](../../backend/planners.py) compares:
 
-- `none`: фургон не используется.
-- `greedy`: пары избыток→дефицит ранжируются по количеству / (км + 0.5); декодер соблюдает время и вместимость.
-- `sa`: simulated annealing переставляет порядок тех же кандидатов, начиная с greedy; принимает ухудшение с вероятностью `exp(delta/T)`, хранит лучшее найденное решение. По умолчанию 300 итераций, T=100, охлаждение 0.985 до минимума 0.1, seed воспроизводим.
+- `none`: the van is unused.
+- `greedy`: surplus→deficit pairs are ranked by quantity / (km + 0.5); the decoder respects time and capacity.
+- `sa`: simulated annealing reorders the same candidates, starting from greedy; accepts deterioration with probability `exp(delta/T)` and retains the best solution found. Defaults: 300 iterations, T=100, cooling 0.985 to a minimum of 0.1, reproducible seed.
 
-Целевая функция планировщика: `100 × перевезённые единицы целевого дефицита − 2 × км`. Коэффициенты условные, не денежные. Лучшее решение по этой функции не гарантирует меньше клиентских отказов: фактические будущие события неизвестны алгоритму. Связь SA с лекциями — в [карте курса](../course.md).
+Planner objective: `100 × units of target deficit transported − 2 × km`. Coefficients are in model units, not money. The best solution for this objective does not guarantee fewer customer refusals: actual future events are unknown to the algorithm. SA's connection to the lectures is in the [course map](../course.md).
 
-## Код и проверки
+## Code and checks
 
-[api.py](../../backend/api.py) предоставляет `/api/health`, `/api/bootstrap`, POST `/api/compare` и собранный UI. Даты и численные параметры проверяются, одновременно допускаются два расчёта; последние 24 сравнения кэшируются. [App.tsx](../../frontend/src/App.tsx) содержит карту, проигрывание дня, параметры и таблицу стратегий. API работает локально, без ключей и внешних запросов.
+[api.py](../../backend/api.py) provides `/api/health`, `/api/bootstrap`, POST `/api/compare`, and the built UI. Dates and numeric parameters are validated; two computations may run concurrently; the last 24 comparisons are cached. [App.tsx](../../frontend/src/App.tsx) contains the map, day playback, parameters, and strategy table. The API runs locally, without keys or external requests.
 
-`make test`: 25 тестов, покрытие backend 93.45%; проверяются время/возвраты, граничные потоки, сохранение парка, ограничения, seed, API и настоящие данные. UI проверен вручную в браузере: смена дня/метода/параметров, пересчёт, выбор района, timeline, окно источников, ширина 390 px. Сборка TypeScript/Vite проверяется отдельно. Протокол сравнения и результаты — в [benchmark.md](benchmark.md).
+`make test`: 25 tests, backend coverage 93.45%; checks cover time/returns, boundary flows, fleet conservation, constraints, seeds, API, and real data. The UI was checked manually in a browser: changing day/method/parameters, recalculation, neighborhood selection, timeline, sources window, and 390 px width. The TypeScript/Vite build is checked separately. Comparison protocol and results: [benchmark.md](benchmark.md).
 
-## Границы выводов
+## Limits of the conclusions
 
-Любой самокат района доступен любому запросу того же района: нет расстояния пешком и внутриквартальной маршрутизации. Наблюдаемые поездки показывают реализованный спрос исходного оператора, а не все попытки аренды. Поэтому высокая доля обслуживания baseline ожидаема и не доказывает качество реального сервиса. Нет батарей/зарядки, поломок, конкурирующих операторов, погоды и цен. Одна обучающая неделя плохо описывает сезонность. Землепользование 2020 и текущие улицы не являются архивным снимком 2024. Результаты — сравнение политик в этой модели, не обещание эффекта для оператора.
+Every scooter in a neighborhood is available to every request in that neighborhood: there is no walking distance or within-block routing. Observed trips represent fulfilled demand under the original operator, not all rental attempts. A high baseline service rate is therefore expected and does not demonstrate real service quality. There are no batteries/charging, breakdowns, competing operators, weather, or prices. One training week poorly represents seasonality. Land use from 2020 and current streets are not an archived 2024 snapshot. Results compare policies within this model; they do not promise an effect for an operator.

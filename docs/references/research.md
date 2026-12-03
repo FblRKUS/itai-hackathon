@@ -1,18 +1,18 @@
-# Начальные внешние источники
+# Initial external sources
 
-Проверены 1 декабря 2026. Это небольшой стартовый список первичных источников, а не обзор литературы и не выбранная архитектура. Материалы курса получены; сначала используйте [карту курса](../course.md). В частности, OR-Tools не следует автоматически считать изученным на курсе методом.
+Checked December 1, 2026. This is a short starting list of primary sources, not a literature review or a selected architecture. Course materials have been received; use the [course map](../course.md) first. In particular, OR-Tools should not automatically be treated as a method taught in the course.
 
-| Источник | Для чего изучать | Ограничение |
+| Source | What to study | Limitation |
 | --- | --- | --- |
-| [Google OR-Tools: Vehicle Routing with Pickups and Deliveries](https://developers.google.com/optimization/routing/pickup_delivery) | Пример модели маршрутов с подбором и доставкой, связью перевозчика и порядком посещений | Сам по себе пример не решает всю задачу динамического перераспределения. Применимость и алгоритмы нужно сверить с курсом |
-| [GBFS: FAQ](https://gbfs.org/documentation/faq/) | Понять назначение открытого стандарта данных shared mobility | GBFS описывает текущее состояние и не предназначен для истории поездок или обслуживания; нельзя автоматически считать его обучающим датасетом спроса |
-| [GBFS: specification](https://www.gbfs.org/documentation/) | Изучить формат состояния системы при необходимости подключения внешних данных | Наличие стандарта не гарантирует доступный feed нужного оператора или пригодную лицензию конкретных данных |
+| [Google OR-Tools: Vehicle Routing with Pickups and Deliveries](https://developers.google.com/optimization/routing/pickup_delivery) | Example routing model with pickups and deliveries, vehicle linkage, and visit order | The example alone does not solve the entire dynamic rebalancing problem. Check applicability and algorithms against the course |
+| [GBFS: FAQ](https://gbfs.org/documentation/faq/) | Understand the purpose of the open shared mobility data standard | GBFS describes current state and is not intended for trip or maintenance history; it is not automatically a demand training dataset |
+| [GBFS: specification](https://www.gbfs.org/documentation/) | Study the system state format if external data integration is needed | A standard does not guarantee an available feed from the required operator or a suitable license for particular data |
 
-## Следующие шаги после разбора лекций
+## Next steps after reviewing the lectures
 
-1. Выбрать метод из уже составленной [карты курса](../course.md), где указаны страницы и возможная роль каждого подхода. Для SA и tabu search есть подробные примеры в Tutorial 6; GA и ACO также представлены в лекциях.
-2. Определить, какие данные действительно нужны для минимального прототипа. При отсутствии подходящих данных рассмотреть явно обозначенные синтетические сценарии; это пока предложение.
-3. Выбрать простой baseline и один основной метод, сформулировать ограничения и сравнение на одинаковых входах. Конкретные методы ещё не выбраны.
-4. Перед использованием внешнего кода или данных проверить условия, сохранить версию и авторство. Не тратить основное время хакатона на интеграции, если демонстрацию можно выполнить с локальным воспроизводимым сценарием.
+1. Choose a method from the existing [course map](../course.md), which lists pages and possible roles for each approach. Tutorial 6 has detailed SA and tabu search examples; GA and ACO also appear in the lectures.
+2. Determine which data the minimal prototype actually needs. If suitable data is unavailable, consider explicitly labeled synthetic scenarios; this remains a proposal.
+3. Choose a simple baseline and one main method, define constraints, and compare on identical inputs. Specific methods have not yet been selected.
+4. Before using external code or data, check terms and record the version and attribution. Do not spend most of the hackathon on integrations if a local reproducible scenario can support the demonstration.
 
-Выполнен отдельный [поиск и сравнение датасетов по городам](datasets.md): проверены metadata и ограниченные выборки Остина, Чикаго и Миннеаполиса, а также публикация Мюнхена. Полные датасеты не скачаны, benchmark не создан, качество алгоритмов не измерено.
+A separate [search and comparison of city datasets](datasets.md) was completed: metadata and limited samples from Austin, Chicago, and Minneapolis, plus the Munich publication, were checked. Full datasets were not downloaded, no benchmark was created, and algorithm quality was not measured.

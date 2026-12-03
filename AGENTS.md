@@ -1,58 +1,58 @@
-# Инструкции для агентов
+# Agent instructions
 
-История репозитория очищена от служебных отчётов. Новую работу начинайте от актуального `origin/main`. Старые агентские ветки не сливайте целиком: переносите только нужные изменения после проверки, что отчёты не возвращаются в Git.
+The repository history has been cleaned of internal reports. Start new work from the current `origin/main`. Do not merge old agent branches wholesale: bring over only the required changes after checking that reports will not return to Git.
 
-## Контекст и границы
+## Context and scope
 
-Мы готовим учебный хакатон Intro to AI по перераспределению и маршрутизации общих электросамокатов. Пользователь поручил реализацию MVP: общий срез данных, событийную симуляцию, сравнение none/greedy/simulated annealing и интерактивную карту. Рабочий стек — Python/FastAPI и React/TypeScript/Vite. Запуск и проверки — в README, модель — в docs/references/experiment.md (прежний replay).
+We are preparing an educational Intro to AI hackathon on shared electric scooter rebalancing and routing. The user commissioned an MVP: a shared data slice, event simulation, a none/greedy/simulated annealing comparison, and an interactive map. The working stack is Python/FastAPI and React/TypeScript/Vite. Launch and checks are in README; the model is in docs/references/experiment.md (formerly replay).
 
-Материалы курса получены: 29 PDF и один HTML в `/Users/fblrkus/Downloads/itai-lectures/`. Каталог и версии — `docs/references/materials.md`, темы — `docs/course.md`. Оригиналы вне Git. Полный регламент теперь найден в `Week 14 Lecture Slides.pdf`, стр. 15–25; фотографии не были полным брифом. Перед реализацией прочитайте обновлённые `docs/requirements.md` и D-09: новый диспетчер реализует сценарии 150–200 самокатов, по умолчанию 3 фургона по 10, будни, динамические времена проезда, блокировки с перепланированием, назначения/маршрутные листы/makespan. Текущее поведение, параметры батарей/депо/экономики и ограничения — `docs/model.md`. Исходные решения — `docs/references/battery-economics.md`; legacy replay сохранён отдельно. Не выдавать незавершённые задания за успешно завершённые или эвристику за доказанный оптимум. Внешняя документация не определяет, что проходили на курсе.
+Course materials have been received: 29 PDFs and one HTML file in `/Users/fblrkus/Downloads/itai-lectures/`. Catalog and versions: `docs/references/materials.md`; topics: `docs/course.md`. Originals are outside Git. The full rules were found in `Week 14 Lecture Slides.pdf`, pp. 15–25; the photographs did not contain the complete brief. Before implementation, read the updated `docs/requirements.md` and D-09: the new dispatcher implements scenarios with 150–200 scooters, by default 3 vans with capacity 10 each, weekdays, dynamic travel times, closures with replanning, assignments/route sheets/makespan. Current behavior, battery/depot/economic parameters, and limitations: `docs/model.md`. Original decisions: `docs/references/battery-economics.md`; legacy replay is retained separately. Do not present unfinished tasks as successfully completed or a heuristic as a proven optimum. External documentation does not establish what was taught in the course.
 
-Город уже выбран пользователем: **Миннеаполис** (D-04 в `docs/decisions.md`). Продолжайте с его данными; рабочий кандидат — сезон 2024. Проверки и источники в `docs/references/datasets.md` и `docs/references/dataset-checks.json`. Срез: 3–9 июня 2024 для профилей, 10–16 июня для оценки; решения D-06 и описание модели в docs/references/experiment.md (прежний replay). Разделяйте самокаты и велосипеды, UTC API и местное время `America/Chicago`, street и trail ID; полноту соединения с геометрией измеряйте явно.
+The user has already selected the city: **Minneapolis** (D-04 in `docs/decisions.md`). Continue with its data; the working candidate is the 2024 season. Checks and sources: `docs/references/datasets.md` and `docs/references/dataset-checks.json`. Slice: June 3–9, 2024 for profiles, June 10–16 for evaluation; see D-06 and the model description in docs/references/experiment.md (formerly replay). Distinguish scooters from bicycles, API UTC from local `America/Chicago` time, and street IDs from trail IDs; explicitly measure geometry join coverage.
 
-Географические слои и подготовка описаны в `docs/references/geography.md`, рецепт — `scripts/prepare_geography.py`. Землепользование 2020 и текущие улицы/границы не являются единым снимком 2024. Доли площади и эвристическая подпись района не равны плотности населения, рабочих мест или спроса. Суточные потоки проверяйте по поездкам. Для MVP построен направленный граф крупнейшей сильно связной компоненты; ограничения топологии и времени описаны в docs/references/experiment.md (прежний replay).
+Geographic layers and preparation are described in `docs/references/geography.md`; recipe: `scripts/prepare_geography.py`. Land use from 2020 and current streets/boundaries do not form a single 2024 snapshot. Area shares and heuristic neighborhood labels are not population, job, or demand density. Check daily flows against trips. The MVP uses a directed graph of the largest strongly connected component; topology and timing limitations are in docs/references/experiment.md (formerly replay).
 
-## Перед работой
+## Before starting work
 
-Код многоточечных рейсов существует как опциональный Python-режим `DispatchConfig(multistop=True)`, по умолчанию `False`; публичный API/UI его не активируют. Эксперимент пересчитан после исправления охлаждения SA: утро 6/45 завершений (не 9/45 из старого варианта с постоянной температурой), вечер 45/45. Независимый повторный аудит эксперимента не завершён (прерван квотой); не называть эксперимент прошедшим этот аудит. Различайте основной 216-корпус, sensitivity 900 и optional 540; версии и хэши находятся в артефактах. Итоги и ограничения — в [docs/model.md](docs/model.md) и [docs/benchmarks.md](docs/benchmarks.md).
+Multistop trip code exists as an optional Python mode, `DispatchConfig(multistop=True)`, default `False`; the public API/UI does not activate it. The experiment was rerun after correcting SA cooling: morning 6/45 completions (not 9/45 from the older constant-temperature version), evening 45/45. The independent repeat audit of the experiment was not completed (interrupted by quota); do not claim the experiment passed that audit. Distinguish the main 216-run corpus, sensitivity 900, and optional 540; versions and hashes are in the artifacts. Results and limitations: [docs/model.md](docs/model.md) and [docs/benchmarks.md](docs/benchmarks.md).
 
-Последняя версия брифа — `/Users/fblrkus/Downloads/Week 14 Lecture Slides.pdf`, SHA-256 `2f20bf9235e57110b78311f4cc32b6cf62938c0de8d0d9f8549353571ae75a79` (S10 в requirements). Копия в `itai-lectures/` старее. Зелёные уточнения стр.20/22/24: основа — алгоритмы курса, внешние только ограниченное дополнение; все фургоны изначально пусты; итоговые метрики включают и makespan, и общий фактический пробег. Сохраняйте эти инварианты при расширении модели.
+The latest brief is `/Users/fblrkus/Downloads/Week 14 Lecture Slides.pdf`, SHA-256 `2f20bf9235e57110b78311f4cc32b6cf62938c0de8d0d9f8549353571ae75a79` (S10 in requirements). The copy in `itai-lectures/` is older. Green clarifications on pp. 20/22/24: course algorithms are the foundation, external algorithms are only a limited supplement; all vans start empty; final metrics include both makespan and total actual mileage. Preserve these invariants when extending the model.
 
-1. Прочитайте `README.md`, `docs/requirements.md`, `docs/course.md`, `docs/decisions.md` и `docs/table.md`.
-2. Проверьте `git status` и существующие изменения. Не перезаписывайте чужую работу.
-3. Найдите подходящую задачу или добавьте новую. До изменения файлов укажите исполнителя, статус `in_progress` и область работы в `docs/table.md`.
-4. Если область уже занята, согласуйте пересечение через задачу или пользователя. Не запускайте параллельных агентов без явного поручения.
+1. Read `README.md`, `docs/requirements.md`, `docs/course.md`, `docs/decisions.md`, and `docs/table.md`.
+2. Check `git status` and existing changes. Do not overwrite others' work.
+3. Find an appropriate task or add one. Before editing files, record the owner, `in_progress` status, and scope in `docs/table.md`.
+4. If the scope is already occupied, agree on overlap through the task or the user. Do not start parallel agents without explicit instruction.
 
-## Документация и отчёты
+## Documentation and reports
 
-- Канонические документы перечислены в [docs/README.md](docs/README.md). Новые факты вносите в них, а не в отдельные журналы.
-- **Не коммитьте внутренние отчёты агентов**: аудиты, журналы исправлений, проверки чистого клона, черновики и логи. Храните их локально в игнорируемой папке `.work/reports/` (или вне репозитория); в Git остаются только итоги в канонических документах, код, тесты и данные.
-- Не называйте в `docs/table.md` модели и идентификаторы сессий: работа, выполненная для пользователя, записывается на `fblrkus`.
-- Пишите нормальный русский текст: пробелы между словами, числами и единицами (`175 самокатов`, `10,5 мин`).
+- Canonical documents are listed in [docs/README.md](docs/README.md). Add new facts to them, not separate journals.
+- **Do not commit internal agent reports**: audits, fix logs, clean-clone checks, drafts, or logs. Store them locally in the ignored `.work/reports/` directory (or outside the repository); only conclusions in canonical documents, code, tests, and data belong in Git.
+- Do not name models or session identifiers in `docs/table.md`: work performed for the user is recorded under `fblrkus`.
+- Write natural, properly spaced text, including spaces between words, numbers, and units (`175 scooters`, `10.5 min`). Working communication with the user may remain in Russian.
 
-## Источники и решения
+## Sources and decisions
 
-- Разделяйте подтверждённые требования, предложения команды и открытые вопросы. Не выдавайте предположения за требования преподавателя.
-- Сохраняйте ссылку или название файла и номер слайда для новых требований. Противоречия фиксируйте в `docs/decisions.md`; не разрешайте их молча.
-- Не меняйте сроки, критерии и ограничения без источника. Пользователь 01.12.2026 подтвердил МСК (UTC+3) и наличие команды в общем файле составов (S13 в requirements, D-17). Пользователь 02.12.2026 принял работающий сервер Docker/Linux как независимую среду и поручил закрыть QA-01 (D-23); не приписывать проверку ноутбуку другого участника. Репетиция и резерв демо остаются отдельной работой. Финальный benchmark выполнить после фиксации модели/коэффициентов (BENCH-07), финальный перевод на английский — I18N-01 / D-20; актуальный порядок в docs/table.md.
-- Документы ведите по-русски; названия алгоритмов и технические идентификаторы можно оставлять по-английски.
-- Существенные решения записывайте в `docs/decisions.md` с датой, причиной и последствиями.
-- Соблюдайте `week1 lecture.pdf`, стр. 6–8: указывайте источники заимствований; участники должны понимать результаты LLM и выбранный метод. Разрешение LLM из регламента хакатона не отменяет этого правила. Не выдумывайте обязательный формат отчёта об ИИ, если его нет в материалах.
+- Distinguish confirmed requirements, team proposals, and open questions. Do not present assumptions as instructor requirements.
+- Preserve a link or filename and slide number for new requirements. Record contradictions in `docs/decisions.md`; do not resolve them silently.
+- Do not change deadlines, criteria, or constraints without a source. On December 1, 2026, the user confirmed MSK (UTC+3) and the team's presence in the shared team roster (S13 in requirements, D-17). On December 2, 2026, the user accepted the working Docker/Linux server as an independent environment and instructed us to close QA-01 (D-23); do not attribute that check to another participant's laptop. Rehearsal and demo fallback remain separate work. Run the final benchmark after freezing the model/coefficients (BENCH-07); final English translation is I18N-01 / D-20; see `docs/table.md` for the current order.
+- The earlier working-documentation language was Russian; algorithm names and technical identifiers could remain in English. **D-20 / I18N-01 explicitly authorizes the final user-facing UI, README, and project documentation in English after BENCH-07. The earlier Russian-only documentation rule does not apply to this final translation.** Working communication with the user may remain in Russian.
+- Record significant decisions in `docs/decisions.md` with date, reason, and consequences.
+- Follow `week1 lecture.pdf`, pp. 6–8: cite borrowed material; participants must understand LLM results and the selected method. The hackathon's permission to use LLMs does not cancel this rule. Do not invent a mandatory AI disclosure format if the materials specify none.
 
-## При реализации
+## During implementation
 
-- Сначала согласуйте минимальную демонстрируемую задачу и найдите соответствующие алгоритмы в материалах курса. Каждый участник должен понимать свою часть и общую методологию.
-- В MVP сравниваются none, greedy и simulated annealing; связь с курсом — в `docs/course.md`. TSP, A* и прогнозирование спроса решают разные части задачи; не выдавайте один из них за полную модель перераспределения.
-- Приоритет — работающая основная функциональность, воспроизводимый benchmark и понятное объяснение. Не усложняйте прототип без измеримой пользы.
-- Синтетические данные явно называйте синтетическими. Фиксируйте seed, параметры сценария и единицы измерения. Не называйте симуляцию реальным результатом оператора.
-- Сравнивайте методы на одинаковых сценариях и условиях. Время исполнения и качество решения измеряйте отдельно. Не выдумывайте метрики и результаты.
-- Для модели перераспределения явно задайте ограничения: запасы, вместимость перевозчиков, время перемещений и доступность самокатов. Опишите упрощения; не обещайте физическую реалистичность без проверки.
-- Проверяйте изменённое поведение подходящим способом. Записывайте реальные команды и результаты; если проверка не выполнялась, так и укажите.
-- Обновляйте README при появлении запускаемого кода. Демо должно иметь понятный воспроизводимый запуск.
-- Не коммитьте ключи, токены, личные данные и тяжёлые сырые датасеты. Для внешних данных и заимствований сохраняйте источник, условия использования и авторство.
+- First agree on the minimal demonstrable task and find the corresponding algorithms in the course materials. Each participant must understand their part and the overall methodology.
+- The MVP compares none, greedy, and simulated annealing; the course connection is in `docs/course.md`. TSP, A*, and demand forecasting address different parts of the task; do not present any one as the complete rebalancing model.
+- Prioritize working core functionality, a reproducible benchmark, and an understandable explanation. Do not complicate the prototype without measurable benefit.
+- Label synthetic data explicitly. Record the seed, scenario parameters, and units. Do not describe simulation as an operator's real-world result.
+- Compare methods on identical scenarios and conditions. Measure runtime separately from solution quality. Do not invent metrics or results.
+- Explicitly define rebalancing constraints: inventories, carrier capacity, travel times, and scooter availability. Describe simplifications; do not promise physical realism without validation.
+- Check changed behavior appropriately. Record actual commands and results; if a check was not run, say so.
+- Update README when runnable code is introduced. The demo must have clear, reproducible launch instructions.
+- Do not commit keys, tokens, personal data, or large raw datasets. For external data and borrowed material, preserve source, terms of use, and attribution.
 
-## Координация и завершение
+## Coordination and completion
 
-Пока единый реестр задач — `docs/table.md`. Используйте стабильные ID, одного ответственного за задачу и ссылки на результат. Не назначайте людей без их согласия. Работа с GitHub Issues описана в самой таблице; переход на неё требует явного решения команды, чтобы не поддерживать два независимых реестра.
+For now, `docs/table.md` is the single task registry. Use stable IDs, one owner per task, and links to results. Do not assign people without their consent. The table describes GitHub Issues workflow; switching requires an explicit team decision to avoid maintaining two independent registries.
 
-По окончании обновите статус, результат и проверку задачи. `done` означает, что результат существует и соответствует критерию готовности. Для незавершённой работы укажите следующий шаг или конкретный блокер. В финальном сообщении перечислите результат, проверку и оставшиеся ограничения. Коммиты, push, PR и внешние отправки выполняйте в рамках порученной задачи, не считайте подготовку файлов поручением отправить их преподавателю.
+On completion, update task status, result, and validation. `done` means the result exists and meets the acceptance criterion. For unfinished work, specify the next step or a concrete blocker. The final message must list the result, checks, and remaining limitations. Perform commits, pushes, PRs, and external submissions within the assigned scope; preparing files is not an instruction to submit them to the instructor.

@@ -25,11 +25,11 @@ export const PERIOD_START: Record<Period, number> = {
   night: 22,
 };
 export const PERIOD_LABEL: Record<Period, string> = {
-  full_day: "Полный день 07:00–07:00 (+1 день)",
-  morning: "Утро 07:00–10:00",
-  daytime: "День 10:00–17:00",
-  evening: "Вечер 17:00–22:00",
-  night: "Ночь 22:00–07:00",
+  full_day: "Full day 07:00–07:00 (+1 day)",
+  morning: "Morning 07:00–10:00",
+  daytime: "Daytime 10:00–17:00",
+  evening: "Evening 17:00–22:00",
+  night: "Night 22:00–07:00",
 };
 
 // Значения по умолчанию из задания; capacity фиксирована контрактом (ровно 10).
@@ -130,7 +130,7 @@ export function dateOffset(date: string, days: number): string {
 }
 
 export function dateLabel(date: string): string {
-  return new Date(utc(date)).toLocaleDateString("ru-RU", {
+  return new Date(utc(date)).toLocaleDateString("en-US", {
     weekday: "short",
     day: "numeric",
     month: "long",
@@ -175,9 +175,9 @@ export function lastMinute(run: DispatchRun | undefined, method: Method): number
 // Совпадает с backend/routing.py traffic_level: 07–10 ×1,7; 17–20 ×1,9; иначе ×1 (множитель умножает чувствительность ребра).
 export function trafficLevel(hour: number): { level: 0 | 1 | 2; label: string; factor: number } {
   const h = ((hour % 24) + 24) % 24;
-  if (h >= 7 && h < 10) return { level: 1, label: "Утренний пик ×1,7", factor: 1.7 };
-  if (h >= 17 && h < 20) return { level: 2, label: "Вечерний пик ×1,9", factor: 1.9 };
-  return { level: 0, label: "Вне пика ×1", factor: 1 };
+  if (h >= 7 && h < 10) return { level: 1, label: "Morning peak ×1.7", factor: 1.7 };
+  if (h >= 17 && h < 20) return { level: 2, label: "Evening peak ×1.9", factor: 1.9 };
+  return { level: 0, label: "Off-peak ×1", factor: 1 };
 }
 
 /**
@@ -258,7 +258,7 @@ export function describeError(data: unknown, fallback: string): string {
     return detail
       .map((d) => {
         const item = d as { loc?: unknown[]; msg?: string };
-        return `${(item.loc ?? []).slice(1).join(".")}: ${item.msg ?? "ошибка"}`;
+        return `${(item.loc ?? []).slice(1).join(".")}: ${item.msg ?? "error"}`;
       })
       .join("; ");
   return fallback;
@@ -268,15 +268,15 @@ export function describeError(data: unknown, fallback: string): string {
 export function validateRun(data: unknown): DispatchRun {
   const run = data as DispatchRun;
   if (!run || typeof run !== "object" || !run.results)
-    throw new Error("Ответ API не соответствует контракту: нет поля results.");
+    throw new Error("Invalid API response: results is missing.");
   for (const method of METHODS) {
     const r = run.results[method];
-    if (!r) throw new Error(`Ответ API не соответствует контракту: нет результата «${method}».`);
+    if (!r) throw new Error(`Invalid API response: missing result «${method}».`);
     for (const key of ["frames", "moves", "route_sheets", "events"] as const)
       if (!Array.isArray(r[key]))
-        throw new Error(`Ответ API не соответствует контракту: ${method}.${key} не массив.`);
-    if (!r.metrics) throw new Error(`Ответ API не соответствует контракту: нет ${method}.metrics.`);
-    if (!r.frames.length) throw new Error(`Ответ API не содержит кадров для «${method}».`);
+        throw new Error(`Invalid API response: ${method}.${key} is not an array.`);
+    if (!r.metrics) throw new Error(`Invalid API response: missing ${method}.metrics.`);
+    if (!r.frames.length) throw new Error(`The API response contains no frames for «${method}».`);
   }
   return run;
 }

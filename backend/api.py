@@ -96,18 +96,18 @@ def bootstrap():
         return {"zones": bundle["zones"], "dates": bundle["dates"], "depot": bundle["depot"],
                 "profiles": bundle["profiles"], "manifest": bundle["manifest"], "map": load_map()}
     except FileNotFoundError:
-        raise HTTPException(503, "Данные ещё не подготовлены. Запустите scripts/prepare_experiment.py.") from None
+        raise HTTPException(503, "Data is not prepared yet. Run scripts/prepare_experiment.py.") from None
 
 
 @app.post("/api/compare")
 def compare(request: RunRequest):
     try:
         if request.date not in load_bundle()["dates"]:
-            raise HTTPException(422, "Выберите дату из подготовленного периода.")
+            raise HTTPException(422, "Select a date from the prepared period.")
     except FileNotFoundError:
-        raise HTTPException(503, "Подготовленный срез данных отсутствует.") from None
+        raise HTTPException(503, "The prepared dataset is missing.") from None
     if not RUN_SLOTS.acquire(blocking=False):
-        raise HTTPException(429, "Уже выполняются два расчёта. Повторите через несколько секунд.")
+        raise HTTPException(429, "Two calculations are already running. Try again in a few seconds.")
     try:
         return calculate(**request.model_dump())
     finally:
@@ -124,4 +124,4 @@ def index():
     page = ROOT / "frontend/dist/index.html"
     if page.exists():
         return FileResponse(page)
-    raise HTTPException(503, "Соберите интерфейс: cd frontend && npm ci && npm run build")
+    raise HTTPException(503, "Build the frontend: cd frontend && npm ci && npm run build")

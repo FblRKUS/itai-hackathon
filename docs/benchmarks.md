@@ -1,108 +1,108 @@
-# Benchmark'ы
+# Benchmarks
 
-Два разных протокола, их результаты не смешиваются:
+Two separate protocols; their results are not mixed:
 
-1. **Общий benchmark v2** (ниже) — 1000 синтетических случаев от всех команд, качество измеряет немодифицированный оценщик. Это не телеметрия Миннеаполиса.
-2. **Benchmark веб-диспетчера** на данных Миннеаполиса 2024 (модель `backend/dispatch.py`; итоги — в [model.md](model.md)).
+1. **Shared benchmark v2** (below): 1000 synthetic cases for all teams, scored by the unmodified evaluator. This is not Minneapolis telemetry.
+2. **Web dispatcher benchmark** using Minneapolis 2024 data (model `backend/dispatch.py`; conclusions in [model.md](model.md)).
 
-Итог общего v2: наши greedy и SA завершают 1000 из 1000 случаев; средний пробег 77,7 км (greedy) и 59,9 км (SA); SA лучше по пробегу в 975 случаях, равен в 25, хуже в 0. Эвристики не доказывают оптимальность.
+Shared v2 result: our greedy and SA complete 1000 of 1000 cases; mean distance is 77.7 km (greedy) and 59.9 km (SA); SA has lower distance in 975 cases, ties in 25, and is worse in 0. The heuristics do not prove optimality.
 
-## Локальные данные экспериментов (в Git)
+## Local experiment data (in Git)
 
-| Что | Где | Команда |
+| What | Where | Command |
 | --- | --- | --- |
-| Общий v2: решения, оценки, сводка | `data/processed/shared-benchmark/results/` (`results.csv`, `summary.json`, `solutions.jsonl.gz`, `coordinator-replay.json`) | `make shared-benchmark`, быстрый вариант — `make shared-smoke` |
-| Основной benchmark диспетчера (216-корпус) | `data/processed/dispatch-benchmark/` (`runs.json`, `summary.csv`, `summary.json`) | `make dispatch-benchmark` |
-| Чувствительность (900 прогонов): seed, бюджет SA, скорость, модельные ставки | `data/processed/dispatch-sensitivity/` | `make dispatch-sensitivity` |
-| Многоточечные рейсы (540 прогонов, режим выключен по умолчанию) | `data/processed/dispatch-multistop/` | `make dispatch-multistop` |
-| Прежний replay (другая модель) | `data/processed/benchmark/`, описание — [references/benchmark.md](references/benchmark.md) | `make benchmark` |
-| Замер ресурсов backend | `data/processed/backend-profile/summary.json`, см. [deployment.md](deployment.md) | `scripts/profile_backend.py` |
+| Shared v2: solutions, evaluations, summary | `data/processed/shared-benchmark/results/` (`results.csv`, `summary.json`, `solutions.jsonl.gz`, `coordinator-replay.json`) | `make shared-benchmark`; quick version: `make shared-smoke` |
+| Main dispatcher benchmark (216-run corpus) | `data/processed/dispatch-benchmark/` (`runs.json`, `summary.csv`, `summary.json`) | `make dispatch-benchmark` |
+| Sensitivity (900 runs): seed, SA budget, speed, modeled rates | `data/processed/dispatch-sensitivity/` | `make dispatch-sensitivity` |
+| Multistop trips (540 runs, mode disabled by default) | `data/processed/dispatch-multistop/` | `make dispatch-multistop` |
+| Legacy replay (different model) | `data/processed/benchmark/`, described in [references/benchmark.md](references/benchmark.md) | `make benchmark` |
+| Backend resource profiling | `data/processed/backend-profile/summary.json`, see [deployment.md](deployment.md) | `scripts/profile_backend.py` |
 
-Ограничения экспериментов диспетчера: ставки экономики модельные и не обоснованы источниками; чувствительность посчитана на оценочной неделе 10–16 июня без независимой проверки переноса; времена расчёта измерены в параллельном пуле и не являются точным замером; независимый повторный аудит многоточечного режима не завершён, поэтому он не включён в API/UI. Детальные журналы запусков хранятся локально и не коммитятся — актуальные числа находятся в перечисленных артефактах.
+Dispatcher experiment limitations: economic rates are model assumptions without source justification; sensitivity uses the June 10–16 evaluation week without an independent transfer check; computation times were measured in a parallel pool and are not precise timing measurements; the independent repeat audit of multistop remains unfinished, so it is excluded from API/UI. Detailed run logs stay local and are not committed; current numbers are in the artifacts listed above.
 
-### Финальный повтор BENCH-07, 02.12.2026
+### Final BENCH-07 rerun, December 2, 2026
 
-Зафиксирована версия `d78e861` после OPT-03/QA-11: основной диспетчер использует 87 районов, одно депо, `multistop=False`, общий штраф 100 за любой отказ. Полностью выполнены **216 основных прогонов и 900 проверок чувствительности**, нарушений ограничений 0 (проверки в кадрах с шагом 5 мин и в конце горизонта, см. [api.md](api.md)). Проверены точные сетки, одинаковые условия методов, компоненты экономики, соответствие JSON/CSV/сводок и SHA входов/выходов. Полные параметры и окружение: [основной provenance](../data/processed/dispatch-benchmark/provenance.json), [sensitivity provenance](../data/processed/dispatch-sensitivity/provenance.json).
+Version `d78e861` was fixed after OPT-03/QA-11: the main dispatcher uses 87 neighborhoods, one depot, `multistop=False`, and a shared penalty of 100 for any refusal. All **216 main runs and 900 sensitivity runs** were completed, with 0 constraint violations (checks at 5-minute frames and at the end of the horizon, see [api.md](api.md)). Exact grids, identical method conditions, economic components, JSON/CSV/summary consistency and input/output SHA values were checked. Full parameters and environment: [main provenance](../data/processed/dispatch-benchmark/provenance.json), [sensitivity provenance](../data/processed/dispatch-sensitivity/provenance.json).
 
-В task greedy завершает 35/60, SA 39/60; утро — 0/15 у обоих. В forecast operations SA повышает обслуживание и objective относительно none во всех 6 основных парах, но снижает прибыль. Fleet SA хуже none по objective в 4/6 пар. В sensitivity бюджет SA 50/200/800 даёт 36/35/33 завершения из 48: больший бюджет не гарантирует лучший результат последовательного перепланирования. Таблицы, оговорки и стоимость обслуживания — в [model.md](model.md#benchmark).
+In task, greedy completes 35/60 and SA 39/60; morning completion is 0/15 for both. In forecast operations, SA improves service and objective over none in all 6 main pairs but reduces profit. Fleet SA has a worse objective than none in 4/6 pairs. In sensitivity, SA budgets 50/200/800 yield 36/35/33 completions out of 48: more budget does not guarantee a better result under sequential replanning. Tables, qualifications and service costs are in [model.md](model.md#benchmark).
 
-Эти артефакты заменяют прежние результаты 216/900 до OPT-02/03; история остаётся в Git. Сырые objective разных формул не смешиваются. Optional multistop 540 и его sample trace **не пересчитывались**, остаются историческими и выключены в API/UI. Общий v2 также полностью повторён на той же чистой версии: **1000 случаев × 5 методов = 5000 решений**, все допустимы; повторная оценка исходным оценщиком подтверждает сохранённые метрики без расхождений. Качество всех 5000 строк совпало с предыдущим прогоном; runtime измерен заново. [Provenance общего v2](../data/processed/shared-benchmark/results/provenance.json), [проверка сохранённых решений](../data/processed/shared-benchmark/results/coordinator-replay.json). BENCH-07 завершён; корпуса имеют разные модели и не объединяются в одну выборку качества.
+These artifacts replace the earlier pre-OPT-02/03 results for 216/900; history remains in Git. Raw objectives using different formulas are not mixed. Optional multistop 540 and its sample trace **were not rerun**; they remain historical and disabled in API/UI. Shared v2 was also fully rerun on the same clean version: **1000 cases × 5 methods = 5000 solutions**, all valid; reevaluation with the original evaluator confirms stored metrics with no differences. Quality in all 5000 rows matches the previous run; runtime was measured again. [Shared v2 provenance](../data/processed/shared-benchmark/results/provenance.json), [saved solution verification](../data/processed/shared-benchmark/results/coordinator-replay.json). BENCH-07 is complete; these corpora use different models and are not combined into one quality sample.
 
-QA-09 закрывает воспроизводимость архивной multistop-трассы без подмены её provenance: [bundle-compatibility.json](../data/processed/dispatch-multistop/bundle-compatibility.json) фиксирует оба SHA gzip и равенство всех 10 исходных JSON-полей. Единственное добавление в текущем bundle — road_names. Команда `python scripts/replay_multistop_trace.py` выполняет офлайн-проверку байтов, модельных данных и физики. Manifest можно повторно подготовить командой `python scripts/replay_multistop_trace.py --prepare-manifest /path/to/original/bundle.json.gz`, имея исходный файл с SHA `10e93423…`; для обычного replay он не нужен. Runtime/test не требуют старой рабочей копии или Git. QA-09 сама не пересчитывала корпуса. В BENCH-07 обновлены 216/900; optional 540 и архивная трасса сохранены без изменений.
+QA-09 establishes reproducibility of the archived multistop trace without replacing its provenance: [bundle-compatibility.json](../data/processed/dispatch-multistop/bundle-compatibility.json) records both gzip SHA values and equality of all 10 original JSON fields. The only addition in the current bundle is road_names. `python scripts/replay_multistop_trace.py` performs offline byte, model data and physics checks. The manifest can be prepared again with `python scripts/replay_multistop_trace.py --prepare-manifest /path/to/original/bundle.json.gz` if the original file with SHA `10e93423…` is available; normal replay does not need it. Runtime/test require neither the old working copy nor Git. QA-09 itself did not rerun the corpora. BENCH-07 updated 216/900; optional 540 and the archived trace are unchanged.
 
-Повторная проверка QA-06 на `3929eea` включает существующие регрессии и 252 ограниченных сценария, не финальный benchmark и не завершение прежнего широкого StageB-аудита. Рекомендация — оставить multistop Python-only до решения координатора; текущие исправления валидатора не доказывают выигрыш планировщика или оптимальность утренних остатков. Проверка не распространяется на будущую интеграцию MODEL-02/GEO-05.
+The repeat QA-06 check on `3929eea` includes existing regressions and 252 limited scenarios, not the final benchmark or completion of the previous broad StageB audit. The recommendation is to keep multistop Python-only pending the coordinator’s decision; current validator fixes do not prove planner improvement or optimality of morning remainders. This check does not cover future MODEL-02/GEO-05 integration.
 
-## Общий benchmark v2 (BENCH-04)
+## Shared benchmark v2 (BENCH-04)
 
-Источник: архив Егора `14856_benchmarks_v2.zip` (SHA-256 `7dd6c9f8…63d7d`) и `14855_uniform_rules_for_everyone.txt`
-(`52026633…e1ef`); принят после запроса Мунира (t.me/c/3930028457/384, /385) и обновления 14855–14858. Явной
-лицензии нет, мы её не придумываем; авторство и хеши — `vendor/shared_benchmark/NOTICE.md`,
-`data/processed/shared-benchmark/manifest.json`. Данные синтетические. Версия v1 (14801) заменена и не используется.
+Source: Egor’s archive `14856_benchmarks_v2.zip` (SHA-256 `7dd6c9f8…63d7d`) and `14855_uniform_rules_for_everyone.txt`
+(`52026633…e1ef`); adopted after Munir’s request (t.me/c/3930028457/384, /385) and updates 14855–14858. There is no explicit
+license; we do not invent one. Authorship and hashes: `vendor/shared_benchmark/NOTICE.md`,
+`data/processed/shared-benchmark/manifest.json`. Data is synthetic. Version v1 (14801) was replaced and is unused.
 
-## Что лежит в репозитории
+## Repository contents
 
-| Путь | Содержимое |
+| Path | Contents |
 |---|---|
-| `vendor/shared_benchmark/` | `benchmark.py`, `README.md`, правила, `reference/*.json` — байт-в-байт из источника; `backend/shared_benchmark.py` отказывается работать при другом хеше |
-| `data/processed/shared-benchmark/cases.jsonl.gz`, `manifest.json` | 1000 случаев (компактный JSON, gzip с mtime 0); хеш исходного файла и нормализованной строки, число узлов/рёбер/фургонов/событий, срок |
-| `data/processed/shared-benchmark/results/` | `results.csv` (строка на случай×метод), `summary.json`, `solutions.jsonl.gz` (все решения), `solutions/`, `cases/`, `metrics/` (представительные: 9 контрольных + по одному на сложность×период) |
-| `scripts/prepare_shared_benchmark.py` | читает архив по allowlist (без `extractall`, проверка SHA архива, правил и каждого случая) |
-| `scripts/run_shared_benchmark.py` | `run` (пул ≤4), `solve`, `evaluate`; принимает пакет по умолчанию, файл или каталог случаев |
-| `backend/shared_benchmark.py`, `tests/test_shared_benchmark.py` | адаптер и 20 тестов |
+| `vendor/shared_benchmark/` | `benchmark.py`, `README.md`, rules, `reference/*.json`: byte-for-byte copies of the source; `backend/shared_benchmark.py` refuses to run with a different hash |
+| `data/processed/shared-benchmark/cases.jsonl.gz`, `manifest.json` | 1000 cases (compact JSON, gzip with mtime 0); original file and normalized line hashes, node/edge/van/event counts, deadline |
+| `data/processed/shared-benchmark/results/` | `results.csv` (one row per case×method), `summary.json`, `solutions.jsonl.gz` (all solutions), `solutions/`, `cases/`, `metrics/` (representatives: 9 controls + one per difficulty×period) |
+| `scripts/prepare_shared_benchmark.py` | Reads the archive using an allowlist (no `extractall`; verifies SHA for archive, rules and every case) |
+| `scripts/run_shared_benchmark.py` | `run` (pool ≤4), `solve`, `evaluate`; accepts the default package, a file or a case directory |
+| `backend/shared_benchmark.py`, `tests/test_shared_benchmark.py` | Adapter and 20 tests |
 
-Воспроизведение: `python scripts/prepare_shared_benchmark.py <zip> <rules.txt>`; `python scripts/run_shared_benchmark.py run --smoke --out /tmp/itai-shared-benchmark-smoke`
-(21 случай) или без `--smoke` (1000, ~10.5 мин на 4 процессах). Полный запуск отказывается стартовать при незакоммиченном коде.
+Reproduction: `python scripts/prepare_shared_benchmark.py <zip> <rules.txt>`; `python scripts/run_shared_benchmark.py run --smoke --out /tmp/itai-shared-benchmark-smoke`
+(21 cases), or omit `--smoke` (1000, ~10.5 min on 4 processes). A full run refuses to start with uncommitted code.
 
-## Режим сравнения
+## Comparison mode
 
-Основная таблица — **полные решения с явным `edge_ids` на каждой остановке** (пустой список для нулевого участка). Путь
-строит наш маршрутизатор: на каждом узле известные на этот момент закрытия, самый быстрый путь по точным минутам периода,
-ребро, уже занятое при закрытии, доезжается, затем перепланирование. Будущие события заранее не обходятся. Шлюз
-`check_explicit` (независим от разрешающей схемы оценщика) требует по одному маршруту на фургон и `edge_ids` везде.
-Качество измеряет **немодифицированный** `evaluate`. `official_greedy_auto` (без `edge_ids`, маршрутизатор оценщика)
-идёт отдельной таблицей и не смешивается с основной. `official_greedy_adapted` — план остановок официального greedy,
-разведённый нашим маршрутизатором. Статический прогон не доказывает реакцию на живое событие (правила, п. 3).
+The main table uses **complete solutions with explicit `edge_ids` at every stop** (empty list for a zero-length leg). Our router
+builds the path: at each node it uses closures known at that time and the fastest path using the period’s exact minutes;
+an edge already occupied when closed is finished, then the route is replanned. Future events are not avoided in advance. The
+`check_explicit` gate (independent of the evaluator’s permissive schema) requires one route per van and `edge_ids` everywhere.
+Quality is measured by the **unmodified** `evaluate`. `official_greedy_auto` (no `edge_ids`, evaluator router)
+has a separate table and is not mixed with the main one. `official_greedy_adapted` uses the official greedy stop plan
+routed by our router. A static run does not prove response to a live event (rules, item 3).
 
-## Декодер и методы
+## Decoder and methods
 
-Генотип — упорядоченный список рейсов `(источник, получатель, макс. количество, предпочтительный фургон)`. Рейс —
-погрузка у источника и выгрузка у получателя; погрузка только из начального излишка, выгрузка только в начальный дефицит
-(резервирование), поэтому общие запасы не конфликтуют и траектории фургонов независимы. Каждый фургон стартует в своём
-узле, вместимость 10, срок проверяется на каждом въезде. Остаток дефицита дозакрывает жадное правило; режим без токенов —
-это и есть **greedy** (пара и фургон с минимальным км на самокат). **SA** стартует от плана greedy, те же декодер и
-цель, операторы: обмен/перенос/замена/вставка/удаление рейса, смена количества и фургона; охлаждение `cool()` из
-`backend.dispatch`; 150 шагов × 10 предложений, seed 2026, свой `random.Random` на случай. Цель отбора — лексикографическая
-(complete/unmet, затем `distance_km`, затем `makespan_minutes`); единого балла «км+минуты» официально нет. Из
-кандидатов `sa`, `greedy`, пустого берётся лучший по этому ключу среди прошедших `evaluate`; недопустимые попадают в
-`notes` и не сравниваются (в прогоне таких 0). Это не код веб-симулятора `backend/dispatch.py`: там другая модель,
-перенос метрик не делается.
+The genotype is an ordered list of trips `(source, recipient, max quantity, preferred van)`. A trip
+loads at the source and unloads at the recipient; loading uses only initial surplus, unloading only initial deficit
+(reservations), so shared stocks do not conflict and van trajectories are independent. Each van starts at its own
+node, capacity is 10, and the deadline is checked on every arrival. A greedy rule fills remaining deficit; the mode without
+tokens is **greedy** itself (pair and van with the lowest km per scooter). **SA** starts from the greedy plan, using the same decoder and
+objective. Operators: swap/relocate/replace/insert/delete a trip, change quantity or van; cooling uses `cool()` from
+`backend.dispatch`; 150 steps × 10 proposals, seed 2026, a separate `random.Random` per case. Selection is lexicographic
+(complete/unmet, then `distance_km`, then `makespan_minutes`); there is no official combined “km+minutes” score. From
+`sa`, `greedy` and the empty candidate, the best passing `evaluate` is chosen by that key; invalid candidates enter
+`notes` and are not compared (0 in this run). This is not the web simulator `backend/dispatch.py`: its model differs,
+and metrics are not transferred.
 
-Для вероятности принятия ухудшения используется скалярная энергия `unmet*1e7 + distance_km*1e3 + makespan`. Это эвристическая мера шага SA, а не официальный балл и не строгое кодирование лексикографического порядка для любых дробных изменений. Лучший сохранённый результат и окончательный выбор сравниваются непосредственно по ключу `(unmet,distance,makespan)`.
+Worse-solution acceptance uses scalar energy `unmet*1e7 + distance_km*1e3 + makespan`. This is a heuristic measure for an SA step, not the official score or a strict encoding of lexicographic order for arbitrary fractional changes. The best saved result and final selection are compared directly using `(unmet,distance,makespan)`.
 
-## Результат финального полного прогона (BENCH-07, чистый `d78e861`)
+## Final full run result (BENCH-07, clean `d78e861`)
 
-Команда `python scripts/run_shared_benchmark.py run --workers 2`, остальные defaults: seed 2026, 150 шагов SA × 10 предложений. Все **5000 решений** (1000 случаев × 5 методов) допустимы, invalid 0. Наши greedy и SA, official_greedy_adapted и official_greedy_auto завершают 1000/1000; none — 1/1000 (только `edge_balanced`). Основные 4000 решений — none/greedy/SA/official_greedy_adapted с явными путями; official_greedy_auto использует маршрутизатор оценщика и рассматривается отдельно.
+Command: `python scripts/run_shared_benchmark.py run --workers 2`, other defaults: seed 2026, 150 SA steps × 10 proposals. All **5000 solutions** (1000 cases × 5 methods) are valid, invalid 0. Our greedy and SA, official_greedy_adapted and official_greedy_auto complete 1000/1000; none completes 1/1000 (only `edge_balanced`). The main 4000 solutions are none/greedy/SA/official_greedy_adapted with explicit paths; official_greedy_auto uses the evaluator’s router and is considered separately.
 
-| Метод | easy км / мин | medium км / мин | hard км / мин | всего км / мин (средн.) | время решения, мс (средн.) |
+| Method | easy km / min | medium km / min | hard km / min | overall km / min (mean) | solution time, ms (mean) |
 |---|---|---|---|---|---|
-| greedy (наш) | 16.7 / 28.0 | 57.5 / 67.8 | 161.2 / 133.8 | 77.7 / 75.8 | 6.5 |
-| SA (наш) | 11.9 / 19.5 | 41.4 / 46.4 | 128.3 / 93.3 | 59.9 / 52.6 | 2556.4 |
+| greedy (ours) | 16.7 / 28.0 | 57.5 / 67.8 | 161.2 / 133.8 | 77.7 / 75.8 | 6.5 |
+| SA (ours) | 11.9 / 19.5 | 41.4 / 46.4 | 128.3 / 93.3 | 59.9 / 52.6 | 2556.4 |
 | official_greedy_adapted | 18.4 / 25.0 | 71.8 / 61.8 | 216.5 / 112.1 | 101.3 / 65.7 | 10.4 |
 
-SA против greedy (оба complete): по пробегу лучше в 975, равно в 25, хуже в 0; по времени завершения лучше 872, равно 25,
-хуже 103. SA против official_greedy_adapted: пробег лучше 990 / равно 10 / хуже 0; makespan лучше 837 / хуже 153.
-SA не гарантирует выигрыш по makespan: пробег — основной критерий, время вторичный. Рядом выводится `lb_distance_km`
-(нижняя граница по загруженному пробегу); она выполняется во всех 1000 случаях и не является оптимумом, разрыв большой.
+SA versus greedy (both complete): lower distance in 975, tied in 25, worse in 0; earlier completion in 872, tied in 25,
+worse in 103. SA versus official_greedy_adapted: lower distance in 990 / tied in 10 / worse in 0; better makespan in 837 / worse in 153.
+SA does not guarantee a makespan improvement: distance is the primary criterion and time is secondary. `lb_distance_km`
+(a lower bound on loaded distance) is displayed alongside; it holds in all 1000 cases and is not the optimum, with a large gap.
 
-Например, в `hard_evening_s41` SA проезжает 148,06 км вместо 157,32 у greedy, но завершает за 177,97 мин вместо 109,42. Меньший средний makespan не означает улучшения каждого случая. Контроль `edge_closure_detour`: makespan 8, пробег 4,9, дефицит 0 (без закрытия 4 мин / 3,5 км).
+For example, in `hard_evening_s41`, SA travels 148.06 km instead of greedy’s 157.32 but finishes in 177.97 min instead of 109.42. A lower mean makespan does not mean improvement in every case. Control `edge_closure_detour`: makespan 8, distance 4.9, deficit 0 (without the closure: 4 min / 3.5 km).
 
-После полного запуска все 1000 входов сверены с исходным ZIP по значениям JSON и source/normalized SHA; все 5000 сохранённых решений повторно оценены байтами оценщика из исходного архива (совпадают с vendor). У 4000 основных решений проверены явные edge_ids на 107 170 остановках. Статусы, complete, пробег, makespan, рабочее время, дефицит, coverage и reroutes совпали с CSV без расхождений; сводка пересчитана, 21 представительский вход и 63 решения/оценки согласованы, лишних файлов нет. Машиночитаемый результат — `results/coordinator-replay.json`. Replay не запускал планировщики повторно и не заменяет независимый аудит их кода. Координатор при интеграции отдельно сверил SHA кода/входов/всех выходов, уникальность 5000 строк и привязку replay к текущим CSV/архиву решений.
+After the full run, all 1000 inputs were compared with the original ZIP by JSON values and source/normalized SHA; all 5000 saved solutions were reevaluated using evaluator bytes from the original archive (matching vendor). Explicit edge_ids were checked at 107 170 stops in the 4000 main solutions. Statuses, complete, distance, makespan, working time, deficit, coverage and reroutes matched CSV with no differences; the summary was recalculated, 21 representative inputs and 63 solutions/evaluations were consistent, with no extra files. Machine-readable result: `results/coordinator-replay.json`. Replay did not rerun the planners and does not replace an independent code audit. During integration, the coordinator separately checked code/input/all output SHA values, uniqueness of 5000 rows, and the replay’s association with the current CSV/solution archive.
 
-Качество и архив решений побайтно воспроизводятся относительно предыдущего запуска: различий в 5000 строках по полям кроме runtime нет, SHA solutions.jsonl.gz прежний. Средний solve_ms SA теперь 2556,4 против 2486,8 ранее; greedy 6,51 против 6,45. Текущие времена измерены в пуле 2 процессов при соседнем эксперименте, прежний запуск использовал 4 процесса; сравнение не является изолированным замером производительности или latency сайта. Полное окружение, команды и SHA — в `results/provenance.json`.
+Quality and the solution archive reproduce byte-for-byte relative to the previous run: no differences in the 5000 rows except runtime fields; solutions.jsonl.gz has the same SHA. Mean SA solve_ms is now 2556.4 versus 2486.8 previously; greedy 6.51 versus 6.45. Current times were measured in a pool of 2 processes alongside another experiment; the earlier run used 4 processes. This is not an isolated performance measurement or site latency. Full environment, commands and SHA values are in `results/provenance.json`.
 
-## Ограничения
+## Limitations
 
-- Рейсы «одна погрузка → одна выгрузка»: сборные рейсы с несколькими источниками/получателями не строятся — резерв улучшения.
-- Нижняя граница слабая; оптимальность не заявляется. Времена выполнения машинозависимы и отдельны от качества.
-- Результаты относятся к синтетическому набору; это не наблюдения оператора и не прибыль Миннеаполиса.
-- `official_greedy_auto` и `_adapted` отличаются маршрутизатором; они расходятся по пробегу в 33 случаях из 1000 (в среднем 0.02 км, максимум 4.41 км); `auto` не входит в основную таблицу.
+- Trips use “one pickup → one dropoff”: combined trips with multiple sources/recipients are not built, leaving room for improvement.
+- The lower bound is weak; optimality is not claimed. Runtime depends on the machine and is separate from quality.
+- Results concern a synthetic dataset, not operator observations or Minneapolis profit.
+- `official_greedy_auto` and `_adapted` differ in router; their distances differ in 33 of 1000 cases (mean 0.02 km, maximum 4.41 km); `auto` is excluded from the main table.

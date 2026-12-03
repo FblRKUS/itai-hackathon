@@ -1,236 +1,236 @@
-# Вопросы и решения
+# Questions and decisions
 
-## Открытые вопросы
+## Open questions
 
-| ID | Вопрос | Что нужно для ответа |
+| ID | Question | What is needed to answer it |
 | --- | --- | --- |
-| Q-01 | Закрыт для MVP: greedy и SA | D-06; сравнение также с none |
-| Q-02 | Полный регламент получен; есть ли отдельный формат раскрытия ИИ? | Week 14, стр. 15–25 изучены; специального формата раскрытия не найдено. Обязателен слайд о заимствованной extra functionality |
-| Q-03 | Название подтверждено; ответственный за презентацию позже | secret deepseek api, пользователь подтвердил подачу Google Form; вклад и сдающего команда определит позже |
-| Q-04 | Закрыт подтверждением пользователя: команда в общем файле, сроки по МСК | Уточнение 01.12.2026, S13 в requirements; D-17. Сдающий презентацию пока не назначен |
-| Q-05 | Закрыт: актуальный общий benchmark v2 принят пользователем | S11/S12, D-14/D-15; 1000 graph-сценариев и исходный evaluator без изменения параметров; BENCH-04 завершён, результаты в benchmarks.md |
-| Q-06 | Закрыт для MVP: воспроизведение дня и перераспределение | Обслуживание, отказы, пробег, перевезено, runtime; D-06 |
-| Q-07 | Закрыт для MVP: FastAPI + React/Vite | D-06; запуск в README |
-| Q-08 | GitHub выбран пользователем; оснований для миграции нет | S5 допускает обе платформы; Илья 382 сообщил об ответе преподавателя GitHub/GitLab/IUGitLab, см.D-14 |
-| Q-09 | Закрыт для прототипа: одно модельное депо North Loop,20 мест | D-10; реальные склады не подтверждены, сравнение двух депо — GEO-05 |
-| Q-10 | Закрыт рабочими параметрами реализации | D-10 и docs/model.md: SOC U[0, 1],health U[0.9, 1],зарядка 240 мин, износ до 0.001/цикл; чувствительность ещё проверить |
-| Q-11 | Рабочие модельные ставки зафиксированы, реальные ещё не обоснованы | D-10, docs/model.md; ECON-01 — источники и чувствительность, не подгонка под тест |
-| Q-12 | Как обрабатывать невозможный баланс и приоритет расстояния/makespan? | Стр. 23 требует устранить дисбаланс и минимизировать расстояние, стр. 24 — вывести makespan; при недостижимости показать остаток, согласовать формат оценки |
+| Q-01 | Closed for MVP: greedy and SA | D-06; also compare with none |
+| Q-02 | Full rules received; is there a separate AI disclosure format? | Week 14, pp. 15–25 reviewed; no special disclosure format found. A slide on borrowed extra functionality is mandatory |
+| Q-03 | Name confirmed; presentation owner to be chosen later | secret deepseek api; user confirmed Google Form submission; the team will determine contributions and submitter later |
+| Q-04 | Closed by user confirmation: team in shared file, MSK deadlines | December 1, 2026 clarification, S13 in requirements; D-17. Presentation submitter not yet assigned |
+| Q-05 | Closed: user adopted the current shared benchmark v2 | S11/S12, D-14/D-15; 1000 graph scenarios and original evaluator without parameter changes; BENCH-04 complete, results in benchmarks.md |
+| Q-06 | Closed for MVP: day replay and rebalancing | Service, refusals, distance, transferred quantity, runtime; D-06 |
+| Q-07 | Closed for MVP: FastAPI + React/Vite | D-06; running instructions in README |
+| Q-08 | User chose GitHub; no grounds for migration | S5 allows both platforms; Ilya 382 reported the instructor’s GitHub/GitLab/IUGitLab answer, see D-14 |
+| Q-09 | Closed for prototype: one modeled North Loop depot, 20 slots | D-10; real warehouses unconfirmed; two-depot comparison is GEO-05 |
+| Q-10 | Closed with working implementation parameters | D-10 and docs/model.md: SOC U[0, 1], health U[0.9, 1], charging 240 min, wear up to 0.001/cycle; sensitivity still to be checked |
+| Q-11 | Working model rates fixed; real rates not yet justified | D-10, docs/model.md; ECON-01 concerns sources and sensitivity, not test fitting |
+| Q-12 | How should impossible balance and distance/makespan priority be handled? | Page 23 requires eliminating imbalance and minimizing distance; p. 24 requires reporting makespan; show the remainder when unreachable and agree on evaluation format |
 
-Не нужно блокировать всю подготовку из-за этих вопросов. Документацию можно дополнять; решения, зависящие от ответа, пока не принимать как окончательные.
+These questions need not block all preparation. Documentation can be expanded; decisions depending on answers should not yet be treated as final.
 
-## Журнал решений
+## Decision log
 
-### D-01 — 2026-12-01: подготовка до получения полных слайдов
+### D-01 — 2026-12-01: preparation before receiving the full slides
 
-**Статус:** этап ожидания завершён; обновлено решением D-03. Запись ниже сохраняет причину первоначального решения.
+**Status:** waiting stage finished; updated by D-03. The record below preserves the original rationale.
 
-**Решение:** сохранить известные требования с происхождением; не выбирать окончательные алгоритмы, стек и модель до изучения ожидаемой папки. Причина — нужно соответствовать материалам Intro to AI, которых пока нет целиком.
+**Decision:** retain known requirements with provenance; do not select final algorithms, stack or model until reviewing the expected folder. Reason: alignment with Intro to AI materials, which are not yet available in full.
 
-**Последствие:** внешние ссылки служат для изучения; не доказывают соответствие курсу. Следующая содержательная задача — PREP-02.
+**Consequence:** external links support study; they do not prove course alignment. The next substantive task is PREP-02.
 
-### D-02 — 2026-12-01: локальная таблица задач
+### D-02 — 2026-12-01: local task table
 
-**Статус:** начальное правило координации.
+**Status:** initial coordination rule.
 
-**Решение:** использовать `docs/table.md` как единый реестр до отдельного решения команды о GitHub Issues. Причина — состав команды и аккаунты ещё неизвестны, а работа должна быть видна уже сейчас.
+**Decision:** use `docs/table.md` as the sole register until a separate team decision on GitHub Issues. Reason: team composition and accounts are still unknown, but work must already be visible.
 
-**Последствие:** каждый агент отмечает задачу и результат в таблице. Внешние issues и назначения пока не создаются.
+**Consequence:** every agent records the task and result in the table. No external issues or assignments are created yet.
 
-### D-03 — 2026-12-01: материалы курса получены и сопоставлены
+### D-03 — 2026-12-01: course materials received and mapped
 
-**Статус:** разбор материалов завершён; архитектура остаётся открытой.
+**Status:** material review complete; architecture remains open.
 
-**Решение:** использовать `docs/course.md` для навигации по методам, `docs/references/materials.md` — для поиска и проверки версий источников. Исходные 27 PDF и HTML остаются в предоставленной пользователем папке вне репозитория. Отдельная презентация регламента хакатона в папке не найдена, поэтому S1–S5 остаются источниками сроков и критериев.
+**Decision:** use `docs/course.md` to navigate methods and `docs/references/materials.md` to locate sources and verify versions. The original 27 PDFs and HTML remain in the user-provided folder outside the repository. No separate presentation of hackathon rules was found there, so S1–S5 remain the deadline and grading sources.
 
-**Причина:** теперь есть подтверждение, какие методы представлены в курсе, и правила Lecture 1. Отсутствие материалов курса больше не блокирует PLAN-01.
+**Reason:** methods covered in the course and Lecture 1 rules are now confirmed. Missing course materials no longer block PLAN-01.
 
-**Последствие:** можно выбирать минимальную модель и один основной метод. Сравнение greedy с SA предложено в карте курса как стартовый вариант, но не принято за команду. Инструкции явно сохраняют требования понимать результаты LLM и ссылаться на заимствования.
+**Consequence:** a minimal model and one main method can be chosen. Greedy versus SA is proposed in the course map as a starting option, not decided on behalf of the team. Instructions explicitly retain the obligations to understand LLM results and cite borrowed work.
 
-### D-04 — 2026-12-01: выбран Миннеаполис
+### D-04 — 2026-12-01: Minneapolis selected
 
-**Статус:** подтверждено пользователем: «ну да, тогда Миннеаполис».
+**Status:** confirmed by the user: “Yes, Minneapolis then” (translated).
 
-**Решение:** строить прототип на данных Миннеаполиса. Рабочий кандидат периода — сезон 2024, где опубликованы поездки и отдельные снимки доступности; конкретный временной срез и часть города определить после проверки покрытия.
+**Decision:** build the prototype using Minneapolis data. The working candidate period is the 2024 season, with published trips and separate availability snapshots; choose the specific time extract and city area after checking coverage.
 
-**Причина:** наблюдаемые запасы вместе с поездками позволяют лучше обосновать задачу перераспределения. Первичный поиск и альтернативы сохранены в `docs/references/datasets.md`.
+**Reason:** observed stocks alongside trips provide a stronger basis for rebalancing. Initial research and alternatives are retained in `docs/references/datasets.md`.
 
-**Последствие:** следующие агенты продолжают с Миннеаполисом и проверяют совместимость поездок, снимков и street/trail геометрии. Выбор города не утверждает алгоритмы, стек, численность парка, депо или параметры сервисного транспорта. Остин остаётся запасным источником; менять выбранный город молча нельзя.
+**Consequence:** subsequent agents continue with Minneapolis and check compatibility of trips, snapshots and street/trail geometry. Choosing the city does not approve algorithms, stack, fleet size, depots or service vehicle parameters. Austin remains a backup source; do not silently change the chosen city.
 
-### D-05 — 2026-12-01: географическая основа и признаки районов
+### D-05 — 2026-12-01: geographic foundation and neighborhood features
 
-**Статус:** рабочий выбор источников для подготовки данных; вычислительные зоны и модель спроса ещё открыты.
+**Status:** working source selection for data preparation; computational zones and demand model remain open.
 
-**Решение:** использовать городские MPLS Centerline и Minneapolis Neighborhoods, а для описания территорий — Generalized Land Use 2020 от Metropolitan Council. Источники, ограничения и воспроизводимая обработка записаны в `docs/references/geography.md`.
+**Decision:** use municipal MPLS Centerline and Minneapolis Neighborhoods, with Metropolitan Council Generalized Land Use 2020 for area descriptions. Sources, limitations and reproducible processing are recorded in `docs/references/geography.md`.
 
-**Причина:** GBSID соединяет улицы с данными поездок/запасов; фактическое землепользование позволяет описывать жильё, офисы, торговлю и другие функции без ручного назначения районов по названиям.
+**Reason:** GBSID joins streets to trip/stock data; actual land use describes housing, offices, retail and other functions without manually labeling neighborhoods by name.
 
-**Последствие:** сохранять доли всех категорий и смешанное использование. Порог 55% для обзорной подписи — изменяемая эвристика, не обученная классификация спроса. Проверять суточные паттерны по поездкам, а не навязывать их из типа территории. Явно указывать несовпадение версий: землепользование 2020, поездки 2024, текущие улицы и границы. Построение проверенного графа, trail join и дополнительные POI остаются отдельной работой.
+**Consequence:** retain shares of all categories and mixed use. The 55% overview-label threshold is an adjustable heuristic, not a trained demand classification. Check daily patterns against trips rather than imposing them from land use. Explicitly state version mismatch: land use 2020, trips 2024, current streets and boundaries. A validated graph, trail join and additional POIs remain separate work.
 
-### D-06 — 2026-12-01: реализация четырёх пунктов MVP
+### D-06 — 2026-12-01: implementation of four MVP items
 
-**Статус:** пользователь поручил пункты 1–4: срез, симулятор, сравнение и интерфейс.
+**Status:** user instructed items 1–4: extract, simulator, comparison and interface.
 
-**Решение:** Python/FastAPI + React/TypeScript/Vite, 87 районов Миннеаполиса; профили 3–9 июня 2024, оценка 10–16 июня. Сравнивать none/greedy/simulated annealing на одинаковом событийном replay с одним ограниченным фургоном. Выбранные рабочие параметры и упрощения описаны в [experiment.md](references/experiment.md), результаты — в [benchmark.md](references/benchmark.md).
+**Decision:** Python/FastAPI + React/TypeScript/Vite, 87 Minneapolis neighborhoods; profiles June 3–9, 2024, evaluation June 10–16. Compare none/greedy/simulated annealing on the same event-driven replay with one capacity-limited van. Working parameters and simplifications are in [experiment.md](references/experiment.md), results in [benchmark.md](references/benchmark.md).
 
-**Причина:** наблюдаемые запасы и поездки позволяют собрать воспроизводимое демо; SA связывает оптимизацию с материалами курса. Карта и зависимости зафиксированы для локального запуска.
+**Reason:** observed stocks and trips support a reproducible demo; SA connects optimization to course materials. Map and dependencies are fixed for local running.
 
-**Последствия:** будущий спрос оценочной недели не используется в целях/выборе точек; стрессовое сокращение начального парка явно отделяется от наблюдаемых данных. Локальный benchmark не подменяет договорённость всех команд. Зарядка, точный trail join и более сложные графовые ограничения остаются будущей работой.
+**Consequences:** future evaluation-week demand is not used in targets/point selection; stress reduction of the initial fleet is explicitly separated from observed data. A local benchmark does not replace agreement among all teams. Charging, an exact trail join and more complex graph restrictions remain future work.
 
-### D-07 — 2026-12-01: нужен сбор разряженных; время сбора выбирает планировщик
+### D-07 — 2026-12-01: depleted scooters must be collected; the planner chooses when
 
-**Статус:** пользователь подтвердил необходимость функции; срок её реализации не выбран. В текущем MVP разряд и сбор ещё не реализованы.
+**Status:** user confirmed the feature is needed; implementation timing is not chosen. Depletion and collection are not yet implemented in the current MVP.
 
-**Решение:** выделить MODEL-03. Разряженный самокат недоступен клиентам, но его нужно в итоге собрать. Оптимизировать момент и маршрут сбора: попутный pickup может быть выгоднее отдельного немедленного рейса. Это требование пользователя к нашему проекту, независимо от предложенного студенческого benchmark.
+**Decision:** create MODEL-03. A depleted scooter is unavailable to customers but eventually needs collection. Optimize collection time and route: an en-route pickup may be better than a separate immediate trip. This is the user’s requirement for our project, independently of the proposed student benchmark.
 
-**Предложение для реализации, пока не утверждённая формула:** учитывать дополнительный пробег, обслуживание, занятую вместимость, влияние на доставку доступных самокатов и задержку сбора. Сравнить немедленный сбор, сбор по пути и отложенный сбор. Первоначально предлагался предел ожидания; пользователь позже выбрал отсутствие жёсткого срока и штраф при связанных с энергией клиентских отказах (D-08). Отдельно показывать собранные, оставшиеся и время ожидания. Денежные коэффициенты и сроки без данных не объявлять реальными.
+**Implementation proposal, not yet an approved formula:** account for extra distance, service, occupied capacity, impact on usable scooter delivery and collection delay. Compare immediate, en-route and deferred collection. A waiting limit was originally proposed; the user later chose no hard deadline and a penalty for energy-related customer refusals (D-08). Show collected, remaining and waiting time separately. Do not present monetary coefficients or deadlines without data as real.
 
-**Уточнение пользователя:** рабочие рейсы в депо входят в требуемый цикл: собрать разряженные → доставить и разгрузить в депо → зарядить → забрать готовые заряженные → вернуть их в город. Планировщик выбирает время визита с учётом груза, готового запаса и потребности районов. Собранные самокаты в фургоне ещё не считаются доставленными на зарядку.
+**User clarification:** working depot trips belong to the required cycle: collect depleted scooters → deliver and unload at depot → charge → collect ready charged scooters → return them to the city. The planner chooses visit timing based on cargo, ready stock and neighborhood needs. Collected scooters aboard a van are not yet delivered for charging.
 
-**Возврат к концу смены:** пользователь определил его как необязательный, но желательный. Это мягкая цель: решение с фургоном вне депо допустимо. Предложение для MODEL-03 — добавить настраиваемую терминальную стоимость оставшегося пути/времени до депо; точная формула и вес пока не выбраны. Показывать фактический пробег, положение/груз на конец смены, оставшийся путь до депо и терминальную стоимость отдельно. Не добавлять виртуальное возвращение в фактические километры и не телепортировать груз в депо. Это позволяет сопоставить пользу последнего задания со стоимостью завершения смены.
+**End-of-shift return:** the user defined it as optional but desirable. This is a soft objective: a solution with a van outside the depot is valid. MODEL-03 proposal: add configurable terminal cost for remaining path/time to the depot; exact formula and weight are not yet chosen. Show actual distance, end-of-shift location/cargo, remaining depot path and terminal cost separately. Do not add virtual return to actual kilometers or teleport cargo into the depot. This permits comparison of the last job’s benefit against shift completion cost.
 
-Текущий MVP пока не реализует цикл зарядки и мягкую цель возврата; они входят в MODEL-03.
+The current MVP does not yet implement the charging cycle or soft return objective; these belong to MODEL-03.
 
-**Данные:** в используемом срезе нет наблюдаемой батарейной телеметрии. Разряд, начальные разряженные и заряженные запасы депо, длительность и мощность зарядки должны задаваться воспроизводимыми явно синтетическими параметрами. Учитывать очередь/зарядку и готовый запас отдельно: мгновенное превращение разряженного в заряженный не допускается. При погрузке готовых нельзя брать больше, чем есть в депо и помещается в фургон. Новые заряженные означают готовые самокаты из учтённого запаса, а не создание дополнительных единиц парка. Сохранение общего парка проверять по городу, клиентским поездкам, фургону и всем состояниям депо.
+**Data:** the extract used has no observed battery telemetry. Depletion, initial depleted and charged depot stocks, charging duration and capacity must use reproducible explicitly synthetic parameters. Track queue/charging and ready stock separately: instantaneous conversion from depleted to charged is forbidden. Loading ready stock cannot exceed depot availability or van capacity. Newly charged scooters mean ready scooters from accounted stock, not additional fleet units. Check total fleet conservation across the city, customer trips, van and all depot states.
 
-**Контекст benchmark:** [архив студента Егора](https://t.me/c/2925855228/14282/14801) содержит синтетическую статическую модель, несколько фургонов, сбор разряженных и обязательный возврат. README прямо называет набор неофициальным. В прочитанном обсуждении нет подтверждения общего принятия; эти правила не становятся автоматически требованиями нашего проекта.
+**Benchmark context:** [student Egor’s archive](https://t.me/c/2925855228/14282/14801) contains a synthetic static model, multiple vans, depleted scooter collection and mandatory return. Its README explicitly calls it unofficial. The discussion read contains no confirmation of shared adoption; those rules do not automatically become our project requirements.
 
-### D-08 — 2026-12-01: батареи, экономика и три фургона
+### D-08 — 2026-12-01: batteries, economics and three vans
 
-**Статус:** решения пользователя записаны, код ещё не обновлён. Подробная спецификация — [battery-economics.md](references/battery-economics.md).
+**Status:** user decisions recorded; code not yet updated. Detailed specification: [battery-economics.md](references/battery-economics.md).
 
-**Решение:** случайный начальный заряд, выдача из депо только 100%, сохранение заряда/износа между днями, номинальные 50 км с небольшой индивидуальной случайной потерей ёмкости только вниз. Три фургона. Разряженные могут ждать без дедлайна; штраф связан с отказами из-за энергии, не с самим временем ожидания. Это заменяет предложение о принудительном сроке из D-07.
+**Decision:** random initial charge, depot release only at 100%, carry charge/wear across days, nominal 50 km with small random individual capacity loss downward only. Three vans. Depleted scooters may wait without a deadline; the penalty concerns energy-related refusals, not waiting itself. This replaces D-07’s forced-deadline proposal.
 
-**Экономика:** максимизировать модельную прибыльность за вычетом дополнительных штрафов; стоимость работы фургонов ×1.5 к выбранной базовой модели затрат. Пользователь уточнил «Стоимость работы», не длительность смены. Тарифы/база/веса ещё не выбраны. Не называть эвристику гарантированным максимумом прибыли и не считать штраф реальным денежным расходом.
+**Economics:** maximize modeled profitability minus additional penalties; van operating cost ×1.5 relative to the selected base cost model. The user clarified “Operating cost” (translated), not shift duration. Rates/base/weights are not yet chosen. Do not call the heuristic a guaranteed profit maximum or treat the penalty as an actual monetary expense.
 
-**Депо:** исследование первичных источников не подтвердило число, адреса и зарядную вместимость. Не подменять их mobility hubs/автомобильными зарядками. Сначала выбрать явно модельный вариант и мощности; варианты в [depot-research.md](references/depot-research.md).
+**Depots:** primary-source research did not confirm their number, addresses or charging capacity. Do not substitute mobility hubs/car chargers. First choose an explicitly modeled configuration and capacity; options in [depot-research.md](references/depot-research.md).
 
-### D-09 — 2026-12-01: получен полный бриф Week 14
+### D-09 — 2026-12-01: full Week 14 brief received
 
-**Источник:** `Week 14 Lecture Slides.pdf`, стр. 15–25; 26 страниц. Новый tutorial LLM содержит 15 страниц и не добавляет технических требований хакатона. Каталог: 29 PDF и HTML, SHA-256 в [materials.md](references/materials.md).
+**Source:** `Week 14 Lecture Slides.pdf`, pp. 15–25; 26 pages. The new LLM tutorial has 15 pages and adds no technical hackathon requirements. Catalog: 29 PDFs and HTML, SHA-256 in [materials.md](references/materials.md).
 
-**Решение:** основной сценарий привести к 150–200 самокатам, трём выбранным фургонам по 10, только рабочим дням; добавить граф с меняющимися временами проезда, закрытие рёбер во время движения и перепланирование. Для benchmark нужны назначения, маршрутные листы с временами, makespan и остаток незавершённых задач. Приоритет CORE-01–03 перед дополнительной экономикой/деградацией.
+**Decision:** adapt the main scenario to 150–200 scooters, the chosen three vans of capacity 10, weekdays only; add a graph with changing travel times, edge closure during movement and replanning. The benchmark needs assignments, route sheets with times, makespan and unfinished-job remainder. CORE-01–03 take priority over extra economics/degradation.
 
-**Причина:** предыдущие четыре фото не содержали стр. 22–25. Существующий replay и его измерения сохраняются как результат старой модели; они не доказывают выполнение полного брифа. Числа парка/вместимости и новый оптимизируемый процесс нельзя менять в отчётах задним числом.
+**Reason:** the earlier four photos omitted pp. 22–25. Existing replay and measurements remain results of the old model; they do not establish compliance with the full brief. Fleet/capacity numbers and the newly optimized process must not be changed retrospectively in reports.
 
-**Дополнительный режим:** пользовательская модель батарей, депо и прибыли остаётся в плане. Слайд 25 позволяет снять упрощения для extra functionality, но прибыль не заменяет требуемое устранение дисбалансов/маршрутизацию. Исторический weekend можно исследовать отдельно, основной benchmark — будни. В слайде 17 private до дедлайна, потом public; GitHub сейчас PRIVATE (проверено, не изменялось). Расхождение GitLab/GitHub — Q-08.
+**Additional mode:** the user’s battery, depot and profit model remains planned. Slide 25 allows relaxing simplifications for extra functionality, but profit does not replace required imbalance elimination/routing. Historical weekends can be studied separately; the main benchmark uses weekdays. Slide 17 requires private until deadline, then public; GitHub is currently PRIVATE (checked, unchanged). GitLab/GitHub discrepancy: Q-08.
 
-### D-10 — 2026-12-01: новый диспетчер реализован и проверен
+### D-10 — 2026-12-01: new dispatcher implemented and checked
 
-**Статус:** реализация из D-08/D-09 завершена; ограничения не скрываются. Код и фактические рабочие параметры — [model.md](model.md), сценарий показа — [demo.md](demo.md).
+**Status:** D-08/D-09 implementation complete; limitations disclosed. Code and actual working parameters: [model.md](model.md); demo script: [demo.md](demo.md).
 
-**Рабочий вариант:** 175 самокатов, 3 фургона×10, 87 районов, одно синтетическое депо North Loop (обучающий спрос/промышленное использование),20 зарядных мест, 240 минут полный цикл, 15 готовых внутри общего парка. Начальный SOC U[0, 1],health U[0.9, 1],50 км×health×SOC,износ только вниз. Экономические ставки условные, расходы фургонов×1.5; цели operations берут масштабированный ожидаемый спрос, а не заставляют возить весь парк каждый час.
+**Working configuration:** 175 scooters, 3 vans×10, 87 neighborhoods, one synthetic North Loop depot (training demand/industrial use), 20 charging slots, 240-minute full cycle, 15 ready scooters within the total fleet. Initial SOC U[0, 1], health U[0.9, 1], 50 km×health×SOC, wear downward only. Economic rates are illustrative, van costs ×1.5; operations targets use scaled expected demand instead of forcing hourly movement of the whole fleet.
 
-**Проверки:** 126 backend-тестов, 15 frontend-тестов и build; реальный браузер task/operations 3 дня, перекрытие на текущей минуте с сохранением прошлого, мобильный 390px. Независимые аудиты Hydrogen (данные и первоначальный движок) и Carbon medium (интегрированный движок); итоговая проверка не нашла новых High/Medium блокеров. Low-замечания сохранены REL-02/UX-02.
+**Checks:** 126 backend tests, 15 frontend tests and build; real-browser task/operations for 3 days, closure at the current minute preserving the past, mobile 390px. Independent Hydrogen (data and initial engine) and Carbon medium (integrated engine) audits; final check found no new High/Medium blockers. Low findings retained in REL-02/UX-02.
 
-**Результаты:** в фиксированном task-корпусе завершено greedy35/60, SA39/60; утро 0/15 у обоих, без доказательства невозможности лучшего плана. Прибыльность/штрафная цель не подменяют makespan. Сбор разряженного не убирает энергетический штраф, пока соответствующий запас не замещён; maintenance-дефицит — явно обозначенная прокси-атрибуция.
+**Results:** in the fixed task corpus, greedy completes 35/60, SA 39/60; morning 0/15 for both, without proving that a better plan is impossible. Profitability/penalized objective do not replace makespan. Depleted collection does not remove the energy penalty until corresponding stock is replaced; maintenance deficit is an explicitly labeled attribution proxy.
 
-**Дальше:** внешний общий benchmark и командная защита не считаются выполненными этим коммитом. Приоритеты и критерии будущих улучшений — в table.md. Следующие агенты не должны заново выбирать парк, стек и модель, игнорируя реализованный вариант.
+**Next:** the external shared benchmark and team defense are not completed by this commit. Priorities and criteria for future improvements are in table.md. Subsequent agents must not reselect fleet, stack and model while ignoring the implemented configuration.
 
-### D-11 — 2026-12-01: последняя версия брифа и продолжение реализации
+### D-11 — 2026-12-01: latest brief and continued implementation
 
-**Источник:** S10, `/Users/fblrkus/Downloads/Week 14 Lecture Slides.pdf`, SHA-256 `2f20bf9235e57110b78311f4cc32b6cf62938c0de8d0d9f8549353571ae75a79`. Текстовый diff S8→S10 и визуальная проверка зелёных фрагментов стр.20/22/24: алгоритмы вне курса только ограниченно и дополнительно; все фургоны изначально пусты; отдельно требуется суммарный пробег. Сроки/оценивание не изменились.
+**Source:** S10, `/Users/fblrkus/Downloads/Week 14 Lecture Slides.pdf`, SHA-256 `2f20bf9235e57110b78311f4cc32b6cf62938c0de8d0d9f8549353571ae75a79`. S8→S10 text diff and visual checks of green passages on pp. 20/22/24: outside-course algorithms only as limited supplements; all vans initially empty; total distance separately required. Deadlines/grading unchanged.
 
-**Решение:** основа остаётся SA из Week6 с greedy baseline и вспомогательным библиотечным поиском пути. Подтвердить регрессиями пустой старт и фактический пробег, включая незаконченные перемещения. Депо/батареи/экономика остаются дополнительным режимом. Не загружать стартовые фургоны из резерва незаметно и не подменять суммарный пробег штрафом за возврат.
+**Decision:** retain SA from Week 6 as the core, with a greedy baseline and auxiliary library pathfinding. Confirm empty starts and actual distance, including unfinished moves, through regressions. Depot/batteries/economics remain an additional mode. Do not silently load starting vans from reserve or substitute return penalty for total distance.
 
-**Поручение пользователя:** продолжить запланированные улучшения и тесты, реализацию делегировать Claude Sonnet 5.5 medium в отдельных worktree, интеграцию проверить AGY Gemini 4 Carbon medium. Сначала исправления аудита и интерфейса, измеримое улучшение планировщика, воспроизводимая чувствительность и отдельный synthetic цикл зарядки; внешние согласования и человеческую репетицию не объявлять выполненными автоматически.
+**User instruction:** continue planned improvements and tests, delegate implementation to Claude Sonnet 5.5 medium in separate worktrees, with integration checked by AGY Gemini 4 Carbon medium. First audit/interface fixes, measurable planner improvement, reproducible sensitivity and a separate synthetic charging cycle; external agreements and human rehearsal must not be automatically declared done.
 
-### D-12 — 2026-12-01: исправления аудита и статус многоточечного эксперимента
+### D-12 — 2026-12-01: audit fixes and multistop experiment status
 
-**Основной режим:** замечания Carbon StageA воспроизведены и исправлены (abba5ad, e4f5034, fa3c948); пять xfail превращены в обычные регрессии. Основные 216 и sensitivity 900 пересчитаны на 3143321: первые не изменились без runtime, в 900 изменилось только рабочее время/стоимость одной строки на 0,1896 мин / 0,0095 единицы. Ставки по-прежнему модельные.
+**Main mode:** Carbon StageA findings reproduced and fixed (abba5ad, e4f5034, fa3c948); five xfails became ordinary regressions. Main 216 and sensitivity 900 rerun on 3143321: the former unchanged except runtime; in 900, only working time/cost of one row changed by 0.1896 min / 0.0095 units. Rates remain modeled assumptions.
 
-**Эксперимент OPT-01:** несколько погрузок/выгрузок в одном выезде доступны через Python-флаг multistopFalse/True, только task без батарей. До включения найдена и исправлена телепортация после диверсии к другому получателю; проверка остановок усилена. Затем исправлено отсутствие охлаждения SA; новый корпус 540 на 6c0cdfe с хэшами кода/данных: утро SA6/45, greedy1/15 против 0/45 и 0/15; вечер SA45/45. Прежнее 9/45 было результатом варианта с постоянной температурой и не является текущим результатом SA.
+**OPT-01 experiment:** multiple pickups/dropoffs per outing are available through Python flag multistop False/True, task without batteries only. Before activation, teleportation after diversion to another recipient was found and fixed; stop validation was strengthened. Missing SA cooling was then fixed; new 540 corpus on 6c0cdfe with code/data hashes: morning SA 6/45, greedy 1/15 versus 0/45 and 0/15; evening SA 45/45. Earlier 9/45 came from constant temperature and is not the current SA result.
 
-**Граница готовности:** Carbon StageB начал проверку эксперимента и остановился на квоте провайдера. Не выдавать тесты исполнителя/координатора за завершённый независимый аудит. По решению координатора эксперимент пока выключен по умолчанию и не активирован в API/UI; продолжить независимую проверку при доступности Carbon. Исходный основной режим и его результаты остаются доступными. Ограничения новой модели — в [model.md](model.md), дальнейшая работа/внешние зависимости — в table.md.
+**Readiness boundary:** Carbon StageB began reviewing the experiment and stopped at provider quota. Do not present implementer/coordinator tests as a completed independent audit. By coordinator decision, the experiment remains disabled by default and inactive in API/UI; resume independent review when Carbon is available. The original main mode and results remain available. New model limitations: [model.md](model.md); further work/external dependencies: table.md.
 
-### D-13 — 2026-12-01: независимое ревью через Opus
+### D-13 — 2026-12-01: independent review through Opus
 
-Пользователь прямо разрешил запуск ревью через **Claude Opus 5.5 high effort** вместо ожидания квоты Carbon. Проверить текущую объединённую версию, особенно многоточечные рейсы после исправлений телепортации и охлаждения SA. Результат фиксируется во внутреннем (локальном) отчёте без утверждения, что Carbon StageB завершён. До проверки выводов ревью эксперимент остаётся по умолчанию False и вне API/UI; исправления найденных дефектов выполняются в рамках текущего поручения.
+The user explicitly authorized **Claude Opus 5.5 high effort** review instead of waiting for Carbon quota. Check the current combined version, especially multistop trips after teleportation and SA cooling fixes. Record the result in an internal (local) report without claiming Carbon StageB is complete. Until review findings are checked, the experiment stays default False and outside API/UI; found defects are fixed within the current instruction.
 
-### D-14 — 2026-12-01: принят опубликованный общий benchmark
+### D-14 — 2026-12-01: published shared benchmark adopted
 
-**Основание:** Мунир попросил shared benchmarks, чтобы остальные команды переиспользовали готовый набор ([384](https://t.me/c/3930028457/384)); Егор сообщил о публикации ([385](https://t.me/c/3930028457/385)). Пользователь сообщил о лайке Мунира на ответе и прямо поручил использовать этот benchmark. Это новое подтверждение после первоначального README с формулировкой «неофициальный».
+**Basis:** Munir requested shared benchmarks so other teams could reuse an existing dataset ([384](https://t.me/c/3930028457/384)); Egor reported publication ([385](https://t.me/c/3930028457/385)). The user reported Munir’s like on the reply and explicitly instructed use of this benchmark. This is new confirmation after the original README called it unofficial.
 
-**Выбранный источник:** архив 14801 из B25 study, SHA-256 `680b4d55b9619baac17385a8ef12834a83fa0b804f02e243edd1293334e04c4c`;1000 JSON-сценариев, стандартный Python evaluator. Параметры/score/обязательный возврат не менять. Реализовать экспорт routes и сравнение none/greedy/SA в совместимом benchmark-режиме, с атрибуцией кода/данных и воспроизводимыми результатами. Семантика статического evaluator отличается от параллельного веб-симулятора; отображать её явно, не переносить его score в прибыль Миннеаполиса.
+**Selected source:** archive 14801 from B25 study, SHA-256 `680b4d55b9619baac17385a8ef12834a83fa0b804f02e243edd1293334e04c4c`; 1000 JSON scenarios, standard Python evaluator. Do not change parameters/score/mandatory return. Implement routes export and none/greedy/SA comparison in a compatible benchmark mode, with code/data attribution and reproducible results. Static evaluator semantics differ from the parallel web simulator; display this explicitly and do not transfer its score to Minneapolis profit.
 
-**Платформа:** [Илья382](https://t.me/c/3930028457/382) сообщил, что напрямую уточнил у преподавателя допустимость GitHub/GitLab/университетского GitLab. Это пересказ студента, не отдельное прямое сообщение преподавателя. GitHub уже выбран и разрешён пользователем; оснований для миграции нет. Мунир сообщил о получении файла составов ([379](https://t.me/c/3930028457/379)); это не подтверждает автоматически наличие нашей команды в файле.
+**Platform:** [Ilya 382](https://t.me/c/3930028457/382) reported directly asking the instructor about GitHub/GitLab/university GitLab acceptance. This is a student’s account, not a separate direct instructor message. GitHub is already chosen and authorized by the user; no migration is justified. Munir reported receiving the team roster ([379](https://t.me/c/3930028457/379)); this does not automatically confirm our team’s presence.
 
-### D-15 — 2026-12-01: общий benchmark обновлён до v2
+### D-15 — 2026-12-01: shared benchmark updated to v2
 
-После указания пользователя прочитан B25 study: Егор 14847 сообщил об обновлении, а 14857/14858 подтвердил пару новых файлов — инструкция 14855 и benchmarks_v2.zip14856. Скачаны оба файла, хэши и ссылки записаны как S12 в requirements. V1 из D-14 теперь историческая версия. В v2 граф, 150–200 самокатов, 2–5 пустых фургонов по 10, параллельное исполнение, перекрытия, мгновенное обслуживание и отсутствие обязательного возврата по умолчанию.
+Following the user’s instruction, B25 study was read: Egor 14847 announced an update, and 14857/14858 confirmed two new files — instructions 14855 and benchmarks_v2.zip 14856. Both files were downloaded; hashes and links recorded as S12 in requirements. V1 from D-14 is now historical. V2 has a graph, 150–200 scooters, 2–5 empty vans of capacity 10, parallel execution, closures, instantaneous service and no mandatory return by default.
 
-Для нашей основной таблицы принят явный экспорт edge_ids для всех участков, включая пустой путь в текущем узле. Самостоятельная маршрутизация и проверка допустимости выполняются командным кодом; режим маршрутизатора оценщика не выдаётся за полное решение. Инструкция формулирует согласование режимов как предложение всем командам, поэтому не утверждаем, что все уже подтвердили одинаковый режим. Переход BENCH-04 на v2 поручен сразу; подготовленный черновик v1 сохраняется только как черновик, без публикации результатов как актуальных.
+Our main table adopts explicit edge_ids export for every leg, including an empty path at the current node. Team code performs independent routing and validity checks; the evaluator-router mode is not presented as a complete solution. The instructions propose mode agreement to all teams, so we do not claim everyone has confirmed the same mode. BENCH-04’s transition to v2 was assigned immediately; the prepared v1 draft stays only a draft, without publishing it as current results.
 
-### D-16 — 2026-12-01: название команды и будущий сервер
+### D-16 — 2026-12-01: team name and future server
 
-Пользователь подтвердил окончательное название **secret deepseek api** и подачу команды с ним в Google Form. Вклад участников, сдающий презентацию и машина/порядок демо определяются позже. Не спрашивать название повторно и не выдумывать вклад.
+The user confirmed final name **secret deepseek api** and the team’s Google Form submission under it. Member contributions, presentation submitter and demo machine/procedure will be determined later. Do not ask for the name again or invent contributions.
 
-Пользователь планирует впоследствии развернуть проект на своём сервере и попросил занести Docker в план. Добавлены DEPLOY-01/02; сейчас выполняется локальный замер ресурсов QA-08, фактический Docker/деплой не начат. После уточнения пользователя целевой сервер имеет 1 CPU и 2 ГБ RAM; начинаем с одного uvicorn worker с последующей проверкой задержек и памяти в контейнере; измерения/ограничения — deployment.md. По просьбе пользователя в table.md все работы от его лица записываются только как fblrkus, без названий моделей.
+The user plans to deploy the project on their server later and requested Docker in the plan. DEPLOY-01/02 were added; local QA-08 resource profiling is underway, actual Docker/deployment has not started. After clarification, the target server has 1 CPU and 2 GB RAM; start with one uvicorn worker, then check container latency/memory; measurements/limitations: deployment.md. At the user’s request, table.md records all work on their behalf only as fblrkus, without model names.
 
-### D-17 — 2026-12-01: подтверждение регистрации, МСК и порядок доработок
+### D-17 — 2026-12-01: registration confirmation, MSK and work order
 
-**Источник:** прямое уточнение пользователя в рабочем чате (S13 в requirements): общий файл составов существует и команда в нём есть; часовой пояс — МСК. Сами слайды отдельного указания часового пояса не содержат; эти источники не смешиваем.
+**Source:** direct user clarification in the working chat (S13 in requirements): the shared roster exists and includes the team; the time zone is MSK. Slides themselves specify no separate time zone; these sources are kept distinct.
 
-**Решение:** считать сроки 02.12.2026 19:00, 03.12.2026 08:50 и начало защит 03.12.2026 11:00 по МСК (UTC+3). Повторно выяснять наличие команды в общем файле не нужно. Ответственного за презентацию и вклад участников это подтверждение не назначает.
+**Decision:** use MSK (UTC+3) for deadlines December 2, 2026 19:00, December 3, 2026 08:50, and defenses starting December 3, 2026 11:00. No need to ask again whether the team is in the shared file. This confirmation assigns neither a presentation owner nor member contributions.
 
-**Порядок работ:** сначала технический долг (утреннее планирование, топология графа, независимая проверка последних исправлений), затем интеграционная проверка и Docker; QA-01 на машине другого участника — после DEPLOY-01. Развёртывание на внешнем сервере остаётся отдельной будущей задачей DEPLOY-02.
+**Work order:** technical debt first (morning planning, graph topology, independent review of latest fixes), then integration checks and Docker; QA-01 on another member’s machine follows DEPLOY-01. External server deployment remains a separate future task DEPLOY-02.
 
-**Координация:** пользователь явно разрешил Orca-агентов для технического долга и указал Claude Sonnet 5.5 с medium effort. Работы выполняются в отдельных копиях от актуального origin/main; изменения алгоритма и графа сравниваются раздельно до объединения. Реестр по-прежнему ведётся на fblrkus, служебные отчёты — только локально в .work/reports/. Новые функции сначала оцениваем по пользе и проверяемому результату (IMP-01); список кандидатов не означает автоматического включения всех функций в MVP.
+**Coordination:** the user explicitly allowed Orca agents for technical debt and specified Claude Sonnet 5.5 with medium effort. Work uses separate copies from current origin/main; algorithm and graph changes are compared separately before merging. The register remains under fblrkus; internal reports stay local in .work/reports/. New features are first assessed for benefit and verifiable results (IMP-01); listing candidates does not automatically include every feature in MVP.
 
-### D-18 — 2026-12-01: консервативное правило для неподтверждённых дорожных связей
+### D-18 — 2026-12-01: conservative rule for unconfirmed road connections
 
-**Основание:** промежуточное обследование GEO-06 уточнило исходную находку: совпадение концов магистрали и локальной улицы в 2D само по себе не доказывает ложное соединение. Исполнитель нашёл 7 смешанных узлов; для пяти сообщил о взаимном указании пересекающихся улиц в официальных атрибутах MPLS_Centerline. У двух узлов Van White Memorial Blvd / Dunwoody to 394 HOV поля пересечений не дают подтверждения. Это промежуточные результаты, окончательные источники и воспроизводимые проверки должны войти в geography.md и входные артефакты GEO-06.
+**Basis:** interim GEO-06 inspection refined the original finding: matching highway/local street endpoints in 2D alone does not prove a false connection. The implementer found 7 mixed nodes; for five, they reported mutual cross-street references in official MPLS_Centerline attributes. At two Van White Memorial Blvd / Dunwoody to 394 HOV nodes, intersection fields provide no confirmation. These are interim findings; final sources and reproducible checks must enter geography.md and GEO-06 input artifacts.
 
-**Решение координатора в рамках порученного техдолга:** сохранить подтверждённые связи. Для неподтверждённых соединений A10/A15 с A25/A30/A40 реализовать консервативное разделение при отсутствии взаимного упоминания в атрибутах пересечений. Пустое поле означает неопределённость, а не установленный запрет проезда; правило является допущением нашей модели. Не разделять все смешанные узлы только по классам дорог.
+**Coordinator decision within assigned technical debt:** retain confirmed connections. For unconfirmed A10/A15 connections to A25/A30/A40, implement conservative separation when intersection attributes lack mutual references. An empty field means uncertainty, not an established travel prohibition; this rule is a model assumption. Do not split all mixed nodes based solely on road classes.
 
-**Условия принятия:** минимальный снимок официальных атрибутов с источником, датой и хэшем позволяет повторить подготовку без скрытых сетевых запросов; правило не зависит от нестабильных ID узлов. Проверить направления, сильную связность, все 87 сервисных точек, контрольные пути и закрытия, детерминизм и новые хэши. Предварительно исполнитель измерил отсутствие изменений кратчайших расстояний на 7482 упорядоченных парах сервисных точек при разделении только двух Van White/HOV; этот результат требуется подтвердить на подготовленных входах. Он не гарантирует неизменность маршрутов с перекрытиями и всего benchmark. Старые результаты до пересчёта остаются закреплёнными за прежним графом.
+**Acceptance conditions:** a minimal official-attribute snapshot with source, date and hash enables repeat preparation without hidden network requests; the rule is independent of unstable node IDs. Check directionality, strong connectivity, all 87 service points, control paths and closures, determinism and new hashes. The implementer provisionally measured no shortest-distance changes across 7482 ordered service-point pairs when splitting only the two Van White/HOV nodes; confirm this on prepared inputs. It does not guarantee unchanged closure routes or the whole benchmark. Earlier results remain associated with the previous graph until rerun.
 
-### D-19 — 2026-12-02: цельный суточный слот в интерфейсе
+### D-19 — 2026-12-02: full-day interface slot
 
-**Основание:** пользователь попросил наряду с периодами утро/день/вечер/ночь видеть на сайте целый день.
+**Basis:** the user requested a whole day on the site alongside morning/daytime/evening/night periods.
 
-**Решение:** сохранить четыре исходных временных слота и добавить отдельную опцию «Полный день 07:00–07:00 (+1 день)» в режиме задачи. В течение 24 часов цели переключаются на профиль следующего временного слота в 07:00, 10:00, 17:00 и 22:00; стартовый парк размещается по утреннему профилю возвратов. Это расширение интерфейса и модели, не новое требование брифа. Клиентские поездки остаются только в режиме operations.
+**Decision:** retain the four original slots and add “Full day 07:00–07:00 (+1 day)” in task mode. Over 24 hours, targets switch to the next slot’s profile at 07:00, 10:00, 17:00 and 22:00; the initial fleet uses the morning return profile. This extends the interface and model, not the brief’s requirements. Customer trips remain operations-only.
 
-### D-20 — 2026-12-02: английский язык финальной версии
+### D-20 — 2026-12-02: English final version
 
-**Источник:** прямое поручение пользователя в рабочем чате: в самом конце перевести frontend, README и проектную документацию на английский. Это решение пользователя, не требование преподавателя.
+**Source:** direct user instruction in the working chat: translate frontend, README and project documentation into English at the very end. This is the user’s decision, not an instructor requirement.
 
-**Решение:** выполнить I18N-01 после стабилизации основной функциональности, до финального показа/сдачи. Перевести пользовательские тексты интерфейса, включая ошибки, допущения и формируемый backend журнал событий, корневой README и проектные docs; обновить снимки после перевода. Технические идентификаторы, названия улиц, оригиналы источников и числовые результаты не изменять. До этого этапа рабочая документация остаётся русской; прежнее правило о русском языке не распространяется на финальную английскую версию. Текущий релиз v0.1.3 перевод не включает.
+**Decision:** perform I18N-01 after stabilizing core functionality, before the final demonstration/submission. Translate interface text, including errors, assumptions and the backend-generated event log, the root README and project docs; update screenshots after translation. Preserve technical identifiers, street names, original sources and numeric results. Until this stage, working documentation remains Russian; the previous Russian-language rule does not apply to the final English version. Current release v0.1.3 does not include translation.
 
-**Последствия:** новые экраны и документы включаются в область финального перевода. Готовность требует проверки основных/ошибочных состояний, сборки и тестов, сохранности ссылок, источников, метрик и оговорок. Перевод не считается начатым или завершённым лишь по записи этой задачи.
+**Consequences:** new screens and documents enter final translation scope. Readiness requires main/error-state checks, build and tests, preservation of links, sources, metrics and qualifications. Recording this task alone does not mean translation has started or finished.
 
-### D-21 — 2026-12-02: согласование полезности operations с энергетическим штрафом
+### D-21 — 2026-12-02: aligning operations utility with the energy penalty
 
-**Основание:** QA-10 воспроизвёл отсутствие движения на настройках пользователя. В `Sim.plan` ожидаемая польза ограничивалась выручкой, хотя итоговый `objective` включает штраф 100 за энергетический/maintenance-отказ. Увеличение бюджета SA само по себе эту несогласованность не исправляет.
+**Basis:** QA-10 reproduced no movement at user settings. In `Sim.plan`, expected benefit was limited to revenue although final `objective` includes a penalty of 100 for energy/maintenance refusals. Increasing SA budget alone does not fix this inconsistency.
 
-**Решение (OPT-02):** сохранить исходные тарифы, спрос, прогноз из обучающей недели и итоговые метрики. В оценку relocation/deploy добавить ожидаемое снижение энергетического штрафа, вычитая прирост риска в донорском районе. При наличии низкого заряда или незамещённого maintenance-дефицита риск приближённо равен положительной части разности двухчасового спроса и пригодного запаса с учётом доставок. Доставка уменьшает дефицит; простой вывоз на зарядку не получает бонус предотвращённого отказа. Не терять дробный энергетический спрос при округлении целевого запаса до нуля: кандидат на одну неделимую единицу оценивается по исходному дробному прогнозу, а не целому бонусу. Учитывать изменение терминальной стоимости возврата в предельной оценке каждого задания до его принятия.
+**Decision (OPT-02):** retain original rates, demand, training-week forecast and final metrics. Add expected energy penalty reduction to relocation/deploy scoring, subtracting increased donor-neighborhood risk. With low charge or unreplaced maintenance deficit, approximate risk as the positive difference between two-hour demand and usable stock including incoming deliveries. Delivery reduces deficit; merely taking scooters for charging receives no avoided-refusal bonus. Do not lose fractional energy demand when rounding target stock to zero: score an indivisible one-unit candidate using the original fractional forecast, not a whole-unit bonus. Include terminal return cost changes in every job’s marginal score before accepting it.
 
-**Пустой старт SA:** отдельный запуск поиска ради активности не добавляется. В текущем декодере каждое задание принимается только с положительной предельной оценкой; если при неизменном начальном состоянии ни одно задание не прошло, перестановка того же списка не создаст допустимого первого шага. Ограничение `best_score > 0` сохраняется; комбинации с убыточным первым заданием остаются за пределами этого декодера и не объявляются исследованными. Это не доказательство глобальной невыгодности перевозок.
+**Empty SA start:** no separate search is added merely for activity. The current decoder accepts each job only with positive marginal score; if no job passes at an unchanged initial state, reordering the same list cannot create a feasible first step. Retain `best_score > 0`; combinations with an unprofitable first job stay outside this decoder and are not claimed to have been explored. This does not prove transfers globally unprofitable.
 
-**Последствия:** это приближённая оценка потока, не точное предсказание числа отказов: не учитывает полностью время прибытия, повторные аренды и изменение заряда внутри окна. Простои и регрессии итогового качества в иных сценариях возможны; прибыли и objective показываются отдельно. Полный архив 216/900/540 не переписывать без отдельного воспроизводимого запуска; результаты operations старой версии пометить историческими. Ограниченное сравнение OPT-02 и его параметры — в model.md. UI объясняет отсутствие назначений, не выдавая его за оптимум.
+**Consequences:** this is an approximate flow score, not an exact refusal count prediction: arrival time, repeated rentals and charge changes within the window are not fully accounted for. Idling and final-quality regressions in other scenarios are possible; profit and objective are shown separately. Do not overwrite the full 216/900/540 archive without a separate reproducible run; label older operations results historical. Limited OPT-02 comparison and parameters: model.md. The UI explains no assignments without presenting it as optimal.
 
-### D-22 — 2026-12-02: общий штраф за необслуженную заявку
+### D-22 — 2026-12-02: shared penalty for an unserved request
 
-**Источник:** пользователь предложил убрать/снизить стоимость фургонов либо увеличить штраф за клиента, оставшегося без самоката. Для OPT-03 выбрана явная ценность обслуживания: сохраняем стоимость перевозки и задаём одинаковый штраф за любой отказ. Это изменение модели по поручению пользователя, не требование преподавателя и не доказанный тариф оператора.
+**Source:** the user proposed removing/reducing van cost or increasing the penalty for a customer left without a scooter. OPT-03 chooses an explicit service value: retain transfer cost and assign the same penalty to every refusal. This is a user-directed model change, not an instructor requirement or validated operator rate.
 
-**Решение:** в публичном API/UI `refusal_penalty=100` по умолчанию, диапазон 0–1000 условных единиц. Один отказ из-за пустого района, заряда или незамещённого maintenance-дефицита штрафуется один раз. Python сохраняет отдельные коэффициенты `energy_penalty` и `empty_penalty` для исследований; API выставляет оба в выбранный общий штраф. Итоговая цель — прибыль минус общий `service_penalty` минус терминальная стоимость возврата. Компоненты энергии и обычной пустоты показаны отдельно в данных, их сумма равна общему штрафу. При одинаковых коэффициентах `service_penalty = refusal_penalty × unserved`.
+**Decision:** public API/UI default `refusal_penalty=100`, range 0–1000 illustrative units. A refusal from an empty neighborhood, charge or unreplaced maintenance deficit is penalized once. Python retains separate `energy_penalty` and `empty_penalty` coefficients for research; API sets both to the chosen shared penalty. Final objective is profit minus total `service_penalty` minus terminal return cost. Energy and ordinary emptiness components appear separately in data and sum to the total. With equal coefficients, `service_penalty = refusal_penalty × unserved`.
 
-**Планирование:** ожидаемое обслуживание получает ту же предельную ценность, включая штраф, с потерей спроса в доноре. Положительный дробный спрос не исчезает из кандидатов при округлении целей, в том числе без батарей; бонус остаётся ограничен дробным прогнозом. Вывоз на зарядку не объявляется обслуживанием. При нулевом штрафе остаются выручка и затраты, поэтому простой допустим.
+**Planning:** expected service receives the same marginal value, including penalty, with donor demand loss. Positive fractional demand remains in candidates when targets are rounded, including without batteries; the bonus stays bounded by the fractional forecast. Collection for charging is not counted as service. At zero penalty, revenue and costs remain, so idling is allowed.
 
-**Последствия:** это новая формула objective; результаты до OPT-03 нельзя сравнивать по сырому objective без пересчёта одной формулой. Для проверки изменений одни и те же траектории оцениваются одинаковым общим штрафом; старые артефакты сохраняют исходный протокол. Новый финальный benchmark — отдельная будущая задача BENCH-07 после стабилизации коэффициентов. Время исполнения и качество проверяются отдельно.
+**Consequences:** this is a new objective formula; pre-OPT-03 raw objectives cannot be compared without reevaluation under one formula. Checks evaluate identical trajectories with the same shared penalty; older artifacts retain their original protocol. A new final benchmark is a separate future task BENCH-07 after coefficients stabilize. Runtime and quality are checked separately.
 
-### D-23 — 2026-12-02: сервер принят как независимая среда QA-01
+### D-23 — 2026-12-02: server accepted as independent QA-01 environment
 
-**Источник:** прямое сообщение пользователя: «QA-01 можно закрывать из-за того что оно уже работает на сервере».
+**Source:** direct user message: “QA-01 can be closed because it already works on the server” (translated).
 
-**Решение:** закрыть QA-01 на основании успешного запуска Docker/Linux на сервере и внешних проверок сайта/API. Это заменяет прежний критерий отдельного компьютера участника; не приписывает выполненную проверку этому компьютеру и не подтверждает автономное демо на нём. Командная репетиция и резерв показа остаются отдельными задачами.
+**Decision:** close QA-01 based on successful Docker/Linux server startup and external site/API checks. This replaces the previous separate participant-computer criterion; it neither attributes the performed check to that computer nor confirms an offline demo there. Team rehearsal and demo backup remain separate tasks.
 
-### D-24 — 2026-12-02: экспериментальные расширения остаются вне публичного MVP
+### D-24 — 2026-12-02: experimental extensions remain outside the public MVP
 
-**Основание:** проверка OPT-01/QA-06 и исследования MODEL-02/GEO-05 после OPT-03. Поручение пользователя допускает технический долг и эксперименты; переключение production требует измеримой пользы и проверки инвариантов.
+**Basis:** OPT-01/QA-06 checks and MODEL-02/GEO-05 studies after OPT-03. The user’s instruction permits technical debt and experiments; switching production requires measurable benefit and invariant checks.
 
-**Решение:** сохранить Python-only multistop с default False, основной bundle 87 районов и одно депо. В архивном утреннем multistop-корпусе 6/45 завершений не означают устранения незавершённых случаев; публичный API/UI-контракт этого режима не проверен. Ограниченная повторная проверка техдолга не заменяет прежний незавершённый широкий независимый аудит.
+**Decision:** retain Python-only multistop with default False, main bundle of 87 neighborhoods and one depot. Archived morning multistop completion of 6/45 does not resolve unfinished cases; this mode’s public API/UI contract is untested. The limited technical-debt recheck does not replace the previous unfinished broad independent audit.
 
-MODEL-02 измерил 174/348 зон на общей мелкой модели доступности: обслуживание растёт ценой пробега и времени расчёта, но результат зависит от непроверенной доступности самоката только внутри подзоны и частично синтетического начального распределения. GEO-05 показал преимущество двух депо у SA на пяти средах operations, отсутствие убедительного выигрыша task и ухудшение очередей в стресс-тесте; у greedy преимущество не подтвердилось. Исследования сохраняются отдельно с кодом, входами, результатами и ограничениями.
+MODEL-02 measured 174/348 zones using a shared fine-grained availability model: service rises at the cost of distance and computation time, but results depend on unverified scooter availability only within a subzone and partly synthetic initial placement. GEO-05 showed a two-depot advantage for SA across five operations environments, no convincing task gain and worse queues in a stress test; greedy’s advantage was not confirmed. Studies remain separate with code, inputs, results and limitations.
 
-**Последствия:** эти задачи закрываются как выполненные исследования и решение о текущем режиме, а не как включение расширений в сайт. Финальный BENCH-07 должен фиксировать выбранную production-модель и новый общий штраф; исследовательские корпуса его не заменяют. Английский перевод I18N-01 выполняется после стабилизации результатов.
+**Consequences:** these tasks close as completed studies and a decision on the current mode, not activation of extensions on the site. Final BENCH-07 must fix the chosen production model and new shared penalty; research corpora do not replace it. English translation I18N-01 follows stable results.

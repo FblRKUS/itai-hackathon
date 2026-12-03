@@ -1,54 +1,54 @@
-# Синтетический стенд полного цикла зарядки (DEMO-03)
+# Synthetic full charging cycle demo (DEMO-03)
 
-**Это синтетический детерминированный стресс-сценарий, а не наблюдаемое поведение Миннеаполиса и не результат сравнения none/greedy/SA на истории.** Исторический малый парк при запасе 50 км почти не заряжается (см. [model.md](../model.md)); чтобы показать цикл, стенд специально создаёт условия, где он нужен. Результаты стенда нельзя переносить на экономику реального парка.
+**This is a synthetic deterministic stress scenario, not observed Minneapolis behavior or a historical none/greedy/SA comparison.** The small historical fleet with a 50 km range rarely charges (see [model.md](../model.md)); to show the cycle, the demo deliberately creates conditions that require it. Demo results cannot be transferred to real fleet economics.
 
-Артефакты: `scripts/charging_demo.py`, `data/processed/charging-demo/demo.json` (обычный экспорт, новой схемы API нет), тесты в `tests/test_dispatch_benchmarks.py` (`test_charging_demo_*`). Используется неизменённый `World`/`run_dispatch`.
+Artifacts: `scripts/charging_demo.py`, `data/processed/charging-demo/demo.json` (standard export, no new API schema), tests in `tests/test_dispatch_benchmarks.py` (`test_charging_demo_*`). Uses unchanged `World`/`run_dispatch`.
 
 ```
-/Users/fblrkus/orca/workspaces/itai-hackathon/telescopefish/.venv/bin/python scripts/charging_demo.py      # пересоздаёт demo.json, печатает метрики и 8 проверок
+/Users/fblrkus/orca/workspaces/itai-hackathon/telescopefish/.venv/bin/python scripts/charging_demo.py      # recreates demo.json, prints metrics and 8 checks
 ```
 
-## Сценарий
+## Scenario
 
-Две зоны: 0 — депо, 1 — спрос, 6 км по графу. Шесть самокатов стоят в зоне 1 с SOC 0 (health 1.0). Депо: 2 места зарядки, 60 минут от 0 до 100 % (`charge_minutes=60`). Горизонт 600 мин, три фургона вместимостью 10, возврат в депо выключен. Заявки: в минуту 5 (3 км) — зона мертва, отказ по энергии; в минуты 400 и 420 (5 км, в той же зоне) — арендуются уже заряженные самокаты.
+Two zones: 0 is the depot, 1 is demand, 6 km apart on the graph. Six scooters stand in zone 1 with SOC 0 (health 1.0). Depot: 2 charging places, 60 minutes from 0 to 100% (`charge_minutes=60`). Horizon 600 min, three vans with capacity 10, return to depot disabled. Requests: at minute 5 (3 km), the zone has only depleted scooters, causing an energy refusal; at minutes 400 and 420 (5 km, within the same zone), already charged scooters are rented.
 
-Финальный пересчёт на 3143321 (backend SHA-256 d6a309e998a8351b): физический цикл и метрики прежние, все восемь проверок и single_cycle_supported истинны. Проверки fa3c948 учитывают границу одного цикла и отклоняют неподдерживаемые результаты.
+Final rerun on 3143321 (backend SHA-256 d6a309e998a8351b): physical cycle and metrics unchanged; all eight checks and single_cycle_supported are true. The fa3c948 checks account for the single-cycle boundary and reject unsupported results.
 
-**Документированное искусственное условие (намеренная демонстрация, отдельно от умолчаний и исторического benchmark):** планировщик собирает мёртвые самокаты, только если ценность единицы выше стоимости рейса; при значении по умолчанию (`unit_value` = 6) он отказывается (`collected = 0`, результат совпадает с `none`; этот вариант экспортируется как `greedy_default_unit_value`). Стенд задаёт `unit_value = 60`. Это не подгонка результата: другой исход ничего не фальсифицирует, а условие явно названо.
+**Documented artificial condition (a deliberate demonstration, separate from defaults and the historical benchmark):** the planner collects depleted scooters only when unit value exceeds trip cost; at the default (`unit_value` = 6), it declines (`collected = 0`, same result as `none`; this variant is exported as `greedy_default_unit_value`). The demo sets `unit_value = 60`. This is not an attempt to fit a result: a different outcome falsifies nothing, and the condition is explicit.
 
-## Ход цикла (greedy, `demo.json`)
+## Cycle timeline (greedy, `demo.json`)
 
-| мин | событие |
+| min | Event |
 | --- | --- |
-| 5 | заявка в зоне с мёртвыми самокатами — `energy_blocked`, штраф 100 |
-| 0–38.5 | фургон 0 едет в зону 1, грузит 6 самокатов, везёт в депо; выгрузка завершена в 41.0 |
-| 41–101 | 2 самоката заряжаются, 4 стоят в очереди (`queued = 4`) |
-| 101 / 161 / 221 | волны по 2 самоката завершают зарядку, зарядка со 100 % |
-| 102.5 / 162.5 / 222.5 | фургоны 0 / 1 / 2 забирают по 2 заряженных (`depot_releases`, SOC = 1) и везут в зону 1; выдача в 120.5 / 180.5 / 240.5 |
-| 400, 420 | две заявки по 5 км обслужены выданными самокатами; их SOC падает до ≈0.90 |
+| 5 | request in a zone with depleted scooters — `energy_blocked`, penalty 100 |
+| 0–38.5 | van 0 drives to zone 1, loads 6 scooters, takes them to the depot; unloading ends at 41.0 |
+| 41–101 | 2 scooters charge, 4 wait in the queue (`queued = 4`) |
+| 101 / 161 / 221 | batches of 2 scooters finish charging, reaching 100% charge |
+| 102.5 / 162.5 / 222.5 | vans 0 / 1 / 2 each pick up 2 charged scooters (`depot_releases`, SOC = 1) and take them to zone 1; deployment at 120.5 / 180.5 / 240.5 |
+| 400, 420 | two 5 km requests are served by deployed scooters; their SOC drops to ≈0.90 |
 
-Метрики greedy: собрано 6, заряжено 6, развезено 6, обслужено 2 из 3, `energy_blocked` 1, пробег 30 км, `operating_profit` −107.6, objective −275.9. Метрики none: 0 обслужено, 3 отказа, objective −300. Разность +24 в пользу greedy возникает **только** потому, что стенд подобран так, что два отказа из трёх предотвращаются штрафом 100 каждый (200) против стоимости фургонов и зарядки; это свойство конструкции, а не доказательство выгоды сбора. Заявки и штраф в стенде заданы, чтобы цикл был виден, не чтобы доказать окупаемость.
+Greedy metrics: 6 collected, 6 charged, 6 deployed, 2 of 3 served, 1 `energy_blocked`, mileage 30 km, `operating_profit` −107.6, objective −275.9. None metrics: 0 served, 3 refusals, objective −300. The +24 difference favoring greedy arises **only** because the demo is constructed so that preventing two of three refusals, with a penalty of 100 each (200), outweighs van and charging costs; this is a property of the construction, not proof that collection is beneficial. Requests and penalty are set to make the cycle visible, not to prove profitability.
 
-## Что проверяется (`verify`, в тестах и при запуске)
+## What is checked (`verify`, in tests and at runtime)
 
-Проверяющая функция рассчитана **ровно на один цикл этого стенда** (каждый из 6 самокатов: один сбор, одна зарядка, одна выдача), это не универсальный аудит произвольного мира. Возвращает 8 проверок плюс `single_cycle_supported`.
+The verifier is designed for **exactly one cycle of this demo** (each of 6 scooters: one collection, one charge, one deployment); it is not a general audit of an arbitrary world. It returns 8 checks plus `single_cycle_supported`.
 
-1. **Сохранение парка:** в каждом кадре самокаты в зонах + в пути + депо = 6; нарушений 0.
-2. **Очередь при занятых местах:** одновременно заряжаются 2, в очереди до 4.
-3. **Нет мгновенной энергии:** зарядка каждого самоката длится ≥ 60 мин (начало выведено из модельного правила длительности ∝ дефицит, 41.0 → 101.0) и начинается не раньше прибытия первой партии в депо; средний SOC парка за интервал растёт не быстрее `places/charge_minutes` в минуту (кадры).
-4. **Выдача только после зарядки:** все 6 выдач с SOC = 1.0 и не раньше завершения зарядки своего самоката.
-5. **Стоимость зарядки равна добавленной энергии:** 6 × 1.0.
-6. **Следующая аренда:** выданные самокаты потребили `км / (50 × health)` SOC, итоговый SOC согласован с пробегом.
-7. **Аренды после выдачи:** обе аренды позже выдачи своих самокатов.
-8. **`single_cycle_supported`:** ровно по одному событию `charge_complete` и одной выдаче на самокат, `cycles == 1`, есть кадры и прибытие сбора в депо, 6 самокатов.
+1. **Fleet conservation:** in every frame, scooters in zones + in transit + at depot = 6; 0 violations.
+2. **Queue when places are occupied:** 2 charge simultaneously, up to 4 queue.
+3. **No instant energy:** each scooter charges for ≥ 60 min (start inferred from the model duration rule ∝ deficit, 41.0 → 101.0) and starts no earlier than the first collection batch reaches the depot; mean fleet SOC over the interval increases no faster than `places/charge_minutes` per minute (frames).
+4. **Release only after charging:** all 6 releases have SOC = 1.0 and occur no earlier than that scooter's charging completion.
+5. **Charging cost equals added energy:** 6 × 1.0.
+6. **Next rental:** deployed scooters consume `km / (50 × health)` SOC; final SOC agrees with mileage.
+7. **Rentals after deployment:** both rentals occur after their scooters were deployed.
+8. **`single_cycle_supported`:** exactly one `charge_complete` event and one deployment per scooter, `cycles == 1`, frames and collection arrival at the depot exist, 6 scooters.
 
-**Отказ в закрытом режиме (fail closed).** Если результат не имеет этой формы (нет события зарядки, нет прибытия сбора, нет кадров или поля кадра, дубликат или отсутствие выдачи, второй цикл зарядки, нет метрики, а также честный отказ планировщика при `unit_value` по умолчанию), все проверки возвращают `False`, а не исключение и не «успех» по перезаписанному циклу. Раньше пропавшее событие зарядки приводило к `TypeError`, а записи второго цикла перезаписывали первые в словарях по `id`. Цикл с несколькими зарядками verifier сознательно **не поддерживает**: это документированная граница, а не проверенный случай.
+**Fail closed.** If the result does not have this structure (missing charging event, collection arrival, frames or a frame field, duplicate or missing deployment, a second charging cycle, missing metric, or the planner legitimately declining at default `unit_value`), all checks return `False`, rather than an exception or “success” from an overwritten cycle. Previously, a missing charging event caused `TypeError`, and second-cycle records overwrote first-cycle records in dictionaries keyed by `id`. The verifier deliberately **does not support** multiple charging cycles: this is a documented boundary, not a validated case.
 
-Тесты ломают результат (подмена кадра, SOC выдачи, стоимости, скачок среднего SOC, раннее завершение зарядки, поздняя выдача) и требуют, чтобы нужная проверка стала `False`; отдельно — 8 структурных мутаций (нет события зарядки, нет сбора, нет кадров, кадр без `depot`, дубликат выдачи, второй цикл, нет выдачи, нет метрики), на которых `verify` обязан вернуть всё `False` без исключения; подлинный цикл и отказ планировщика по умолчанию проверяются отдельно.
+Tests corrupt the result (replace a frame, release SOC, cost, mean SOC jump, early charging completion, late deployment) and require the relevant check to become `False`; separately, 8 structural mutations (no charging event, no collection, no frames, frame without `depot`, duplicate deployment, second cycle, no deployment, no metric) require `verify` to return all `False` without exceptions. The authentic cycle and default planner refusal are checked separately.
 
-## Ограничения
+## Limitations
 
-- Синтетические данные: граф из 4 узлов, SOC и спрос заданы вручную; к Миннеаполису отношения не имеют.
-- Начало зарядки не логируется движком; оно выводится как `завершение − 60·(1 − SOC₀)` и проверяется по кадрам и по счётчикам мест.
-- Стенд не меняет `backend/` и не вводит схему API; UI-интеграция (анимация) — отдельная задача.
-- Цикл показан для greedy; SA на стенде не запускался и оптимальность не доказывается.
+- Synthetic data: a 4-node graph, manually set SOC and demand; unrelated to Minneapolis.
+- The engine does not log charging start; it is inferred as `completion − 60·(1 − SOC₀)` and checked against frames and charging-place counters.
+- The demo does not change `backend/` or introduce an API schema; UI integration (animation) is a separate task.
+- The cycle is shown for greedy; SA was not run on this demo, and optimality is not proven.

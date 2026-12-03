@@ -1,113 +1,113 @@
-# Известные требования
+# Known requirements
 
-Обновлено 1 декабря 2026 по **последней версии** `Week 14 Lecture Slides.pdf` из `/Users/fblrkus/Downloads/` (S10). Слайды 15–25 содержат регламент и подробный бриф; зелёные изменения на стр. 20/22/24 разобраны ниже. Предыдущая копия в `itai-lectures/` остаётся историческим источником S8. [Каталог версий](references/materials.md), [карта курса](course.md), [реализация диспетчера](model.md), [оставшиеся задачи](table.md).
+Updated December 1, 2026 using the **latest version** of `Week 14 Lecture Slides.pdf` from `/Users/fblrkus/Downloads/` (S10). Slides 15–25 contain the rules and detailed brief; the green changes on pp. 20/22/24 are discussed below. The earlier copy in `itai-lectures/` remains historical source S8. [Version catalog](references/materials.md), [course map](course.md), [dispatcher implementation](model.md), [remaining tasks](table.md).
 
-## Источники
+## Sources
 
-| ID | Полученный источник |
+| ID | Source received |
 | --- | --- |
-| S1 | Фото №1, «Brief»: тема и описание суточного спроса |
-| S2 | Фото №2, слайд 15, «Steps»: порядок сдачи |
-| S3 | Фото №3, слайд 19, «Grading Criteria»: оценивание |
-| S4 | Фото №4, слайд 20, «What is allowed and what is not»: правила |
-| S5 | Текст сообщения «Regarding Hackathon», переданный пользователем |
-| S6 | `week1 lecture.pdf`, стр. 4, 6–8: вклад хакатона в оценку и академическая добросовестность; оригинал в папке из [каталога](references/materials.md) |
-| S8 | `Week 14 Lecture Slides.pdf`, стр. 15–25: полный регламент и технический бриф; получен позже исходных фотографий |
-| S9 | `IntroAI - Week 14 Tutorial (LLM).pdf`, 15 страниц: введение в LLM, не дополнительные правила хакатона |
-| S10 | Обновлённый `Week 14 Lecture Slides.pdf`, `/Users/fblrkus/Downloads/`, 26 страниц, SHA-256 `2f20bf9235e57110b78311f4cc32b6cf62938c0de8d0d9f8549353571ae75a79`; при расхождении с S8 использовать S10 |
-| S11 | [Мунир,01.12.2026: использовать shared benchmarks](https://t.me/c/3930028457/384); [Егор: набор уже опубликован](https://t.me/c/3930028457/385). Пользователь сообщил о лайке Мунира на ответе и прямо поручил использовать этот набор |
-| S12 | Обновление общего набора: [инструкция14855](https://t.me/c/2925855228/14282/14855), [benchmarks_v2.zip14856](https://t.me/c/2925855228/14282/14856); Егор 14857/14858 подтверждает «обновления от нас», «1. Инструкция 2. Бенчмарки». ZIP SHA-256 `7dd6c9f8ff074483a3a477e8caa593c422783af6204f1bae64c200c528e63d7d`, TXT SHA-256 `52026633e62d9f617e93577156daa4ea9b5dd2962076df2305ca862f2dbbe1ef`; заменяет v1 |
-| S13 | Уточнение пользователя в рабочем чате 01.12.2026: общий файл составов существует, команда включена; часовой пояс сроков — МСК (UTC+3). Это подтверждение пользователя, не новый текст слайдов |
-| S7 | Остальные полученные материалы курса: [карта алгоритмов и номера страниц](course.md), версии в [каталоге](references/materials.md) |
+| S1 | Photo No. 1, “Brief”: topic and daily demand description |
+| S2 | Photo No. 2, slide 15, “Steps”: submission procedure |
+| S3 | Photo No. 3, slide 19, “Grading Criteria”: assessment |
+| S4 | Photo No. 4, slide 20, “What is allowed and what is not”: rules |
+| S5 | Text of the “Regarding Hackathon” message supplied by the user |
+| S6 | `week1 lecture.pdf`, pp. 4, 6–8: hackathon contribution to the grade and academic integrity; original in the folder in the [catalog](references/materials.md) |
+| S8 | `Week 14 Lecture Slides.pdf`, pp. 15–25: full rules and technical brief; received after the original photographs |
+| S9 | `IntroAI - Week 14 Tutorial (LLM).pdf`, 15 pages: introduction to LLMs, not additional hackathon rules |
+| S10 | Updated `Week 14 Lecture Slides.pdf`, `/Users/fblrkus/Downloads/`, 26 pages, SHA-256 `2f20bf9235e57110b78311f4cc32b6cf62938c0de8d0d9f8549353571ae75a79`; takes precedence over S8 in case of differences |
+| S11 | [Munir, December 1, 2026: use shared benchmarks](https://t.me/c/3930028457/384); [Egor: the dataset is already published](https://t.me/c/3930028457/385). The user reported Munir’s like on the reply and explicitly instructed us to use this dataset |
+| S12 | Shared dataset update: [instructions 14855](https://t.me/c/2925855228/14282/14855), [benchmarks_v2.zip 14856](https://t.me/c/2925855228/14282/14856); Egor 14857/14858 confirms “updates from us”, “1. Instructions 2. Benchmarks” (translated). ZIP SHA-256 `7dd6c9f8ff074483a3a477e8caa593c422783af6204f1bae64c200c528e63d7d`, TXT SHA-256 `52026633e62d9f617e93577156daa4ea9b5dd2962076df2305ca862f2dbbe1ef`; replaces v1 |
+| S13 | User clarification in the working chat on December 1, 2026: the shared team roster exists and includes the team; deadlines use MSK (UTC+3). This is the user’s confirmation, not new slide text |
+| S7 | Other course materials received: [algorithm map and page numbers](course.md), versions in the [catalog](references/materials.md) |
 
-Исходные фотографии переданы в чате, но не включены в репозиторий. Исходная презентация теперь получена (S8); новые требования ниже взяты из неё. Номера страниц ссылок на лекции считаются с единицы, включая титульную страницу.
+The original photographs were supplied in chat but are not included in the repository. The original presentation has now been received (S8); new requirements below come from it. Lecture page references are one-based and include the title page.
 
-## Бриф [S1, S8 стр. 21–22]
+## Brief [S1, S8 pp. 21–22]
 
-Тема: **Smart rebalancing and routing of shared scooters**. Гипотетический партнёр — оператор городского шеринга электросамокатов, похожий на Whoosh, Lime или Bolt. Реального партнёрства или доступа к данным не заявлено.
+Topic: **Smart rebalancing and routing of shared scooters**. The hypothetical partner is an urban scooter-sharing operator similar to Whoosh, Lime or Bolt. No actual partnership or data access is claimed.
 
-Самокаты после поездок оказываются в разных местах, спрос меняется в течение суток:
+Scooters end up in different places after trips, and demand changes throughout the day:
 
-| Период | Описание в брифе |
+| Period | Description in the brief |
 | --- | --- |
-| Утро, 07:00–10:00 | Поездки от жилья к общественному транспорту или конечному месту назначения; жилые районы и транспортные узлы |
-| День, 10:00–17:00 | Спрос смещается к центру, деловым и туристическим зонам, офисам, торговым центрам, фудкортам, паркам, набережным и пешеходным улицам |
-| Вечер, 17:00–22:00 | Обратный поток и досуг: транспортные узлы, бары, рестораны, кинотеатры, парки и набережные |
-| Ночь, 22:00–07:00 | Сбор, зарядка и подготовка к утру; низкий спрос с исключениями для ночных районов по пятницам и субботам; сервисные хабы, зарядные фургоны и утренняя расстановка |
+| Morning, 07:00–10:00 | Trips from residential areas to public transport or final destinations; residential neighborhoods and transport hubs |
+| Daytime, 10:00–17:00 | Demand shifts toward the center, business and tourist areas, offices, shopping malls, food courts, parks, waterfronts and pedestrian streets |
+| Evening, 17:00–22:00 | Return flows and leisure: transport hubs, bars, restaurants, cinemas, parks and waterfronts |
+| Night, 22:00–07:00 | Collection, charging and morning preparation; low demand except in nightlife areas on Fridays and Saturdays; service hubs, charging vans and morning deployment |
 
-Утверждение о неработающем ночью общественном транспорте относится к сценарию брифа, а не ко всем городам. Город и реальные источники преподавателем не заданы; Миннеаполис выбран пользователем. S8, стр. 21 уточняет рабочий день, ночные поездки и основное перераспределение до утра. Weekend replay старого MVP не является основным сценарием нового брифа.
+The statement that public transport does not run at night belongs to the brief’s scenario, not all cities. The instructor does not specify a city or real data sources; Minneapolis was chosen by the user. S8, p. 21 specifies a working day, night trips and most rebalancing before morning. The old MVP’s weekend replay is not the main scenario of the new brief.
 
-## Изменения последней версии [S10]
+## Changes in the latest version [S10]
 
-Текст сопоставлен с S8, зелёные фрагменты визуально проверены. Изменений сроков, состава команды и критериев оценки нет.
+The text was compared with S8, and the green passages were visually checked. Deadlines, team composition and grading criteria have not changed.
 
-| Страница | Уточнение | Следствие для проекта |
+| Page | Clarification | Consequence for the project |
 | --- | --- | --- |
-| 20 | Алгоритмы, не рассмотренные в курсе, допустимы дополнительно, но в очень ограниченном объёме | Основной оптимизатор — SA из Week 6; baseline greedy и вспомогательный поиск пути объясняются отдельно. Не добавлять новый внешний оптимизатор как основу решения |
-| 22 | Фургоны изначально пустые | Начальный груз каждого фургона равен нулю; готовый резерв депо остаётся в депо до реальной погрузки. Это не запрет последующих визитов в депо |
-| 24 | Отдельная итоговая метрика 2 — суммарное расстояние всех фургонов | Показывать фактический общий пробег вместе с makespan; остаточный путь мягкой цели возврата не прибавляется к фактическим километрам |
+| 20 | Algorithms not covered in the course may be used as supplements, but only to a very limited extent | The main optimizer is SA from Week 6; the greedy baseline and auxiliary pathfinding are explained separately. Do not make a new external optimizer the core of the solution |
+| 22 | Vans are initially empty | Each van starts with zero cargo; the depot’s ready reserve stays at the depot until actually loaded. Later depot visits are allowed |
+| 24 | Separate final metric 2: total distance of all vans | Show actual total distance alongside makespan; the remaining path in the soft return objective is not added to actual kilometers |
 
-## Обязательная модель и функции [S10, стр. 22–25]
+## Required model and functionality [S10, pp. 22–25]
 
-- **150–200 самокатов, 2–5 фургонов, вместимость каждого — 10 самокатов; начальный груз — ноль.** Пользователь выбрал 3 фургона. Старые параметры MVP (тысячи самокатов, один фургон на 20) — исследовательский replay, а не соответствующий этим числам сценарий.
-- Батарея рассчитана на 20–50 км (на слайде также указаны 40–75 минут); средняя аренда 10–12 минут. Это ориентиры брифа, не проверенные характеристики Миннеаполиса. Пользователь выбрал номинальные 50 км с индивидуальным снижением как расширение.
-- Упрощённая **городская карта — взвешенный граф, вес означает время проезда**. Фургоны в пределах города.
-- Веса меняются в течение суток из-за пробок. Должна быть возможность заблокировать дороги событием аварии/ремонта и **оперативно перепланировать путь уже движущегося фургона**.
-- Определить зоны и количества pickup/drop для каждого фургона, устранить дисбалансы, минимизировать суммарное расстояние, соблюдать вместимость. Перераспределение выполняется до следующего временного слота: утро/день/вечер/ночь.
-- Для каждого фургона построить порядок посещений и пути по графу с учётом трафика. Если эвристика не доказывает оптимум, не называть найденный маршрут доказанно оптимальным.
+- **150–200 scooters, 2–5 vans, capacity 10 scooters each; initial cargo is zero.** The user chose 3 vans. Old MVP settings (thousands of scooters, one van with capacity 20) belong to the research replay, not a scenario matching these numbers.
+- A battery supports 20–50 km (the slide also states 40–75 minutes); an average rental lasts 10–12 minutes. These are guidelines in the brief, not validated Minneapolis characteristics. The user chose a nominal 50 km with individual downward variation as an extension.
+- A simplified **city map is a weighted graph, with travel time as the weight**. Vans remain within the city.
+- Weights change throughout the day due to congestion. It must be possible to block roads with an accident/repair event and **promptly replan the path of a van already moving**.
+- Determine pickup/drop zones and quantities for each van, eliminate imbalances, minimize total distance and respect capacity. Rebalancing must finish before the next time slot: morning/daytime/evening/night.
+- Build each van’s visit order and graph paths accounting for traffic. If the heuristic does not prove optimality, do not call the route provably optimal.
 
-**Выход для каждого benchmark (стр. 24):** распределение зон/заданий между фургонами; маршрутный лист каждого (зоны, пути и времена); итоговая метрика 1 — **время завершения всех заданий, максимум времени среди фургонов (makespan)**; итоговая метрика 2 — **суммарное фактически пройденное расстояние всех фургонов**. Добавить результаты в презентацию и показать симуляцию, включая блокировку дорог в реальном времени. При незавершённых заданиях явно показывать остаток и отсутствие полного завершения.
+**Outputs for each benchmark (p. 24):** allocation of zones/jobs to vans; each van’s route sheet (zones, paths and times); final metric 1 — **time when all jobs finish, the maximum among vans (makespan)**; final metric 2 — **total distance actually traveled by all vans**. Include results in the presentation and show the simulation, including road closures in real time. When jobs remain incomplete, explicitly show the remainder and the absence of full completion.
 
-**Допустимые упрощения (стр. 25):** только рабочие дни; зарядка автоматическая, ею не нужно управлять; не моделировать других участников движения, погоду/зиму, конкурентов, повреждения, деградацию батарей, заправку и кражи. Карта должна быть упрощена. Часть упрощений можно снять ради дополнительной функциональности. Трафик при этом остаётся требованием стр. 22–24: игнорирование отдельных машин не означает постоянные веса дорог.
+**Allowed simplifications (p. 25):** weekdays only; charging is automatic and need not be controlled; do not model other road users, weather/winter, competitors, damage, battery degradation, refueling or theft. The map should be simplified. Some simplifications may be relaxed for extra functionality. Traffic remains a requirement on pp. 22–24: ignoring individual cars does not mean constant road weights.
 
-Цикл депо, износ и экономическая цель выбраны пользователем как расширение: [спецификация](references/battery-economics.md). Они не заменяют обязательные граф, перепланирование и выходные результаты. Формат и оценка общего benchmark теперь заданы принятым архивом [S11]; его недостижимые случаи показываются через unmet_target/uncollected и исходный score. Веса экономического расширения остаются явно модельными.
+The depot cycle, wear and economic objective were chosen by the user as extensions: [specification](references/battery-economics.md). They do not replace the required graph, replanning and output results. The shared benchmark format and evaluation are now defined by the adopted archive [S11]; its unreachable cases are shown through unmet_target/uncollected and the original score. Economic extension weights remain explicitly modeled assumptions.
 
-## Организация и сдача [S2, S5, S8 стр. 15–18]
+## Organization and submission [S2, S5, S8 pp. 15–18]
 
-- S5 говорит «до 5»; полный слайд 16 уточняет **5 участников из любых групп**, меньше — только если больше нет желающих без команды. Нужны название и IU email каждого. Отсутствие в общем файле к сроку означает отказ от участия; пересдачи нет. Наш состав из 5 человек уже получен.
-- До **2 декабря 2026, 19:00** нужно заполнить таблицу составов команд. На S2 также указана сдача одного PDF со всеми распределениями команд в Telegram. Пользователь 01.12.2026 подтвердил, что общий файл существует и наша команда включена в него [S13]; повторная отправка в рамках проекта не требуется.
-- До **3 декабря 2026, 08:50** один участник команды сдаёт презентацию **`TeamName.PDF`** в Moodle.
-- **3 декабря 2026, с 11:00** начинаются защиты.
-- Презентация **не более 10 минут**, затем **5 минут Q&A**. Все участники физически присутствуют, кроме официально освобождённых с подтверждением DoE. Рабочее демо обязательно.
-- Две параллельные очереди; порядок и аудитории объявят в день защиты до 10:30. Часовой пояс в самих слайдах не указан; по подтверждению пользователя [S13] все сроки и время защиты считаем по МСК (UTC+3).
-- Слайд 17 требует private-репозиторий до дедлайна, затем public. Проверено 01.12 через `gh repo view`: текущий GitHub-репозиторий PRIVATE, видимость не менялась. S5 допускает GitHub/GitLab; [Илья382](https://t.me/c/3930028457/382) сообщил о прямом уточнении у преподавателя, что подходят GitHub,GitLab иуниверситетский GitLab. Это пересказ студента; используем уже выбранный пользователем GitHub.
+- S5 says “up to 5”; full slide 16 specifies **5 members from any groups**, fewer only if no willing unassigned participants remain. A team name and each member’s IU email are required. Absence from the shared file by the deadline means opting out; there is no retake. Our roster of 5 has already been received.
+- By **December 2, 2026, 19:00**, fill in the team roster table. S2 also calls for one PDF containing all team allocations to be submitted in Telegram. On December 1, 2026, the user confirmed that the shared file exists and includes our team [S13]; no repeat submission is needed within this project.
+- By **December 3, 2026, 08:50**, one team member submits the presentation **`TeamName.PDF`** in Moodle.
+- Defenses start **December 3, 2026, at 11:00**.
+- The presentation is **at most 10 minutes**, followed by **5 minutes of Q&A**. All members attend physically except those officially excused with DoE confirmation. A working demo is mandatory.
+- There are two parallel queues; the order and rooms will be announced on defense day by 10:30. The slides themselves do not specify a time zone; following the user’s confirmation [S13], all deadlines and defense times use MSK (UTC+3).
+- Slide 17 requires a private repository until the deadline, then public. Checked December 1 using `gh repo view`: the current GitHub repository is PRIVATE; visibility was not changed. S5 allows GitHub/GitLab; [Ilya 382](https://t.me/c/3930028457/382) reported a direct clarification from the instructor that GitHub, GitLab and university GitLab are accepted. This is a student’s account; we use GitHub as already chosen by the user.
 
-**Обязательные элементы презентации (стр. 17):** обязанности каждого участника, включая отсутствие вклада; объяснение алгоритмов; Pros & Cons; Future Work; результаты benchmark; ссылка на исходники внутри PDF; указание заимствованной дополнительной функциональности других команд, если использовалась.
+**Required presentation elements (p. 17):** each member’s responsibilities, including lack of contribution; explanation of algorithms; Pros & Cons; Future Work; benchmark results; a source-code link inside the PDF; acknowledgment of extra functionality borrowed from other teams, if any.
 
-## Оценивание [S3]
+## Grading [S3]
 
-На слайде основной вклад обозначен как **Total 10%**. В `week1 lecture.pdf`, стр. 4 [S6] также указано, что хакатон составляет 10% оценки курса. Значения ниже сохранены в единицах слайда; переводить их в другую шкалу без подтверждения нельзя.
+The slide labels the main contribution **Total 10%**. `week1 lecture.pdf`, p. 4 [S6] also states that the hackathon contributes 10% of the course grade. Values below retain the slide’s units; do not convert them to another scale without confirmation.
 
-| Критерий | Вклад |
+| Criterion | Contribution |
 | --- | --- |
-| Демонстрация прототипа с использованием benchmark | 3% |
-| Качество презентации | 1% |
-| Объяснение методологии и алгоритмов | 2% |
-| Плюсы и минусы | 1% |
-| Будущая работа | 1% |
-| Индивидуальный вклад | 2% |
+| Prototype demonstration using the benchmark | 3% |
+| Presentation quality | 1% |
+| Explanation of methodology and algorithms | 2% |
+| Pros and cons | 1% |
+| Future work | 1% |
+| Individual contribution | 2% |
 
-Бонус **1%** — дополнительная функциональность, связанная с задачей. Слайд приводит варианты:
+A **1%** bonus is available for task-related extra functionality. The slide gives these options:
 
-- Одна команда создаёт benchmark для тестирования всеми командами и получает бонус; пример — easy/medium/hard входы.
-- Собственная дополнительная функциональность либо общая функциональность, подтверждённая всеми командами.
+- One team creates a benchmark for all teams to test against and receives the bonus; easy/medium/hard inputs are an example.
+- Original extra functionality or shared functionality approved by all teams.
 
-**Общий benchmark принят для нашего проекта [S11, S12]:** использовать последний `benchmarks_v2.zip` из сообщения 14856 с инструкцией 14855. Прежний архив 14801 (SHA680b4d55…) — историческая v1, больше не целевой вход. После просьбы Мунира об общих тестах пользователь подтвердил реакцию преподавателя и поручил использовать набор Егора. Наши 216/900/540 локальных сравнений дополняют его 1000 сценариев.
+**Shared benchmark adopted for our project [S11, S12]:** use the latest `benchmarks_v2.zip` from message 14856 with instructions 14855. Earlier archive 14801 (SHA680b4d55…) is historical v1 and is no longer the target input. After Munir requested shared tests, the user confirmed the instructor’s reaction and instructed us to use Egor’s dataset. Our 216/900/540 local comparisons supplement its 1000 scenarios.
 
-V2 задаёт направленный взвешенный граф с длиной и временем каждого ребра по четырём периодам, 150–200 самокатов, 2–5 пустых фургонов по 10, индивидуальные стартовые узлы, параллельные маршруты и перекрытия. Погрузка/разгрузка мгновенные, зарядка автоматическая, возврат на базу по умолчанию не требуется. Использовать точные времена из входа, не пересчитывать их по веб-скорости. Сначала проверять допустимость и `complete`, затем `distance_km` и `makespan_minutes`; единой официальной формулы суммы км/мин нет.
+V2 defines a directed weighted graph with edge length and travel time for four periods, 150–200 scooters, 2–5 empty vans of capacity 10, individual starting nodes, parallel routes and closures. Loading/unloading is instantaneous, charging is automatic, and returning to base is not required by default. Use exact input times; do not recalculate them from the web speed. Check validity and `complete` first, then `distance_km` and `makespan_minutes`; there is no single official formula adding km and minutes.
 
-Для нашей основной таблицы выбраны явные `edge_ids` на каждом участке, включая пустой список при остановке в текущем узле. Режим без них использует маршрутизатор оценщика и требует отдельной таблицы; не смешивать его с полными решениями. Предзаданные события статического benchmark сами по себе не доказывают получение события командным алгоритмом онлайн — живое перепланирование показывается отдельно. Инструкция 14855 формулирует это как предлагаемые общие правила; нельзя утверждать, что все команды уже подтвердили одинаковый режим.
+Our main table uses explicit `edge_ids` for every leg, including an empty list for a stop at the current node. The mode without them uses the evaluator’s router and needs a separate table; do not mix it with complete solutions. Preset events in a static benchmark do not by themselves prove that a team’s algorithm receives events online — live replanning is demonstrated separately. Instructions 14855 describe these as proposed shared rules; do not claim that all teams have already confirmed the same mode.
 
-## Разрешения и ожидания [S4]
+## Permissions and expectations [S4]
 
-- Разрешены любые технические стеки, LLM, библиотеки и т. п.
-- S10, стр. 20 ограничивает использование алгоритмов вне курса: только дополнительно и в очень ограниченном объёме. Это уточняет ожидания ниже, не запрещает библиотеки или помощь LLM.
-- Ожидается использование алгоритмов, изученных на Introduction to AI. В полученных материалах есть greedy, hill climbing, SA, tabu search, A*, GA, ACO, PSO, MCTS и планирование PDDL; конкретные источники и возможные роли перечислены в [карте курса](course.md) [S7]. Это не требование использовать все методы.
-- Нужно понимать реализованные участником части и общую методологию.
-- Требуется прототип за короткий срок с работающей основной функциональностью. Небольшие баги и несовершенная документация допустимы.
-- Академическая недобросовестность запрещена; слайд отсылает к Lecture 1. В `week1 lecture.pdf`, стр. 6 [S6] перечислены, в частности, плагиат, списывание, заказная работа, повторное использование ранее зачтённой работы, фальсификация и использование LLM без понимания результата или достаточной экспертизы. Стр. 8 требует указывать источники использованных материалов, включая код. Разрешение LLM на хакатоне сохраняется вместе с обязанностью понимать результат.
-- Специальный обязательный формат раскрытия использования LLM в полученных материалах не найден. Не подменять его выдуманным требованием.
+- Any technical stack, LLMs, libraries, etc. are allowed.
+- S10, p. 20 limits algorithms outside the course to a very small supplementary role. This clarifies the expectations below and does not ban libraries or LLM assistance.
+- Algorithms studied in Introduction to AI are expected. The materials received cover greedy, hill climbing, SA, tabu search, A*, GA, ACO, PSO, MCTS and PDDL planning; specific sources and possible roles appear in the [course map](course.md) [S7]. Using all methods is not required.
+- Members must understand their implemented parts and the overall methodology.
+- A prototype with working core functionality must be built in a short time. Minor bugs and imperfect documentation are acceptable.
+- Academic misconduct is prohibited; the slide refers to Lecture 1. `week1 lecture.pdf`, p. 6 [S6] lists, among other things, plagiarism, cheating, contract work, reuse of previously credited work, fabrication, and LLM use without understanding the result or sufficient expertise. Page 8 requires attribution of used materials, including code. Permission to use LLMs at the hackathon coexists with the duty to understand the result.
+- No special mandatory format for disclosing LLM use was found in the materials received. Do not substitute an invented requirement.
 
-## Решения проекта и открытые вопросы
+## Project decisions and open questions
 
-Стек FastAPI/React, реальные данные Миннеаполиса, SA/greedy, интерактивный веб-интерфейс и экономическое расширение — решения проекта. Преподаватель не требует конкретный стек, ML-прогноз, LLM в алгоритме или настоящие адреса депо. Карта-граф, динамический трафик и блокировки теперь явно обязательны. Подробности и незакрытые вопросы — в [decisions.md](decisions.md).
+FastAPI/React, real Minneapolis data, SA/greedy, an interactive web interface and the economic extension are project decisions. The instructor does not require a particular stack, ML forecasting, an LLM in the algorithm or real depot addresses. The graph map, dynamic traffic and closures are now explicitly required. Details and unresolved questions are in [decisions.md](decisions.md).

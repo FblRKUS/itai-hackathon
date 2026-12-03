@@ -1,54 +1,54 @@
-# Следующая модель: батареи, три фургона и экономика
+# Next model: batteries, three vans, and economics
 
-Это исходные решения и проектирование после уточнений пользователя 1 декабря 2026. Реализация уже находится в backend/dispatch.py; актуальные рабочие параметры, проверки и ограничения — в [model.md](../model.md). Ниже сохранено происхождение решений, а формулы и вопросы первоначального проектирования не следует принимать за описание текущего кода.
+These are the initial decisions and design following the user's clarifications on December 1, 2026. Implementation is already in backend/dispatch.py; current operating parameters, checks, and limitations are in [model.md](../model.md). The provenance of decisions is retained below; the formulas and open questions from the initial design should not be read as a description of the current code.
 
-## Решения пользователя
+## User decisions
 
-- Три фургона. В режиме соответствия брифу каждый вмещает 10 самокатов (Week 14, стр. 22); текущий MVP пока использует один с параметром 20.
-- Начальный заряд самоката случаен, из депо выдавать только при 100%.
-- Заряд и износ сохраняются между днями; ежедневной переинициализации нет.
-- Номинальный запас хода 50 км; индивидуальное случайное снижение только вниз отражает износ.
-- Разряженный может ждать сбора неограниченно; жёсткий срок и штраф просто за ожидание не вводим.
-- Большой штраф возникает при отказе клиенту из-за недостаточного заряда доступного на месте парка.
-- Цель дополнительного экономического режима — максимизировать прибыльность; стоимость работы фургонов умножается на 1.5. Пользователь уточнил, что речь о стоимости, не о длительности смены. База этого множителя — объявленные модельные расходы, а не сравнение с ценой поездки.
-- Возврат к концу смены допустимо не выполнять, но он желателен; учитывать мягкую терминальную стоимость оставшегося возвращения отдельно от фактического пробега.
+- Three vans. In brief compliance mode, each holds 10 scooters (Week 14, p. 22); the MVP at that point still used one with capacity 20.
+- A scooter's initial charge is random; release from the depot only at 100%.
+- Charge and wear persist between days; there is no daily reinitialization.
+- Nominal range is 50 km; individual random reductions, only downward, represent wear.
+- A depleted scooter may wait indefinitely for collection; no hard deadline or penalty solely for waiting is introduced.
+- A large penalty applies when a customer is refused because the locally available fleet lacks sufficient charge.
+- The additional economic mode aims to maximize profitability; van operating costs are multiplied by 1.5. The user clarified that this means cost, not shift duration. The multiplier applies to declared model costs, not a comparison with a ride price.
+- Returning by the end of the shift is optional but desirable; account for a soft terminal cost of the remaining return separately from actual mileage.
 
-## Заряд и износ — разные переменные
+## Charge and wear are different variables
 
-Для виртуального самоката сохранять `id`, состояние/местоположение, заряд `soc` от 0 до 1, здоровье батареи `health` не выше 1 и накопленный пробег. Полный заряд деградировавшей батареи всё равно отображается как 100%, но даёт меньше 50 км:
+For each virtual scooter, retain `id`, state/location, charge `soc` from 0 to 1, battery health `health` no greater than 1, and accumulated mileage. A degraded battery still displays 100% when fully charged but provides less than 50 km:
 
 `remaining_range_km = 50 * health * soc`.
 
-Начальный `soc` разыгрывается один раз при создании сценария с отдельным seed среды. Распределение и диапазон ещё не выбраны. Для износа предлагается первоначальная небольшая индивидуальная потеря ёмкости и затем редкие неотрицательные случайные потери по накопленным циклам/пробегу. Частота, величина, нижняя граница и событие применения ещё требуют выбора. Не перерисовывать здоровье заново для каждой поездки/дня и не увеличивать его после зарядки. Деградация — наша дополнительная функция: слайд 25 позволяет её игнорировать в обязательной части.
+Initial `soc` is drawn once when the scenario is created using a separate environment seed. Its distribution and range have not yet been chosen. The wear proposal is a small initial individual capacity loss followed by occasional nonnegative random losses based on accumulated cycles/mileage. Frequency, size, lower bound, and triggering event still need to be chosen. Do not redraw health for each trip/day or increase it after charging. Degradation is our additional feature: slide 25 allows it to be ignored in the mandatory part.
 
-Расход связывать с длиной клиентской поездки. В raw поездках есть `TripDistance`, но текущий bundle её не сохраняет: до реализации проверить единицы, пропуски и выбросы по metadata и расширить подготовку. Не подменять длину клиентской поездки автомобильным расстоянием между сервисными точками районов. Если подходящего заряда не хватает на поездку, аренда не начинается; порог резервного заряда нужно определить.
+Link energy consumption to customer trip length. Raw trips contain `TripDistance`, but the bundle at that point did not retain it: before implementation, check units, missing values, and outliers against metadata and extend preparation. Do not substitute driving distance between neighborhood service points for customer trip length. If no scooter has enough charge for the trip, the rental does not start; the reserve charge threshold needs to be defined.
 
-В открытой таблице поездок нет постоянного идентификатора самоката: `TripID` — идентификатор поездки. Поэтому непрерывные индивидуальные батареи и выбор самоката для каждой поездки будут синтетической реконструкцией, а не наблюдаемой историей конкретной техники. Seed среды отделить от seed SA; исходные самокаты и случайные параметры одинаковы для всех политик.
+The public trip table has no persistent scooter identifier: `TripID` identifies a trip. Continuous individual batteries and scooter selection for each trip will therefore be a synthetic reconstruction, not an observed history of particular vehicles. Separate the environment seed from the SA seed; initial scooters and random parameters must be identical for every policy.
 
-## Между днями
+## Between days
 
-Создать непрерывную шкалу времени, включающую ночь: переносить заряд, позиции, груз фургонов, незавершённые поездки и очередь/состояния зарядки. Нельзя утром подставлять новый наблюдаемый снимок запасов: он уничтожит состояние нашей политики. Утренние снимки следующих дней использовать как внешнее сравнение, а не сброс модели. В базовом режиме слайд 25 требует только рабочие дни; не склеивать пятницу с понедельником так, будто выходные не существовали. Междудневные опыты сначала строить на последовательных буднях, а правила пропуска выходных определить явно.
+Create a continuous timeline including the night: carry over charge, positions, van cargo, unfinished trips, and charging queues/states. Do not substitute a new observed inventory snapshot in the morning: it would destroy the state created by our policy. Use subsequent morning snapshots as an external comparison, not a model reset. In the baseline mode, slide 25 requires weekdays only; do not join Friday to Monday as if the weekend did not exist. Start multiday experiments with consecutive weekdays and explicitly define rules for skipping weekends.
 
-Неизвестные/trail-концы и внешние поступления требуют отдельного учёта виртуальных самокатов/заряда. Не создавать повторно тот же виртуальный ID и не терять единицы за границей; внешние допущения фиксировать в аудите.
+Unknown/trail endpoints and external arrivals require separate accounting for virtual scooters/charge. Do not recreate the same virtual ID or lose units across the boundary; record external assumptions in the audit.
 
-В депо учитывать ожидание, зарядку и готовые к выдаче отдельно. Зарядка длится ненулевое время, ограничена местами и выполняется автоматически после разгрузки. Забираются только готовые 100%; сохранение общего числа включает город, клиентские поездки, фургоны и депо. Три фургона используют общий запас, поэтому нужны резервации, исключающие тройное назначение одного самоката.
+At the depot, track waiting, charging, and ready inventory separately. Charging takes nonzero time, is limited by charging places, and starts automatically after unloading. Only ready scooters at 100% are picked up; fleet conservation includes the city, customer trips, vans, and depot. Three vans share inventory, so reservations must prevent the same scooter being assigned three times.
 
-## Отказы и прибыльность
+## Refusals and profitability
 
-Предлагаемое наблюдаемое событие `energy_blocked`: запрос отклонён, физические самокаты в допустимой зоне есть, но ни один не имеет достаточного запаса хода. Отказ в пустой зоне учитывать отдельно. Наличие разряженного рядом не доказывает, что его более ранний сбор предотвратил бы отказ: нужно ещё успеть доставить, зарядить и вернуть. Для оценки эффекта стратегии сравнивать одинаковый поток запросов при разных политиках, не утверждать причинность по одному флагу.
+Proposed observable event `energy_blocked`: a request is rejected, physical scooters exist within the allowed zone, but none has sufficient remaining range. Count refusals in empty zones separately. A depleted scooter nearby does not prove that earlier collection would have prevented a refusal: delivery, charging, and return must also fit in time. To assess a strategy's effect, compare identical request streams under different policies; do not infer causation from a single flag.
 
-В экономическом режиме считать раздельно:
+In economic mode, calculate separately:
 
 `operating_profit = ride_revenue - 1.5 * base_van_cost - charging_cost`.
 
 `objective = operating_profit - energy_blocked_penalty - terminal_return_cost`.
 
-Это предложенная структура, не утверждённые веса и не гарантированный глобальный оптимум. Большой штраф — модель упущенной возможности/качества обслуживания, не реальный денежный расход. Упущенная выручка уже отсутствует в `ride_revenue`; штраф не маскировать под неё второй раз. Показывать прибыль и целевую функцию отдельно. Расходы фургона могут включать пробег и время работы; для всех политик одинаково определить оплату простоя и смены. Конкретные тарифы и ставки пока не заданы, поэтому результаты только в условных единицах.
+This is a proposed structure, not approved weights or a guaranteed global optimum. The large penalty models lost opportunity/service quality, not a real cash expense. Lost revenue is already absent from `ride_revenue`; do not disguise the penalty as that revenue a second time. Display profit and objective separately. Van expenses may include mileage and working time; define idle and shift costs identically for all policies. Specific tariffs and rates are not yet set, so results are in model units only.
 
-Само ожидание разряженного не имеет прямого штрафа/дедлайна по решению пользователя. В районе без спроса его можно не собирать; в районе с отказами сбор получает ожидаемую ценность. Планировщик использует доступный текущий статус и профили обучающей недели, не фактические будущие заявки. Для delayed charging нужен горизонт, учитывающий последующую отдачу; иначе у конца окна сбор будет систематически недооценён.
+By user decision, waiting while depleted has no direct penalty/deadline. A scooter in an area without demand may be left uncollected; in an area with refusals, collection gains expected value. The planner uses available current state and training-week profiles, not actual future requests. Delayed charging needs a horizon that captures later benefit; otherwise collection near the end of the window will be systematically undervalued.
 
-В обязательном режиме защиты по слайдам 23–24 отдельно показывать устранённые/оставшиеся дисбалансы, суммарный пробег и makespan выполнения всех заданий. Если задания не завершены или недостижимы, не выдавать время последнего выполненного задания за время завершения всех. Прибыльная политика, сознательно оставившая дисбаланс, не объявляется выполнившей обязательную задачу.
+In the mandatory presentation mode from slides 23–24, show resolved/remaining imbalances, total mileage, and makespan for completing all tasks separately. If tasks remain unfinished or unreachable, do not present the time of the last completed task as the completion time for all tasks. A profitable policy that deliberately leaves imbalance has not completed the mandatory task.
 
-## Ещё не выбрано
+## Still undecided
 
-Число/координаты депо и зарядные мощности — [исследование](depot-research.md); распределение стартового заряда/износа, скорость зарядки, начальный резерв, резервный порог заряда; тарифы, базовые расходы, размер штрафа и вес возврата. Численность парка основного сценария должна быть 150–200; исторические тысячи самокатов остаются источником распределения, а не незаметно тем же заданием. Эти параметры нужно записать до сравнения, затем проверить чувствительность.
+Depot count/coordinates and charging capacity: [research](depot-research.md); initial charge/wear distribution, charging rate, initial reserve, reserve charge threshold; tariffs, base costs, penalty size, and return weight. The main scenario fleet must contain 150–200 scooters; historical thousands remain a source for the distribution, not silently the same task. Record these parameters before comparison, then check sensitivity.

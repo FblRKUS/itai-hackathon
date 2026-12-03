@@ -1,48 +1,48 @@
-# Улицы, районы и их функции
+# Streets, neighborhoods, and their functions
 
-Город — Миннеаполис (D-04). Подготовка 1 декабря 2026. В этой задаче собираем географические данные и описательные признаки; маршрутизатор и прогноз спроса пока не реализованы.
+City: Minneapolis (D-04). Prepared December 1, 2026. This task collects geographic data and descriptive features; the router and demand forecast have not yet been implemented.
 
-## Три слоя
+## Three layers
 
-1. **Улицы:** геометрия сегментов `MPLS_Centerline` с `GBSID`. Этот идентификатор нужен для соединения с `StartCenterlineID`, `EndCenterlineID` и `ClosestCenterlineID` данных самокатов. Тип `street` и тип `trail` остаются разными пространствами идентификаторов.
-2. **Районы:** официальные neighborhood boundaries. Это удобные имена и границы для объяснения результатов; размер вычислительных зон можно определить отдельно по плотности поездок.
-3. **Фактическое землепользование:** Generalized Land Use 2020 от Metropolitan Council. Поле `LUSE2020` задаёт категорию, `DESC2020` — описание. Это интерпретация фактического использования по аэрофотосъёмке и дополнительным сведениям, а не разрешённая застройка zoning и не Future Land Use 2040.
+1. **Streets:** `MPLS_Centerline` segment geometry with `GBSID`. This identifier is needed to join scooter data's `StartCenterlineID`, `EndCenterlineID`, and `ClosestCenterlineID`. Types `street` and `trail` remain separate ID namespaces.
+2. **Neighborhoods:** official neighborhood boundaries. These provide convenient names and boundaries for explaining results; computational zone size may be defined separately using trip density.
+3. **Actual land use:** Metropolitan Council Generalized Land Use 2020. `LUSE2020` defines the category; `DESC2020` its description. This interprets actual use from aerial imagery and additional information, not permitted development under zoning or Future Land Use 2040.
 
-## Источники и условия
+## Sources and terms
 
-| Слой | Источник | Условия / время |
+| Layer | Source | Terms / time |
 | --- | --- | --- |
-| Улицы | [Карточка MPLS Centerline](https://www.arcgis.com/home/item.html?id=e68d01d782c04d88876bbd51e1c40702), [API](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/MPLS_Centerline/FeatureServer/0) | CC0 в metadata города; текущая выгрузка, не исторический срез 2024 |
-| Районы | [Карточка Minneapolis Neighborhoods](https://www.arcgis.com/home/item.html?id=ea0561bb00a94ba8b286a736464ee326), [API](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Minneapolis_Neighborhoods/FeatureServer/0) | CC0 в metadata города; текущая выгрузка |
-| Землепользование | [Карточка Metropolitan Generalized Land Use — 2020](https://www.arcgis.com/home/item.html?id=02083b659b744f3e8f0867cf06c8fdb4), [API](https://arcgis.metc.state.mn.us/data1/rest/services/planning/Land_Use/FeatureServer/0) | Metadata источника явно указывает public domain; наблюдения 2020 года |
+| Streets | [MPLS Centerline metadata page](https://www.arcgis.com/home/item.html?id=e68d01d782c04d88876bbd51e1c40702), [API](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/MPLS_Centerline/FeatureServer/0) | CC0 in city metadata; current download, not a historical 2024 slice |
+| Neighborhoods | [Minneapolis Neighborhoods metadata page](https://www.arcgis.com/home/item.html?id=ea0561bb00a94ba8b286a736464ee326), [API](https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Minneapolis_Neighborhoods/FeatureServer/0) | CC0 in city metadata; current download |
+| Land use | [Metropolitan Generalized Land Use — 2020 metadata page](https://www.arcgis.com/home/item.html?id=02083b659b744f3e8f0867cf06c8fdb4), [API](https://arcgis.metc.state.mn.us/data1/rest/services/planning/Land_Use/FeatureServer/0) | Source metadata explicitly states public domain; 2020 observations |
 
-Городские слои `Existing_Land_Use` и `CitywideLandUse` также найдены, но в просмотренных карточках мало информации о версии и условиях. Для воспроизводимой классификации выбран документированный региональный слой 2020. Источник версии и checksum каждого скачанного слоя записываются в manifest, полные metadata — рядом с raw-кэшем.
+City layers `Existing_Land_Use` and `CitywideLandUse` were also found, but the inspected metadata pages contain little version and terms information. The documented regional 2020 layer was selected for reproducible classification. The version source and checksum for each downloaded layer are recorded in the manifest; full metadata is stored beside the raw cache.
 
-## Что получится из «спальный / рабочий / досуг»
+## Interpreting “residential / work / leisure”
 
-Не назначаем районам роли по названию или по одной достопримечательности. Сначала считаем **доли площади** категорий землепользования в каждом районе:
+Do not assign neighborhood roles by name or a single landmark. First calculate **area shares** of land use categories within each neighborhood:
 
-| Наш признак | Коды LUSE2020 | Интерпретация |
+| Our feature | LUSE2020 codes | Interpretation |
 | --- | --- | --- |
-| `residential` | 111–116 | Жильё разных типов, включая farmstead/seasonal при наличии |
-| `office` | 130 | Офисная территория; признак возможных мест работы |
-| `commercial` | 120 | Торговля и прочая коммерция; не исключительно вечерний досуг |
-| `industrial` | 151, 153 | Промышленность, utilities и добыча; отдельный тип мест работы |
-| `institutional` | 160 | Учреждения; не только университеты, но также медицина и другие учреждения |
-| `recreation` | 170, 173 | Парки, рекреация, природные территории, гольф |
-| `mixed_use` | 141–143 | Смешанное использование; не разлагается на жильё и офисы без дополнительных данных |
-| `transport` | 201–203 | Крупные дороги, железная дорога и аэропорты; это не перечень пересадочных узлов |
-| `water` / `undeveloped` / `other` | 220 / 210 / остальные | Вода, незастроенное и прочие территории |
+| `residential` | 111–116 | Housing of different types, including farmstead/seasonal where present |
+| `office` | 130 | Office land; an indicator of possible workplaces |
+| `commercial` | 120 | Retail and other commerce; not exclusively evening leisure |
+| `industrial` | 151, 153 | Industry, utilities, and extraction; a separate workplace type |
+| `institutional` | 160 | Institutions; not only universities but also healthcare and others |
+| `recreation` | 170, 173 | Parks, recreation, natural areas, golf |
+| `mixed_use` | 141–143 | Mixed use; cannot be separated into housing and offices without additional data |
+| `transport` | 201–203 | Major roads, railways, and airports; not a list of transfer hubs |
+| `water` / `undeveloped` / `other` | 220 / 210 / remaining codes | Water, undeveloped, and other areas |
 
-CSV сохраняет все доли. Например, `residential_share=0.60` означает долю площади всего района, а не долю жителей, поездок или рабочих мест. Для площади используется метрическая проекция EPSG:26915; выходная геометрия — EPSG:4326. `landuse_coverage` рассчитывается по объединению пересечённых полигонов, без двойного учёта. Из-за упрощения границ категорий возможны небольшие перекрытия: их доля записана в `landuse_overlap_share`, а сумма площадей до устранения двойного учёта — в `landuse_area_sum_ratio`. Поэтому сумма исходных долей может незначительно превышать 1; не использовать их как точную вероятностную смесь.
+The CSV retains all shares. For example, `residential_share=0.60` is a share of the entire neighborhood's area, not of residents, trips, or jobs. Areas use metric projection EPSG:26915; output geometry uses EPSG:4326. `landuse_coverage` is calculated from the union of intersected polygons, without double counting. Simplified category boundaries may create small overlaps: their share is recorded in `landuse_overlap_share`, and the area sum before deduplication in `landuse_area_sum_ratio`. Original shares may therefore sum to slightly more than 1; do not use them as an exact probability mixture.
 
-Для обзорной подписи используем рабочее правило: среди первых семи категорий, характеризующих активное использование, доминирующая категория должна занимать не менее **55% их суммарной площади**. Иначе подпись `mixed`. Порог 55% — наша эвристика для описания карты, не статистически подтверждённая классификация спроса. В таблице отдельно сохраняются доминирующая категория, её доля и покрытие района исходными полигонами. Чистая площадь земли может недооценивать плотную многоэтажную офисную или жилую застройку.
+Overview labels use a working rule: among the first seven categories describing active use, the dominant category must occupy at least **55% of their combined area**. Otherwise the label is `mixed`. The 55% threshold is our map-description heuristic, not a statistically validated demand classification. The table separately retains the dominant category, its share, and neighborhood coverage by source polygons. Land area alone may underrepresent dense multistory office or residential development.
 
-Не задавать спрос автоматически как «жильё → утренний отток». Проверять часовые OD-потоки самокатов на обучающем периоде. Типы территории помогают интерпретировать эти потоки; отложенные даты используются для оценки алгоритма.
+Do not automatically specify demand as “housing → morning outflow.” Check hourly scooter OD flows in the training period. Land types help interpret these flows; held-out dates are used to evaluate the algorithm.
 
-## Файлы и воспроизведение
+## Files and reproduction
 
-Из корня репозитория:
+From the repository root:
 
 ```bash
 python3 -m venv .venv
@@ -50,87 +50,87 @@ python3 -m venv .venv
 .venv/bin/python scripts/prepare_geography.py
 ```
 
-Скрипт перечисляет исходные object IDs, выгружает их пакетами и проверяет полноту и уникальность; первые 1000 записей не выдаются за полный слой. Улицы скачиваются диапазонами ID, чтобы не превышать лимит длины URL ArcGIS. У полигона землепользования применяется упрощение примерно 8–11 м для разумного размера выгрузки; вычисленные доли приблизительны. Региональные полигоны обрезаются объединением границ районов. Геометрии проходят `make_valid` перед пересечениями.
+The script lists source object IDs, downloads them in batches, and checks completeness and uniqueness; it does not present the first 1000 records as the full layer. Streets are downloaded by ID ranges to stay within the ArcGIS URL length limit. Land use polygons are simplified by approximately 8–11 m to keep the download size reasonable; calculated shares are approximate. Regional polygons are clipped to the union of neighborhood boundaries. Geometries pass through `make_valid` before intersections.
 
-Raw-слои и полные metadata сохраняются в игнорируемом Git каталоге `data/raw/geography/`. Повторный запуск использует кэш. Для свежей выгрузки переименовать кэш и повторить команду; новая дата и checksum фиксируются в manifest. Изменения живого источника между запросами выявляются проверками ID/количества, однако это не транзакционный снимок сервера.
+Raw layers and full metadata are saved in Git-ignored `data/raw/geography/`. Reruns use the cache. For a fresh download, rename the cache and repeat the command; the new date and checksum are recorded in the manifest. ID/count checks detect live-source changes between queries, but this is not a transactional server snapshot.
 
-## Результаты проверки
+## Check results
 
-Получены 87 районов, 13 842 уличных сегмента и 11 124 обрезанных полигона землепользования. Геометрическое покрытие районов объединением полигонов — **97.55–99.82%**; максимальная доля перекрытия категорий — **1.53%**, что отражено в CSV. Эвристические подписи: 55 преимущественно жилых, 27 смешанных, 2 промышленных, 2 рекреационных и 1 institutional. Отсутствие районов с доминирующей офисной площадью не означает отсутствия деловых зон: офисы сохраняются отдельным признаком и видны на карте.
+Retrieved 87 neighborhoods, 13 842 street segments, and 11 124 clipped land use polygons. Neighborhood geometry coverage by the polygon union is **97.55–99.82%**; the maximum category overlap share is **1.53%**, recorded in the CSV. Heuristic labels: 55 predominantly residential, 27 mixed, 2 industrial, 2 recreational, and 1 institutional. No neighborhood having a dominant office area does not mean there are no business districts: offices remain a separate feature visible on the map.
 
-Например, по площади Linden Hills содержит около 64% жилья; у района University of Minnesota около 69% institutional; Downtown West сохраняет смешанную подпись. Это рассчитанные признаки землепользования, не готовые оценки спроса.
+For example, approximately 64% of Linden Hills' area is residential; approximately 69% of University of Minnesota is institutional; Downtown West retains a mixed label. These are calculated land use features, not ready-made demand estimates.
 
-Проверка выявила схлопывание 207 очень коротких улиц при округлении координат до 6 знаков. Перевыгрузка с точностью 9 знаков сохранила все 13 842 геометрии валидными. Полнота ID, checksum, корректность геометрий и уникальность 87 районов проверены. Топология и транспортные ограничения при этом ещё не проверялись.
+The check found that rounding coordinates to 6 decimal places collapsed 207 very short streets. Downloading again at 9 decimal places preserved all 13 842 geometries as valid. ID completeness, checksums, geometry validity, and uniqueness of the 87 neighborhoods were checked. Topology and transport restrictions had not yet been checked.
 
-## Соединения магистралей с местными улицами (GEO-06)
+## Highway connections to local streets (GEO-06)
 
-Плоская выгрузка `MPLS_Centerline` не содержит высоты или `Z_LEVEL` (`hasZ=false`), а концы сегментов в `prepare_dispatch.py` округляются до 1 м в EPSG:26915. Поэтому совпадение концов магистрали (`A10`/`A15`) с местной улицей само по себе не доказывает ни реального съезда, ни эстакады. Внутренний аудит называл 4 узла; повторная проверка по классам `A10`/`A15` против `A25`/`A30`/`A40` нашла **7** узлов (три из них — `INTERSTATE 35W` с `HIGHWAY 65`/`62` класса `A25`, они не входили в исходные четыре).
+The flat `MPLS_Centerline` download contains no elevation or `Z_LEVEL` (`hasZ=false`), and `prepare_dispatch.py` rounds segment endpoints to 1 m in EPSG:26915. Matching highway (`A10`/`A15`) and local street endpoints therefore proves neither an actual ramp nor an overpass. An internal audit named 4 nodes; a repeat check of classes `A10`/`A15` against `A25`/`A30`/`A40` found **7** nodes (three are `INTERSTATE 35W` with `HIGHWAY 65`/`62` of class `A25`, absent from the initial four).
 
-Основание проверки — собственные поля города `F_XSTREET_1..3`/`T_XSTREET_1..3` (перекрёстные улицы на начальном/конечном конце сегмента). Снимок использованных значений хранится в `data/processed/geography/cross_streets.json` (источник, дата получения, хэш; получен `scripts/fetch_cross_streets.py`; это текущие значения сервиса, не архив 2024). Правило в `prepare_dispatch.py`:
+The check uses the city's own `F_XSTREET_1..3`/`T_XSTREET_1..3` fields (cross streets at a segment's start/end). The snapshot of values used is stored in `data/processed/geography/cross_streets.json` (source, retrieval date, hash; retrieved by `scripts/fetch_cross_streets.py`; these are current service values, not a 2024 archive). Rule in `prepare_dispatch.py`:
 
-1. Узел, где сходятся `A10`/`A15` и `A25`/`A30`/`A40`, **сохраняется**, если конкретная пара сегментов `A10`/`A15` ↔ `A25`/`A30`/`A40` на этом конце взаимно называет друг друга в cross-street полях (улица каждой стороны упомянута у другой). Это 5 узлов: `INTERSTATE 394` ↔ `WASHINGTON AVE N`/`3RD AVE N`, `INTERSTATE 94` ↔ `BUTLER PL` и три узла `INTERSTATE 35W` ↔ `HIGHWAY 65`/`62`. Это записанные городом пересечения, а не доказательство проезжаемости по закону.
-2. Если подтверждения нет, узел **консервативно разделяется**: местные улицы получают отдельный узел, поворот между сторонами запрещён. Это 2 узла `DUNWOODY TO 394 HOV` ↔ `VAN WHITE MEMORIAL BLVD` (EPSG:26915: 476718/4980005 и 476734/4980017). Пустое поле означает «неизвестно», а не установленный запрет; разделение — допущение модели, а не доказанная разноуровневость.
+1. A node joining `A10`/`A15` and `A25`/`A30`/`A40` is **retained** if the specific segment pair `A10`/`A15` ↔ `A25`/`A30`/`A40` mutually names each other in the cross-street fields at that endpoint (each side's street is mentioned by the other). This covers 5 nodes: `INTERSTATE 394` ↔ `WASHINGTON AVE N`/`3RD AVE N`, `INTERSTATE 94` ↔ `BUTLER PL`, and three `INTERSTATE 35W` ↔ `HIGHWAY 65`/`62` nodes. These are city-recorded intersections, not proof of legal vehicle access.
+2. Without confirmation, the node is **conservatively split**: local streets receive a separate node, and turns between sides are prohibited. This covers 2 `DUNWOODY TO 394 HOV` ↔ `VAN WHITE MEMORIAL BLVD` nodes (EPSG:26915: 476718/4980005 and 476734/4980017). An empty field means “unknown,” not an established prohibition; splitting is a model assumption, not proven grade separation.
 
-Для кода правило привязано к координатам и `GBSID`, не к номерам узлов; список разделённых узлов и хэш снимка записаны в `manifest.json` (`junction_rule`).
+The code ties the rule to coordinates and `GBSID`, not node numbers; split-node lists and the snapshot hash are recorded in `manifest.json` (`junction_rule`).
 
-Измерено после регенерации (старый и новый `bundle.json.gz`): рёбер 24 253 → 24 252, узлов 7 912 → 7 912 (один новый узел, один отсечён вне сильно связной компоненты), граф остаётся сильно связным, все 87 сервисных точек на прежних координатах, направления рёбер сохранены (убрано одно ребро). Кратчайшие расстояния между 87 точками: **0 из 7 482** пар изменились; контрольные маршруты и маршрут с закрытием `INTERSTATE 394` совпали по длине. Спрос, профили, депо и начальный парк идентичны. Для сравнения: разделение всех 7 узлов меняло бы 90 пар (до +2,4 %, +0,113 км).
+Measured after regeneration (old and new `bundle.json.gz`): edges 24 253 → 24 252, nodes 7 912 → 7 912 (one new node, one excluded outside the strongly connected component); the graph remains strongly connected, all 87 service points retain their coordinates, edge directions are preserved (one edge removed). Shortest distances between the 87 points: **0 of 7 482** pairs changed; control routes and a route with `INTERSTATE 394` closed matched in length. Demand, profiles, depot, and initial fleet are identical. For comparison, splitting all 7 nodes would change 90 pairs (up to +2.4%, +0.113 km).
 
-Следствие: `bundle_sha256` изменился (`f45a5069…` → `cde3a888…`). Затронуты результаты, использующие dispatch bundle: основной 216-корпус `data/processed/dispatch-benchmark/` (`scripts/benchmark_dispatch.py`), sensitivity на этом графе и сохранённые трассы со старым хэшем; их прежние числа не относятся к новому графу. Legacy replay 189 (`scripts/benchmark.py`) использует отдельный experiment bundle и не затронут. Хэш сохранённой трассы пока не подменяется; полный пересчёт — при интеграции после OPT-01.
+Consequence: `bundle_sha256` changed (`f45a5069…` → `cde3a888…`). Results using the dispatch bundle are affected: the main 216-run corpus `data/processed/dispatch-benchmark/` (`scripts/benchmark_dispatch.py`), sensitivity on this graph, and stored traces with the old hash; their previous numbers do not describe the new graph. Legacy replay 189 (`scripts/benchmark.py`) uses a separate experiment bundle and is unaffected. The stored trace hash is not replaced at this stage; the full rerun is scheduled for integration after OPT-01.
 
-Подтверждение требует именно взаимного упоминания конкретной пары `A10`/`A15` ↔ `A25`/`A30`/`A40` на данном конце сегмента; одностороннее, пустое, чужая улица или посторонний класс (например, `A63`) не подтверждают. Все 5 реальных узлов проходят это условие. Разделение проверяется на уровне отдельных узлов графа на искусственной геометрии (`tests/test_junction_rule.py`).
+Confirmation requires mutual mention of the specific pair `A10`/`A15` ↔ `A25`/`A30`/`A40` at that segment endpoint; one-sided references, empty fields, a different street, or an unrelated class (such as `A63`) do not confirm it. All 5 real nodes meet the condition. Splitting is tested at individual graph-node level using artificial geometry (`tests/test_junction_rule.py`).
 
-## Мелкое разбиение районов (MODEL-02)
+## Finer neighborhood subdivision (MODEL-02)
 
-Исследование 02.12.2026, не production: bundle 87 районов, API/UI, тарифы и `backend/dispatch.py` не менялись. Код — `scripts/model02_zones.py`, тесты — `tests/test_model02_zones.py`, данные и результаты — `data/processed/model02-zones/`.
+Research dated 02.12.2026, not production: the 87-neighborhood bundle, API/UI, tariffs, and `backend/dispatch.py` were unchanged. Code: `scripts/model02_zones.py`; tests: `tests/test_model02_zones.py`; data and results: `data/processed/model02-zones/`.
 
-**Разбиение.** Каждый из 87 районов делится пополам (174 зоны) или на 4 части (348 зон) рекурсивным разрезом по главной оси середин его уличных сегментов, по взвешенной медиане `обучающие выдачи + 1`. Веса берутся только из 3–9 июня; дни оценки, депо и фургоны в выборе не участвуют. Подзоны вложены в районы. Сервисная точка подзоны — узел графа самой активной на обучении улицы. Подзона района сохраняет его production-точку, поэтому депо стоит на прежнем узле. Узлы зон уникальны, расстояния считаются по тому же dispatch-графу; для 87 production-точек расхождение с bundle не превышает 1e-5 км.
+**Subdivision.** Each of the 87 neighborhoods is split in half (174 zones) or into 4 parts (348 zones) by recursively cutting along the principal axis of its street-segment midpoints, at the weighted median using `training pickups + 1`. Weights use only June 3–9; evaluation days, depots, and vans do not influence selection. Subzones are nested within neighborhoods. A subzone's service point is the graph node of its most active training street. One subzone retains the neighborhood's production point, keeping the depot on its original node. Zone nodes are unique; distances use the same dispatch graph; discrepancies from the bundle for the 87 production points do not exceed 1e-5 km.
 
-**Что наблюдается, а что предполагается.** Заявки — те же 13 575 строк production-пула. Их подзоны определены по исходным `StartCenterlineID`/`EndCenterlineID` типа street, поэтому точные координаты поездкам не приписываются. Обучающие профили по подзонам суммируются в production-профили с точностью < 1e-3, а каждый конец заявки попадает в подзону своего production-района. Это проверяется в `prepare`. Снимок 10 июня 07:00: **1 641** из 2 850 единиц привязаны по `ClosestCenterlineID` street внутри выбранного района. Остальные **1 209** (847 с NULL, 285 trail, остальные с улицей вне района) распределены по подзонам своего района пропорционально обучающим возвратам. Это **синтетическое** распределение; сумма по району точно равна production.
+**Observed versus assumed.** Requests are the same 13 575 production-pool rows. Their subzones are determined by original street-type `StartCenterlineID`/`EndCenterlineID`, so exact coordinates are not assigned to trips. Subzone training profiles sum to production profiles within < 1e-3, and each request endpoint falls in a subzone of its production neighborhood. This is checked in `prepare`. June 10, 07:00 snapshot: **1 641** of 2 850 units are linked by street `ClosestCenterlineID` within the selected neighborhood. The remaining **1 209** (847 with NULL, 285 trail, the rest with streets outside the neighborhood) are allocated to their neighborhood's subzones in proportion to training returns. This allocation is **synthetic**; each neighborhood's sum exactly matches production.
 
-**Сравнение на одной истине.** На каждом сценарии обе ветки получают одинаковые парк 175, 3 фургона по 10, 20 км/ч, seeds планировщика 42, SA 200 итераций, параметры OPT-03 (штраф за отказ 100) и одинаковый мелкий начальный запас; грубая ветка видит его сумму по районам. Батареи выключены. Каждый план повторно проигрывается в мелком мире: перемещения выполняются по журналу остановок фургонов, клиенты — по тем же заявкам. Подъём из района грубая ветка выполняет бесплатно и всеведуще: сначала из подзоны сервисной точки, затем из самых полных подзон. Выгрузка выполняется в подзону сервисной точки. Такое допущение выгодно грубой ветке. Для мелкой ветки повтор точно воспроизводит собственные `served/unserved` симулятора (тест).
+**Comparison against the same ground truth.** In every scenario, both branches receive the same fleet of 175, 3 vans with capacity 10, 20 km/h, planner seeds 42, SA 200 iterations, OPT-03 parameters (refusal penalty 100), and identical fine initial inventory; the coarse branch sees its neighborhood sums. Batteries are disabled. Each plan is replayed in the fine-grained world: movements follow the van stop log, and customers follow the same requests. The coarse branch collects within a neighborhood for free and with full knowledge: first from the service-point subzone, then from the fullest subzones. Unloading occurs in the service-point subzone. This assumption favors the coarse branch. For the fine branch, replay exactly reproduces the simulator's own `served/unserved` (test).
 
-**Корпус.** task: 10–14 июня × morning/daytime/evening/night × environment seeds 2026–2028 = 60 сценариев; operations: 1 будний день × 5 дат × 3 seeds = 15. Всего 450 прогонов на каждый уровень. Нарушений ограничений нет (0). Средние по сценариям:
+**Corpus.** task: June 10–14 × morning/daytime/evening/night × environment seeds 2026–2028 = 60 scenarios; operations: 1 weekday × 5 dates × 3 seeds = 15. Total: 450 runs per resolution. No constraint violations (0). Scenario means:
 
-| Уровень, метод | operations: обслужено в мелкой истине из ≈175 | км | минуты фургонов | время плана, мс |
+| Resolution, method | operations: served in fine ground truth out of ≈175 | km | Van minutes | Planning time, ms |
 | --- | --- | --- | --- | --- |
-| none (обе ветки) | 147,9 (174 зоны) / 126,8 (348 зон) | 0 | 0 | ≈ 60 |
-| 87 → истина 174, greedy / SA | 149,8 / 150,1 | 76,9 / 70,6 | 327 / 295 | 621 / 1 489 |
-| 174, greedy / SA | **160,4 / 160,3** | 143,1 / 121,3 | 627 / 522 | 1 457 / 3 126 |
-| 87 → истина 348, greedy / SA | 126,1 / 126,2 | 76,4 / 69,8 | 320 / 289 | 603 / 1 646 |
-| 348, greedy / SA | **139,2 / 140,3** | 128,9 / 118,0 | 621 / 542 | 2 816 / 5 387 |
+| none (both branches) | 147.9 (174 zones) / 126.8 (348 zones) | 0 | 0 | ≈ 60 |
+| 87 → ground truth 174, greedy / SA | 149.8 / 150.1 | 76.9 / 70.6 | 327 / 295 | 621 / 1 489 |
+| 174, greedy / SA | **160.4 / 160.3** | 143.1 / 121.3 | 627 / 522 | 1 457 / 3 126 |
+| 87 → ground truth 348, greedy / SA | 126.1 / 126.2 | 76.4 / 69.8 | 320 / 289 | 603 / 1 646 |
+| 348, greedy / SA | **139.2 / 140.3** | 128.9 / 118.0 | 621 / 542 | 2 816 / 5 387 |
 
-В operations мелкая ветка обслуживает больше в 14 из 15 сценариев на уровне 174 зон; в одном greedy-сценарии результат равный. На уровне 348 зон мелкая ветка лучше в 15 из 15. Грубый план почти не улучшает мелкую истину относительно none (+2 на уровне 174, ≈0 на уровне 348). Собственная метрика грубой ветки (168 обслуженных) завышена: в ней клиент берёт самокат в любой точке района. Цена мелкой ветки — в 1,7–1,9 раза больше км, примерно вдвое больше минут фургонов и в 2–3 раза больше времени планирования. Оценка экономики по средним SA, уровень 174: +10,2 поездки против ≈186 условных единиц дополнительной стоимости фургонов. При средней выручке ≈3,2 за поездку детализация окупается, если штраф за отказ больше ≈15. На уровне 348 порог ≈10, у greedy на уровне 174 — ≈20. Это прикидка по средним значениям, а не пересчитанная целевая функция.
+In operations, the fine branch serves more in 14 of 15 scenarios at 174 zones; one greedy scenario ties. At 348 zones, the fine branch is better in 15 of 15. The coarse plan barely improves fine ground truth over none (+2 at 174, ≈0 at 348). The coarse branch's own metric (168 served) is inflated: it allows a customer to take a scooter anywhere in the neighborhood. The fine branch costs 1.7–1.9 times as many km, roughly twice the van minutes, and 2–3 times the planning time. An economic estimate using SA means at 174 zones: +10.2 trips against ≈186 model units of additional van cost. At average revenue ≈3.2 per trip, finer resolution breaks even if refusal penalty exceeds ≈15. At 348 zones the threshold is ≈10; for greedy at 174 it is ≈20. This is an estimate from means, not a recalculated objective.
 
-task: сравнение с мелкими целями. Грубые планы выполняют свою агрегированную цель (daytime/night 15/15), но в мелкой истине остаются **38–44** (174) и **56–66** (348) недостающих единиц при исходных 48–57 и 60–70. Мелкие планы оставляют 0–14 и 0–23 единиц. Эта метрика по построению благоприятна мелкой ветке, потому что грубая не видит подзонных целей. Цена детализации: makespan daytime 196–201 → 246–248 мин (174) и → 310–312 мин (348), night 218–230 → 273–284 и → 367 мин; км больше на 25–55 %. Вечером грубая ветка завершает задачу в 5–9 из 15 сценариев, мелкая — в 0–2.
+task: comparison against fine targets. Coarse plans meet their aggregate goal (daytime/night 15/15), but fine ground truth retains **38–44** (174) and **56–66** (348) missing units, starting from 48–57 and 60–70. Fine plans leave 0–14 and 0–23 units. By construction, this metric favors the fine branch because the coarse branch cannot see subzone targets. Cost of detail: daytime makespan 196–201 → 246–248 min (174) and → 310–312 min (348), night 218–230 → 273–284 and → 367 min; km increase by 25–55%. In the evening, the coarse branch completes the task in 5–9 of 15 scenarios, the fine branch in 0–2.
 
-**Вывод и решение.** По измерениям, если клиент может взять самокат только в своей подзоне, планирование на 174 зонах даёт примерно +10 обслуженных поездок в день на 175 самокатов при заметной цене пробега и makespan. Если оценивать на 87 районах, «обслуженных» поездок при none получается на 8 % больше (160 против 148 в мелкой истине из 174 зон); при истине из 348 зон разница — 19 % (157 против 127). Ключевое допущение непроверено: данных о том, какое расстояние готов пройти клиент, нет. Поэтому неизвестно, какая из трёх разрешающих способностей ближе к реальности; 348 зон показывают ту же тенденцию. Production-модель **не переключать**: модель с 87 районами остаётся основной, а мелкое разбиение — проверенным опциональным экспериментом. Чтобы его принять, нужны решение команды и BENCH-07 на мелкой истине. Батареи, многоточечные рейсы, перекрытия и 2–3-дневные операции в корпус не входили. SA и greedy — эвристики; оптимум не доказан. Это небольшой исследовательский корпус, а не финальный benchmark.
+**Conclusion and decision.** Measurements show that if customers may take a scooter only within their own subzone, planning with 174 zones adds approximately +10 served trips per day for 175 scooters, at a substantial mileage and makespan cost. Evaluation on 87 neighborhoods yields 8% more “served” trips under none (160 versus 148 in 174-zone fine ground truth); with 348-zone ground truth, the difference is 19% (157 versus 127). The key assumption is unverified: there is no data on how far customers are willing to walk. It is therefore unknown which of the three resolutions is closer to reality; 348 zones show the same trend. **Do not switch** the production model: the 87-neighborhood model remains primary, and finer subdivision remains a validated optional experiment. Adoption requires a team decision and BENCH-07 against fine ground truth. Batteries, multistop trips, closures, and 2–3-day operations were not included in this corpus. SA and greedy are heuristics; optimality is unproven. This is a small research corpus, not the final benchmark.
 
-Воспроизведение (сырые `trips.json`/`availability.json` с manifest — каталог `data/raw/experiment/`, вне Git):
+Reproduction (raw `trips.json`/`availability.json` and manifest are in `data/raw/experiment/`, outside Git):
 
 ```bash
-python scripts/model02_zones.py prepare --raw data/raw/experiment --parts 2   # и --parts 4
-python scripts/model02_zones.py run --parts 2 --workers 6                     # и --parts 4
+python scripts/model02_zones.py prepare --raw data/raw/experiment --parts 2   # and --parts 4
+python scripts/model02_zones.py run --parts 2 --workers 6                     # and --parts 4
 ```
 
-Хэши: production bundle `55a1ecda…`, trips `0753e075…`, availability `86841e74…`, overlay p2 `341f2834…` и p4 `2124d418…`, код `8131aa7d…`, `backend/dispatch.py` `56f6e296…` (OPT-03, база `928cdfb`). Полные значения записаны в `manifest-p*.json` и `results-p*.json`. Прогоны выполнены от коммита `b28217b`. Повторный `prepare` воспроизвёл overlay байт в байт.
+Hashes: production bundle `55a1ecda…`, trips `0753e075…`, availability `86841e74…`, overlay p2 `341f2834…` and p4 `2124d418…`, code `8131aa7d…`, `backend/dispatch.py` `56f6e296…` (OPT-03, base `928cdfb`). Full values are recorded in `manifest-p*.json` and `results-p*.json`. Runs used commit `b28217b`. Repeating `prepare` reproduced the overlay byte for byte.
 
-## Подготовленные файлы
+## Prepared files
 
-Готовые выходы перечислены в [каталоге данных](../../data/README.md). Они находятся в `data/processed/geography/`:
+Prepared outputs are listed in the [data catalog](../../data/README.md). They are in `data/processed/geography/`:
 
-- `streets.geojson` — все выгруженные сегменты и исходные ключи.
-- `neighborhoods.geojson` — границы районов и рассчитанные признаки.
-- `landuse2020.geojson` — обрезанные полигоны фактического использования с исходными кодами и нашей группировкой.
-- `neighborhood_profiles.csv` — по строке на район с долями и описательной подписью.
-- `manifest.json` — источники, версии, параметры и проверки.
-- `minneapolis_map.png` — обзорная карта с улицами, границами и окраской фактического землепользования.
+- `streets.geojson` — all downloaded segments and original keys.
+- `neighborhoods.geojson` — neighborhood boundaries and calculated features.
+- `landuse2020.geojson` — clipped actual-use polygons with original codes and our grouping.
+- `neighborhood_profiles.csv` — one row per neighborhood with shares and a descriptive label.
+- `manifest.json` — sources, versions, parameters, and checks.
+- `minneapolis_map.png` — overview map with streets, boundaries, and actual land use coloring.
 
-## До полноценного routing и классификации спроса
+## Before full routing and demand classification
 
-- Проверить топологию дорожного графа: соединение концов, развязки, мосты, направления и ограничения поворотов. Единицы и значения `SPEED_LIM`/`ONEWAY` нужно подтвердить перед расчётом времени. Дорожный полигон или нарисованная линия ещё не доказывает проезжаемость.
-- Разделить сеть **сервисного автомобиля** и сеть **самоката**: для фургона пешеходные и велосипедные дорожки не являются автомобильными рёбрами. Отдельная trail-геометрия нужна и для привязки части поездок.
-- Добавить пересадочные узлы из [Metro Transit](https://svc.metrotransit.org/index.html). Их официальный [GTFS ZIP](https://svc.metrotransit.org/mtgtfs/gtfs.zip) содержит текущие остановки и расписание. Он не является архивом 2024; прежде чем использовать его в историческом сценарии, найти соответствующую версию либо явно обозначить современный контекст. В этой задаче GTFS не скачивался.
-- Для отделения университетов от больниц и для ночных баров/ресторанов нужны дополнительные POI. Категория `institutional` и общая коммерческая территория этого не различают. Данные OSM можно рассмотреть отдельно с указанием даты и ODbL; здесь они не использовались.
-- Землепользование 2020 и текущие улицы/границы дают временную неоднородность относительно поездок 2024. Это ограничение прототипа; не представлять слои как единый исторический снимок.
+- Check road graph topology: endpoint connections, interchanges, bridges, directions, and turn restrictions. Confirm `SPEED_LIM`/`ONEWAY` units and values before calculating time. A road polygon or drawn line does not prove vehicle access.
+- Separate the **service vehicle** network from the **scooter** network: pedestrian and bicycle paths are not driving edges for the van. Separate trail geometry is also needed to locate some trips.
+- Add transfer hubs from [Metro Transit](https://svc.metrotransit.org/index.html). Its official [GTFS ZIP](https://svc.metrotransit.org/mtgtfs/gtfs.zip) contains current stops and schedules. It is not a 2024 archive; before using it in a historical scenario, find the corresponding version or explicitly label it as present-day context. GTFS was not downloaded in this task.
+- Additional POIs are needed to distinguish universities from hospitals and identify late-night bars/restaurants. The `institutional` category and general commercial land do not make these distinctions. OSM data could be considered separately with its date and ODbL attribution; it was not used here.
+- Land use from 2020 and current streets/boundaries create temporal inconsistency relative to 2024 trips. This is a prototype limitation; do not present the layers as a single historical snapshot.
 
-Для MVP граф, привязка выбранного среза и профили уже подготовлены: см. [experiment.md](experiment.md). Выше перечислены ограничения и дальнейшие улучшения; полного trail join пока нет.
+The MVP graph, selected-slice joins, and profiles have already been prepared: see [experiment.md](experiment.md). The items above describe limitations and further improvements; there is still no complete trail join.

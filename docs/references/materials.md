@@ -1,12 +1,12 @@
-# Каталог полученных материалов
+# Catalog of received materials
 
-Получено 1 декабря 2026 из `/Users/fblrkus/Downloads/itai-lectures/`.
+Received December 1, 2026 from `/Users/fblrkus/Downloads/itai-lectures/`.
 
-Оригиналы остаются вне Git: каталог ниже позволяет найти нужный файл и проверить его версию. На другом компьютере запросите у команды эту папку или её новое расположение; не считайте абсолютные пути переносимыми. Добавлены два новых PDF: теперь 29 PDF (828 страниц) и один HTML. Полный регламент хакатона найден в `Week 14 Lecture Slides.pdf`, стр. 15–25; старые фотографии больше не единственный источник.
+Originals remain outside Git: the catalog below helps locate the required file and verify its version. On another computer, ask the team for this folder or its new location; do not treat absolute paths as portable. Two new PDFs were added: there are now 29 PDFs (828 pages) and one HTML file. The full hackathon rules were found in `Week 14 Lecture Slides.pdf`, pp. 15–25; the old photographs are no longer the only source.
 
-Номера в [карте курса](../course.md) — страницы PDF с единицы, включая титульную. HTML цитируется по заголовкам разделов. Это навигация по курсу, а не утверждение, что каждый упомянутый метод разобран одинаково подробно.
+Numbers in the [course map](../course.md) are PDF pages starting from one, including the title page. HTML is cited by section headings. This is navigation through the course, not a claim that every method mentioned is covered in equal depth.
 
-| Файл | Страниц | Тема |
+| File | Pages | Topic |
 | --- | --- | --- |
 | `IntroAI - Lecture 11 (PDDL).pdf` | 35 | Automated Planning & PDDL Lecture 11 Introduction to Artiﬁcial Intelligence |
 | `IntroAI - Tutorial 10.pdf` | 11 | Ant Colony Optimization (ACO)  Tutorial 10 Introduction to Artiﬁcial Intelligence |
@@ -34,16 +34,16 @@
 | `Week 7 Lecture.pdf` | 39 | Introduction to Artificial IntelligenceWeek 7 |
 | `Week 9 Lecture.pdf` | 55 | Introduction to Artificial IntelligenceWeek 9 |
 | `Week_04_Lab_solutions.pdf` | 27 | Introduction to Artificial  Intelligence Week 4 – Introduction to Prolog |
-| `Week 14 Lecture Slides.pdf` | 26 | Generative AI; полный регламент и бриф хакатона, стр. 15–25 |
-| `IntroAI - Week 14 Tutorial (LLM).pdf` | 15 | LLM, tokenization, Transformer, attention/QKV; внутри титул Tutorial 13 |
+| `Week 14 Lecture Slides.pdf` | 26 | Generative AI; full hackathon rules and brief, pp. 15–25 |
+| `IntroAI - Week 14 Tutorial (LLM).pdf` | 15 | LLM, tokenization, Transformer, attention/QKV; internal title is Tutorial 13 |
 | `week1 lecture.pdf` | 30 | Introduction to Artificial IntelligenceWeek 1 |
-| `Tutorial · Introduction to Neural Networks.html` | HTML | Нейроны, активации, backpropagation, XOR, train/validation/test |
+| `Tutorial · Introduction to Neural Networks.html` | HTML | Neurons, activations, backpropagation, XOR, train/validation/test |
 
-## Версии источников
+## Source versions
 
-**Приоритетная версия брифа:** 01.12.2026 пользователь передал обновлённый `/Users/fblrkus/Downloads/Week 14 Lecture Slides.pdf`, 26 страниц; SHA-256 `2f20bf9235e57110b78311f4cc32b6cf62938c0de8d0d9f8549353571ae75a79`. Старый файл в папке лекций не перезаписывался. Изменения зелёным на стр.20/22/24: ограниченное дополнение алгоритмами вне курса, пустые фургоны в начале, отдельный общий пробег. [Подробное сравнение](../requirements.md#изменения-последней-версии-s10). Хэш старой копии сохранён ниже для воспроизводимости истории.
+**Authoritative brief version:** on 01.12.2026 the user supplied the updated `/Users/fblrkus/Downloads/Week 14 Lecture Slides.pdf`, 26 pages; SHA-256 `2f20bf9235e57110b78311f4cc32b6cf62938c0de8d0d9f8549353571ae75a79`. The old file in the lectures folder was not overwritten. Green changes on pp. 20/22/24: limited supplementation with algorithms outside the course, initially empty vans, and separate total mileage. [Detailed comparison](../requirements.md#changes-in-the-latest-version-s10). The old copy's hash is retained below to make the history reproducible.
 
-SHA-256 исходных файлов на момент разбора. Если файл изменился, заново проверьте номера страниц и выводы.
+SHA-256 of source files at the time of review. If a file changes, recheck page numbers and conclusions.
 
 ```text
 83011e3aeab01fa1becf0213b249cca0cf5da3be69ecde11f88cc6a8055b0eeb  IntroAI - Week 14 Tutorial (LLM).pdf

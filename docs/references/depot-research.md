@@ -1,78 +1,78 @@
-# Депо самокатов Миннеаполиса: проверка источников
+# Minneapolis scooter depots: source checks
 
-Проверено 1 декабря 2026. Ищем склады обслуживания операторов, а не пассажирские парковки, железнодорожные депо или зарядки электромобилей. Для сценария поездок 2024 особенно важна дата сведений.
+Checked December 1, 2026. We are looking for operators' service warehouses, not passenger parking, railway depots, or electric car chargers. Information dates are particularly important for a 2024 trip scenario.
 
-## Результат поиска
+## Search result
 
-В просмотренных первичных источниках **не найден подтверждённый полный список депо, их адреса и число зарядных мест**. Это результат ограниченного поиска, а не утверждение, что таких данных нигде нет. Число операторов не определяет число складов; один склад может обслуживать несколько городов.
+The primary sources inspected **did not yield a confirmed complete list of depots, their addresses, and charging-place counts**. This is the result of a limited search, not a claim that such data exists nowhere. Operator count does not determine warehouse count; one warehouse may serve several cities.
 
-| Источник | Что подтверждает | Чего из него нельзя получить |
+| Source | What it confirms | What it does not provide |
 | --- | --- | --- |
-| [MPRB Resolution 2024-53, 20.03.2024](https://agendasuite.org/iip/mprb/file/getfile/17553), стр. 1–3 | Участие Lime и Veo в программе 2024 | Количество складов, адреса и зарядные места |
-| [Вакансия Operations Specialist, Lime, Minneapolis](https://jobs.ashbyhq.com/lime/58073d6b-1e49-44a7-a8a0-abff52058b6f/) | Описание полевой работы на фургоне и складских операций в Minneapolis в поисковом индексе | Адрес склада, историческое состояние 2024 и его вместимость. При прямом открытии доступна JS-оболочка, это ограничение проверки |
-| [Городской план: Technology Strategy 3](https://go.minneapolismn.gov/final-plan/technology/strategy-3) | Mobility hubs объединяют пересадки и разные транспортные сервисы | Это не реестр складов операторов; число hubs нельзя считать числом депо |
-| [Saint Paul: EV Spot Network](https://www.stpaul.gov/departments/public-works/transportation-and-transit/ev-spot-network/ev-spot-network-project), обновлено 20.11.2023 | Сеть зарядок автомобилей Evie и личных электромобилей | Их места и мощность нельзя переносить на зарядку самокатов |
+| [MPRB Resolution 2024-53, 20.03.2024](https://agendasuite.org/iip/mprb/file/getfile/17553), pp. 1–3 | Lime and Veo participation in the 2024 program | Warehouse count, addresses, and charging places |
+| [Operations Specialist vacancy, Lime, Minneapolis](https://jobs.ashbyhq.com/lime/58073d6b-1e49-44a7-a8a0-abff52058b6f/) | Search index describes field work in a van and warehouse operations in Minneapolis | Warehouse address, historical 2024 state, and capacity. Direct opening provides a JS shell, limiting verification |
+| [City plan: Technology Strategy 3](https://go.minneapolismn.gov/final-plan/technology/strategy-3) | Mobility hubs combine transfers and different transport services | Not a registry of operator warehouses; hub count cannot be treated as depot count |
+| [Saint Paul: EV Spot Network](https://www.stpaul.gov/departments/public-works/transportation-and-transit/ev-spot-network/ev-spot-network-project), updated 20.11.2023 | Charging network for Evie cars and personal electric vehicles | Its locations and power cannot be transferred to scooter charging |
 
-Дополнительно найдены соглашения Lime/Spin 2026 в городском LIMS; прямое открытие PDF вернуло HTTP 403. Поисковая выдержка требует зарядки в подходящем помещении, но не даёт адресов/вместимости. Не используем эти выдержки как подтверждённый список складов 2024.
+Lime/Spin agreements from 2026 were also found in the city's LIMS; opening PDFs directly returned HTTP 403. A search excerpt requires charging in suitable premises but gives no addresses/capacity. These excerpts are not used as a confirmed list of 2024 warehouses.
 
-Не приняты за доказательства: Reddit-упоминание склада 2019 без точного адреса; квартиры с названием Lime; обычные склады в объявлениях аренды; Union Depot; автомобильные EV Spots. Они не подтверждают нужную инфраструктуру.
+Rejected as evidence: a Reddit mention of a warehouse in 2019 without an exact address; apartments named Lime; ordinary warehouses advertised for rent; Union Depot; car EV Spots. They do not confirm the required infrastructure.
 
-## Что можно сделать в нашей модели
+## What our model can do
 
-Реальные поездки и карта остаются реальными; депо и мощности будут явно синтетическими, пока не найден источник. Сейчас Downtown West в старом MVP — условная стартовая точка, не известный склад оператора.
+Real trips and the map remain real; depots and capacity will be explicitly synthetic until a source is found. Downtown West in the old MVP is currently an arbitrary starting point, not a known operator warehouse.
 
-Число фургонов уже выбрано пользователем: **3**. Число депо ещё не выбрано и не обязано совпадать с ним. Предложение для следующего обсуждения:
+The user has already chosen **3** vans. Depot count has not yet been chosen and need not match van count. Proposal for the next discussion:
 
-- Один модельный склад: проще проверять цикл и сохранение парка; служит исходным вариантом.
-- Два склада по разные стороны основных потоков/реки: проверить экономию пробега относительно одного при той же суммарной зарядной мощности.
-- Три склада — только как отдельный эксперимент, если измеримая выгода оправдывает инфраструктуру.
+- One model warehouse: easier to check the cycle and fleet conservation; serves as the baseline.
+- Two warehouses on opposite sides of the main flows/river: check mileage savings relative to one with the same total charging capacity.
+- Three warehouses only as a separate experiment if measurable benefit justifies the infrastructure.
 
-Выбирать точки из индустриальных/складских территорий слоя землепользования, привязывать к доступным узлам направленного графа и минимизировать взвешенное обучающим спросом время доступа. Не выбирать место по будущим событиям оценочной недели и не выдавать точку за действующий адрес Lime/Veo. Перед реализацией нужны конкретные координаты, проверка дорожного доступа и фиксация варианта.
+Select points from industrial/warehouse areas in the land use layer, snap them to accessible directed-graph nodes, and minimize access time weighted by training demand. Do not select locations using future evaluation-week events or present a point as an active Lime/Veo address. Before implementation, specific coordinates, road-access checks, and a recorded choice are required.
 
-Раздельные параметры депо: общее хранение, число одновременных зарядок, скорость/время зарядки, готовый запас на начало опыта, время загрузки/разгрузки. Площадь здания и размер городского парка не позволяют вывести эти величины. Числа пока не назначены; для сравнения нескольких депо сохранять одинаковый суммарный ресурс. Запасы депо входят в общий парк, а не добавляются к нему незаметно.
+Separate depot parameters: total storage, simultaneous charging places, charging rate/time, ready inventory at experiment start, loading/unloading time. Building area and city fleet size do not determine these quantities. Numbers have not yet been assigned; preserve identical total resources when comparing several depots. Depot inventory is part of the total fleet, not silently added to it.
 
-## Эксперимент GEO-05: одно модельное депо против двух (после OPT-03)
+## GEO-05 experiment: one model depot versus two (after OPT-03)
 
-Отдельный воспроизводимый эксперимент (`scripts/geo05_depots.py`, `scripts/benchmark_geo05_depots.py`, `tests/test_geo05_depots.py`, артефакты в `data/processed/geo05-depots/`) сравнивает 1 модельное депо и 2 модельных депо на базе после OPT-03 (`refusal_penalty = 100`, парк 175 самокатов, 3 изначально пустых фургона по 10 мест, 20 зарядных мест, 15 готовых самокатов в резерве). Production bundle, API/UI и `backend/dispatch.py` не изменялись.
+A separate reproducible experiment (`scripts/geo05_depots.py`, `scripts/benchmark_geo05_depots.py`, `tests/test_geo05_depots.py`, artifacts in `data/processed/geo05-depots/`) compares 1 model depot and 2 model depots on the post-OPT-03 base (`refusal_penalty = 100`, fleet of 175 scooters, 3 initially empty vans with capacity 10 each, 20 charging places, 15 ready reserve scooters). The production bundle, API/UI, and `backend/dispatch.py` were unchanged.
 
-### Выбор модельных точек (только обучающие потоки и граф)
+### Selecting model locations (training flows and graph only)
 
-Из 19 районов с долей промышленного землепользования `industrial_share >= 0,1` по обучающим будням 3–9 июня 2024 и матрице кратчайших расстояний направленного графа (`bundle.json.gz` SHA-256 `55a1ecdab2ea9b0b672e0f89332e36c69552e192a32020d44c3165860b26c64a`):
+From 19 neighborhoods with industrial land use share `industrial_share >= 0.1`, using training weekdays June 3–9, 2024 and the directed graph's shortest-distance matrix (`bundle.json.gz` SHA-256 `55a1ecdab2ea9b0b672e0f89332e36c69552e192a32020d44c3165860b26c64a`):
 
-- **1 депо:** `79 North Loop` (`industrial_share = 0,2144`, узел графа `3565`) — взвешенный обучающим спросом пробег туда-обратно **6,6999 км**.
-- **2 депо:** `79 North Loop` + `86 East Phillips` (`industrial_share = 0,1259`, узел графа `5513`) — **5,1349 км** (**−1,5650 км / −23,36 %**; доля ближайшего обучающего спроса `51,57 % / 48,43 %`). Эта же пара оптимальна и по возвратам (`5,1675 км`), и по суммарной активности (`5,1512 км`). Вторая пара — `26 Marcy Holmes + 79 North Loop` (`5,2509 км`). Точки условны и не являются адресами реальных складов.
+- **1 depot:** `79 North Loop` (`industrial_share = 0.2144`, graph node `3565`) — round-trip mileage weighted by training demand **6.6999 km**.
+- **2 depots:** `79 North Loop` + `86 East Phillips` (`industrial_share = 0.1259`, graph node `5513`) — **5.1349 km** (**−1.5650 km / −23.36%**; nearest-depot training demand shares `51.57% / 48.43%`). This pair is also optimal for returns (`5.1675 km`) and total activity (`5.1512 km`). The runner-up pair is `26 Marcy Holmes + 79 North Loop` (`5.2509 km`). Locations are hypothetical, not actual warehouse addresses.
 
-Распределение равных ресурсов в варианте 2 депо: зарядные места `10 + 10 = 20`, начальный резерв `8 + 7 = 15` (внутри парка 175), старт пустых фургонов `2 + 1` (`79, 79, 86`) и отдельный контроль `3 + 0` (`79, 79, 79`). В симуляторе у каждого депо раздельные очереди ожидания, отдельные зарядные места, раздельные готовые запасы и выдача только при `SOC = 100 %`.
+Equal-resource allocation for 2 depots: charging places `10 + 10 = 20`, initial reserve `8 + 7 = 15` (within the fleet of 175), empty van starts `2 + 1` (`79, 79, 86`), and a separate `3 + 0` control (`79, 79, 79`). In the simulator, each depot has separate waiting queues, charging places, ready inventories, and release only at `SOC = 100%`.
 
-### Статическая оценка и режим `task` (без зарядки и очередей)
+### Static evaluation and `task` mode (without charging or queues)
 
-Статическая транспортная оценка и режим `task` (60 сценариев: 4 слота × 5 будней 10–14 июня × 3 seed среды `2026–2028`, SA 200 итераций) **не проверяют цикл зарядки**:
+The static transport evaluation and `task` mode (60 scenarios: 4 slots × 5 weekdays June 10–14 × 3 environment seeds `2026–2028`, SA 200 iterations) **do not test the charging cycle**:
 
-| Вариант | Завершено | Остаток дисбаланса | Пробег, км | Makespan завершённых, мин |
+| Variant | Completed | Remaining imbalance | Mileage, km | Makespan of completed scenarios, min |
 | --- | ---: | ---: | ---: | ---: |
-| 1 депо (`North Loop`) | 39 / 60 | 1,85 ± 3,15 | 151,51 ± 34,25 | 224,46 ± 38,80 |
-| 2 депо (`North Loop + East Phillips`) | 39 / 60 | 1,80 ± 3,12 | 152,10 ± 33,79 | 223,50 ± 35,77 |
+| 1 depot (`North Loop`) | 39 / 60 | 1.85 ± 3.15 | 151.51 ± 34.25 | 224.46 ± 38.80 |
+| 2 depots (`North Loop + East Phillips`) | 39 / 60 | 1.80 ± 3.12 | 152.10 ± 33.79 | 223.50 ± 35.77 |
 
-Парная разница `2 депо − 1 депо` в `task` близка к нулю (`+0,59 ± 13,04 км`, makespan `−1,27 ± 19,42 мин` на 38 общих завершениях), так как после стартового выезда из депо все перевозки идут между районами.
+The paired difference `2 depots − 1 depot` in `task` is close to zero (`+0.59 ± 13.04 km`, makespan `−1.27 ± 19.42 min` on 38 shared completions), because all transport after the initial depot departure is between neighborhoods.
 
-### Полный цикл `operations` (3 будня с 10 июня, 5 seed `2026–2030`, SA 100 итераций, фиксированный optimizer `seed = 42`)
+### Full `operations` cycle (3 weekdays from June 10, 5 seeds `2026–2030`, SA 100 iterations, fixed optimizer `seed = 42`)
 
-| Вариант и метод | Обслужено | Не обслужено | Пробег, км | Прибыль (мод.) | Objective (мод.) |
+| Variant and method | Served | Unserved | Mileage, km | Profit (model units) | Objective (model units) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `none` (оба) | 417,60 | 48,00 | 0,00 | 1383,72 | −3416,28 ± 713,57 |
-| 1 депо, `greedy` | 449,20 | 16,40 | 344,01 | 244,98 | −1395,02 ± 131,25 |
-| 2 депо, `greedy` | 449,20 | 16,40 | 354,84 | 211,29 | −1428,71 ± 199,95 |
-| 1 депо, `sa` | 449,40 | 16,20 | 310,34 | 366,49 | −1253,51 ± 327,54 |
-| 2 депо (старт `2+1`), `sa` | 450,40 | 15,20 | 271,12 | 521,09 | −998,91 ± 243,39 |
-| 2 депо (старт `3+0`), `sa` | 450,00 | 15,60 | 296,55 | 425,19 | −1134,81 ± 180,68 |
+| `none` (both) | 417.60 | 48.00 | 0.00 | 1383.72 | −3416.28 ± 713.57 |
+| 1 depot, `greedy` | 449.20 | 16.40 | 344.01 | 244.98 | −1395.02 ± 131.25 |
+| 2 depots, `greedy` | 449.20 | 16.40 | 354.84 | 211.29 | −1428.71 ± 199.95 |
+| 1 depot, `sa` | 449.40 | 16.20 | 310.34 | 366.49 | −1253.51 ± 327.54 |
+| 2 depots (start `2+1`), `sa` | 450.40 | 15.20 | 271.12 | 521.09 | −998.91 ± 243.39 |
+| 2 depots (start `3+0`), `sa` | 450.00 | 15.60 | 296.55 | 425.19 | −1134.81 ± 180.68 |
 
-В парном сравнении на этом ограниченном 5-сидовом корпусе (при фиксированном `sa_seed = 42`) при `sa` 2 депо (`2+1`) лучше 1 депо в **5 / 5** случаев по пробегу (`−39,23 ± 28,22 км`), времени работы фургонов (`−151,71 ± 115,56 мин`), прибыли (`+154,60 ± 99,99`) и `objective` (`+254,60 ± 97,11`, в среднем `+84,87` мод. ед./сутки). Описательно между контролями: при старте `3+0` среднее улучшение `objective` относительно 1 депо составляет `+118,70` (`−1134,81` против `−1253,51`), а при старте `2+1` — `+254,60` (`−998,91` против `−1253,51`). Нелинейный поиск SA и дискретный выбор планов на ограниченной выборке из 5 seed не позволяют трактовать эту разницу как точную причинную декомпозицию вкладов. При `greedy` 2 депо, напротив, слегка хуже (`−33,69` по `objective`, `+10,84 км`).
+In a paired comparison on this limited 5-seed corpus (with fixed `sa_seed = 42`), under `sa`, 2 depots (`2+1`) outperform 1 depot in **5 / 5** cases for mileage (`−39.23 ± 28.22 km`), van working time (`−151.71 ± 115.56 min`), profit (`+154.60 ± 99.99`), and `objective` (`+254.60 ± 97.11`, averaging `+84.87` model units/day). Descriptively, across controls: with a `3+0` start, the average `objective` improvement relative to 1 depot is `+118.70` (`−1134.81` versus `−1253.51`); with a `2+1` start, it is `+254.60` (`−998.91` versus `−1253.51`). Nonlinear SA search and discrete plan selection on a limited sample of 5 seeds prevent interpreting this difference as an exact causal decomposition of contributions. Under `greedy`, by contrast, 2 depots are slightly worse (`−33.69` in `objective`, `+10.84 km`).
 
-На стандартном 50 км запасе ходовые сборы и зарядка в 3-дневном окне не запускаются (`collected = 0`, `charged = 0`), поэтому этот корпус не нагружает зарядные очереди. Для проверки очередей выполнен отдельный синтетический стресс-прогон (`nominal_range_km = 20`, `soc = 0,05..0,35`, 3 дня, 5 seed, SA):
+At the standard 50 km range, on-road collections and charging do not occur within the 3-day window (`collected = 0`, `charged = 0`), so this corpus does not stress charging queues. A separate synthetic stress run tested queues (`nominal_range_km = 20`, `soc = 0.05..0.35`, 3 days, 5 seeds, SA):
 
-- **1 депо (20 мест):** собрано `98,2`, заряжено `98,2`, загрузка зарядок `0,2144`, среднее ожидание в очереди **`79,76 мин`**, пробег `1146,29 км`, `objective = −5583,55 ± 437,12`.
-- **2 депо (10 + 10 мест):** собрано `97,4`, заряжено `97,4`, загрузка зарядок `0,2133`, пробег **`1063,56 км`** (`−82,74 ± 98,09 км`, лучше в 4 / 5), `objective = −5136,86 ± 274,24` (`+446,69 ± 638,73`, лучше в 4 / 5), но **среднее ожидание в очереди выросло до `114,64 мин` (`+34,88 ± 15,14 мин`, хуже в 5 / 5)** из-за потери пулинга и перекоса нагрузки (`North Loop` `60,4` сборов и `173,77 мин` ожидания против `East Phillips` `37,0` и `15,38 мин`).
+- **1 depot (20 places):** `98.2` collected, `98.2` charged, charger utilization `0.2144`, mean queue wait **`79.76 min`**, mileage `1146.29 km`, `objective = −5583.55 ± 437.12`.
+- **2 depots (10 + 10 places):** `97.4` collected, `97.4` charged, charger utilization `0.2133`, mileage **`1063.56 km`** (`−82.74 ± 98.09 km`, better in 4 / 5), `objective = −5136.86 ± 274.24` (`+446.69 ± 638.73`, better in 4 / 5), but **mean queue wait increased to `114.64 min` (`+34.88 ± 15.14 min`, worse in 5 / 5)** due to loss of pooling and uneven load (`North Loop`: `60.4` collections and `173.77 min` wait versus `East Phillips`: `37.0` and `15.38 min`).
 
-### Вывод и условная оценка инфраструктуры
+### Conclusion and conditional infrastructure assessment
 
-Реальные ставки аренды, подключения мощности и обслуживания депо неизвестны, поэтому окупаемость не утверждается. По условному порогу безубыточности в модельных единицах второе депо при SA оправдано, только если его дополнительные фиксированные затраты ниже `~84,9` мод. ед./сутки по `objective` (или `~51,5` ед./сутки по `operating_profit`). Для базового MVP и режима `task` переход на 2 депо не даёт выигрыша и не вводится в production defaults.
+Actual depot rents, power connection costs, and maintenance rates are unknown, so no claim of real profitability is made. Under a conditional break-even threshold in model units, a second depot under SA is justified only if its additional fixed costs are below `~84.9` model units/day for `objective` (or `~51.5` units/day for `operating_profit`). For the baseline MVP and `task` mode, switching to 2 depots provides no benefit and is not introduced into production defaults.

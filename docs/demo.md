@@ -34,6 +34,8 @@ Before the defense, choose final verified parameters, save screenshots or a shor
 
 ## Recorded video (DEMO-04)
 
+[Watch or download the MP4 walkthrough](assets/demo/rebalance-demo-en-2026-12-03.mp4) — 3:06, 1280×720, H.264, about 6.8 MiB, English captions and no audio.
+
 A 3 min 6 s English walkthrough (1280×720, 25 fps, captions and visible cursor, no audio) was recorded on December 3, 2026 from the live site https://itai.fblrkus.ru/ in a fresh headless Playwright browser. The served frontend bundle (`index-B-982iVk.js`, SHA-256 `dd8a7d95…a60356`) is byte-identical to a local production build of tag `v0.1.6` (`cfa6a4c`); the backend is the same site’s live API, whose revision was checked only via `/api/health`. No fixtures, mocks or app changes were used: the cursor and caption bar are page overlays, and the only edit is trimming 8.5 s of blank page load at the start.
 
 The order follows the team deck *REBALANCE* (13 slides, received via the team Telegram chat): pipeline and same-scenario comparison, greedy versus SA, routing and closures, results, limitations.
@@ -50,7 +52,7 @@ Captions state the caveats: synthetic simulation on 2024 open data, heuristics w
 
 Checks: rehearsal (`--rehearse`) passed every selector and assertion before recording; recording run asserted the default SA metrics, the 120 min duration, ≥1 replan and road 17049 in the event log; 0 browser console errors. `ffprobe`: MP4 H.264 High, yuv420p, `moov` before `mdat` (faststart); WebM VP9; both 1280×720, 4 661 frames, 186.4 s, decoded without errors by `ffmpeg -xerror`; no black segments and no freezes ≥ 8 s (`blackdetect`/`freezedetect`); beginning, closure and end frames inspected manually.
 
-Videos, the deck copy, logs, contact sheets and a manifest with SHA-256 values stay outside Git (`.work/`). The delivered files on the recording machine are `.work/artifacts/demo/rebalance-demo-en-2026-12-03.mp4` and `.webm` in the main project workspace, with a companion `.manifest.json`. They are not downloaded by cloning the repository. The coordinator checked the delivered hashes and MP4 metadata, and inspected six frames extracted from the final file. Re-record with Playwright installed in an ignored directory:
+At the user’s request, the verified MP4 is committed at `docs/assets/demo/rebalance-demo-en-2026-12-03.mp4` and linked from README. SHA-256: `d3c89db7d5b5f8ee66ef8c2ab86eac3148bfb4694a974e19c51d08ff4d1b3b0a`. The alternate WebM, deck copy, logs, contact sheets and manifest remain ignored under `.work/`; the original delivered copies are in `.work/artifacts/demo/` in the main project workspace. The coordinator checked the delivered hashes and MP4 metadata, and inspected six frames extracted from the final file. Re-record with Playwright installed in an ignored directory:
 
 ```sh
 npm i --prefix .work/demo-04/rec playwright && npx --prefix .work/demo-04/rec playwright install chromium

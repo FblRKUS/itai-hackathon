@@ -170,7 +170,7 @@ export default function DispatchApp() {
     return t.dayOffset ? `+${t.dayOffset} d. ${t.clock}` : t.clock;
   });
 
-  const modeName = applied?.mode === "operations" ? `Operations · ${applied.days} days` : "Redistribution task";
+  const modeName = applied?.mode === "operations" ? `Operations · ${applied.days} ${applied.days === 1 ? "day" : "days"}` : "Redistribution task";
   const appliedLabel = applied
     ? `${modeName} · ${dateLabel(applied.date)}${applied.mode === "task" ? ` · ${PERIOD_LABEL[applied.period]}` : ""} · ${applied.fleet_size} scooters · ${applied.vehicles} vans · ${applied.speed_kmh} km/h · seed ${applied.seed}/${applied.environment_seed}${applied.battery ? " · batteries" : ""} · return to depot: ${effectiveReturn(applied) ? "yes" : "no"}`
     : "";

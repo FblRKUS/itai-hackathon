@@ -1,0 +1,21 @@
+flowchart TD
+    state["Observation<br/>Stocks, targets, vans, roads"] --> jobs["Candidate transfers<br/>From surplus to deficit"]
+    jobs --> greedy["Greedy<br/>Initial job order"]
+    greedy --> current["Current plan and best found"]
+    subgraph SA["Plan improvement · simulated annealing"]
+        current --> neighbor["Neighboring solution<br/>Swap two jobs or relocate one"]
+        neighbor --> decode["Build assignments<br/>Check stocks, capacity and time"]
+        decode --> score["Evaluate solution<br/>Transfer benefit − costs − penalties"]
+        score --> accept{"Accept solution?"}
+        accept -->|"Better: yes; worse: with a probability"| update["Update current plan<br/>Save the best found"]
+        accept -->|"No"| cool["Lower the temperature"]
+        update --> cool
+        cool -->|"Iterations remain"| current
+    end
+    cool -->|"Budget exhausted"| best["Return the best plan found"]
+    best --> execution["Router and simulator<br/>Paths, movement, loading and delivery"]
+    execution -->|"State changed"| state
+    classDef input fill:#eff6ff,stroke:#3b82f6,color:#172238
+    classDef result fill:#ecfdf5,stroke:#10b981,color:#172238
+    class state,jobs input
+    class best,execution result

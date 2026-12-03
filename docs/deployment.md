@@ -97,3 +97,16 @@ Release workflow [46870282825](https://github.com/FblRKUS/itai-hackathon/actions
 At exact QA-10 settings (3 days, 200 scooters, 5 vans, 5 km/h, SA260, batteries, cost ×1.5, return ×1, seeds 42/2026), SA served 464 of 488 requests and traveled 205.9495 km; 7 energy and 17 ordinary refusals, total penalty 2400, objective −1981.4379. All three methods have 4321 per-minute frames, cargo 0–10, no violations, service_penalty = 100 × unserved. The repeated decompressed response matched byte-for-byte.
 
 Total external request time with negotiated compression: first 24.63 s, repeat 2.72 s; this includes computation, queue and network, not an isolated CPU measurement or SLA. Earlier 77.66/15.68 s belong to v0.1.4 and another model version, so they are not an isolated gzip-effect measurement.
+
+
+## English release v0.1.6, December 3, 2026
+
+[PR #11](https://github.com/FblRKUS/itai-hackathon/pull/11) merged at `cfa6a4c`. Tag v0.1.6 completed frontend build, Docker smoke, GHCR publication and server deployment successfully: [Actions 47039045283](https://github.com/FblRKUS/itai-hackathon/actions/runs/47039045283). The release includes the English UI/API and the existing PR #10 fixes; benchmark inputs and results remain frozen at their recorded revisions.
+
+External checks over normal TLS at https://itai.fblrkus.ru confirmed health ok and both datasets present, `lang="en"`, and the public asset `/assets/index-B-982iVk.js` matching the local production build by SHA-256. Browser inspection of the public page confirmed the English heading and no visible Cyrillic. An invalid road returned the English message “Unknown road __unknown__.”.
+
+Representative task: June 10, daytime, 175 scooters, 3 vans, 20 km/h, SA200, seeds 42/2026, road 17049 closed at minute 30 for 120 min. All methods returned 421 minute frames, cargo 0–10 and zero constraint violations; event logs are English. SA: 148.5364 km, makespan 189.0819 min, 1 replan.
+
+Representative operations: one day, batteries enabled, 175 scooters, 3 vans, 20 km/h, SA200, penalty 100. All methods returned 1441 frames, zero violations and `service_penalty = 100 × unserved`; SA served 140/142, with 2 refusals and total penalty 200. These are release checks, not a new benchmark.
+
+Full network request times were 8.94 s for the task and 7.60 s for operations; they include computation and transport, not isolated CPU time or an SLA. Translation validation also passed 401 backend tests, 32 frontend tests, production build and nine full before/after deterministic result comparisons (only event text excluded).

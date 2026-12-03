@@ -195,7 +195,7 @@ The user plans to deploy the project on their server later and requested Docker 
 
 **Source:** direct user instruction in the working chat: translate frontend, README and project documentation into English at the very end. This is the user’s decision, not an instructor requirement.
 
-**Decision:** perform I18N-01 after stabilizing core functionality, before the final demonstration/submission. Translate interface text, including errors, assumptions and the backend-generated event log, the root README and project docs; update screenshots after translation. Preserve technical identifiers, street names, original sources and numeric results. Until this stage, working documentation remains Russian; the previous Russian-language rule does not apply to the final English version. Current release v0.1.3 does not include translation.
+**Decision:** perform I18N-01 after stabilizing core functionality, before the final demonstration/submission. Translate interface text, including errors, assumptions and the backend-generated event log, the root README and project docs; update screenshots after translation. Preserve technical identifiers, street names, original sources and numeric results. Until this stage, working documentation remains Russian; the previous Russian-language rule does not apply to the final English version. At the time of this decision, release v0.1.3 did not include the translation; completion is recorded in D-25.
 
 **Consequences:** new screens and documents enter final translation scope. Readiness requires main/error-state checks, build and tests, preservation of links, sources, metrics and qualifications. Recording this task alone does not mean translation has started or finished.
 
@@ -234,3 +234,14 @@ The user plans to deploy the project on their server later and requested Docker 
 MODEL-02 measured 174/348 zones using a shared fine-grained availability model: service rises at the cost of distance and computation time, but results depend on unverified scooter availability only within a subzone and partly synthetic initial placement. GEO-05 showed a two-depot advantage for SA across five operations environments, no convincing task gain and worse queues in a stress test; greedy’s advantage was not confirmed. Studies remain separate with code, inputs, results and limitations.
 
 **Consequences:** these tasks close as completed studies and a decision on the current mode, not activation of extensions on the site. Final BENCH-07 must fix the chosen production model and new shared penalty; research corpora do not replace it. English translation I18N-01 follows stable results.
+
+
+### D-25 — 2026-12-03: English release and portable README diagrams
+
+**Source:** the user requested the final translation after BENCH-07, then asked on December 3 to finish it and reported that Mermaid diagrams might not render in a mobile GitHub viewer.
+
+**Decision and result:** publish the final UI, README and all project documentation in English under D-20. PR #11 merged at `cfa6a4c`; v0.1.6 passed build, container smoke, image publication and server deployment ([Actions 47039045283](https://github.com/FblRKUS/itai-hackathon/actions/runs/47039045283)). The public frontend hash matches the local build, HTML language is English, and event/error text is English. Nine complete deterministic before/after results match after excluding event text; model parameters, source data and frozen benchmark artifacts were not changed.
+
+Both Mermaid sources parse successfully. Since the exact mobile-client rendering problem was not confirmed, README previews use ordinary PNG images, with full-size SVG and editable Mermaid sources alongside them. SVG labels use native text rather than foreignObject. Static previews were inspected at desktop and 390 px mobile widths.
+
+**Consequences:** I18N-01 and DOC-04 are complete. Conversation with the user may remain Russian. Preserve source filenames, technical identifiers, attribution, benchmark provenance and model limitations when editing the English version. The presentation, team rehearsal and optional model extensions remain separate work.

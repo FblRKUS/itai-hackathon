@@ -34,14 +34,9 @@ For a short demonstration: **June 10, 2024 → rebalancing task → daytime 10:0
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    data["Minneapolis geography and trips, 2024"] --> scenario["Scenario: stocks, targets, demand"]
-    scenario --> simulation["Python / FastAPI · event-driven simulation"]
-    methods["none / greedy / simulated annealing"] --> simulation
-    simulation --> ui["React / TypeScript · map and route sheets"]
-    ui -->|"Road closure event"| simulation
-```
+![Architecture: data, scenario, simulation, methods and interface](docs/assets/diagrams/architecture.png)
+
+[Full-size diagram](docs/assets/diagrams/architecture.svg) · [Mermaid source](docs/assets/diagrams/architecture.mmd)
 
 The two modes answer different questions: **rebalancing task** asks how to complete target transfers within a period; **operations simulation** asks how the fleet works with customer demand, charging and costs over several days. [Model and limitations](docs/model.md) · [Algorithms and the course](docs/course.md).
 
@@ -49,29 +44,9 @@ The two modes answer different questions: **rebalancing task** asks how to compl
 
 Our AI is **a dispatcher that searches for a transfer plan using simulated annealing (SA)**. It decides **where to collect scooters, where to deliver them, how many to move, and which van to use**. Its inputs are neighborhood states, targets, available vans, the road graph and known closures; its outputs are jobs and routes.
 
-```mermaid
-flowchart TD
-    state["Observation<br/>Stocks, targets, vans, roads"] --> jobs["Candidate transfers<br/>From surplus to deficit"]
-    jobs --> greedy["Greedy<br/>Initial job order"]
-    greedy --> current["Current plan and best found"]
-    subgraph SA["Plan improvement · simulated annealing"]
-        current --> neighbor["Neighboring solution<br/>Swap two jobs or relocate one"]
-        neighbor --> decode["Build assignments<br/>Check stocks, capacity and time"]
-        decode --> score["Evaluate solution<br/>Transfer benefit − costs − penalties"]
-        score --> accept{"Accept solution?"}
-        accept -->|"Better: yes; worse: with a probability"| update["Update current plan<br/>Save the best found"]
-        accept -->|"No"| cool["Lower the temperature"]
-        update --> cool
-        cool -->|"Iterations remain"| current
-    end
-    cool -->|"Budget exhausted"| best["Return the best plan found"]
-    best --> execution["Router and simulator<br/>Paths, movement, loading and delivery"]
-    execution -->|"State changed"| state
-    classDef input fill:#eff6ff,stroke:#3b82f6,color:#172238
-    classDef result fill:#ecfdf5,stroke:#10b981,color:#172238
-    class state,jobs input
-    class best,execution result
-```
+![AI dispatch loop: observation, greedy start, simulated annealing, validation and execution](docs/assets/diagrams/ai-dispatch-loop.png)
+
+[Full-size diagram](docs/assets/diagrams/ai-dispatch-loop.svg) · [Mermaid source](docs/assets/diagrams/ai-dispatch-loop.mmd)
 
 1. **Build an initial plan.** The dispatcher calculates surplus and deficit, accounting for already assigned deliveries. Greedy orders possible transfers using a “more scooters for less distance” heuristic; a shared decoder chooses a van, quantity and feasible working time.
 2. **Try alternatives.** SA changes the job order by swapping or relocating jobs. Each alternative is decoded into assignments again and scored: in a time-slot task, eliminating imbalance takes priority while accounting for costs and completion time; operations mode considers expected service benefit, avoided energy refusals and modeled operating costs. Jobs with no benefit or those that violate constraints may be skipped.

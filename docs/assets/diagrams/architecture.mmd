@@ -1,0 +1,6 @@
+flowchart TD
+    data["Minneapolis geography and trips, 2024"] --> scenario["Scenario: stocks, targets, demand"]
+    scenario --> simulation["Python / FastAPI · event-driven simulation"]
+    methods["none / greedy / simulated annealing"] --> simulation
+    simulation --> ui["React / TypeScript · map and route sheets"]
+    ui -->|"Road closure event"| simulation

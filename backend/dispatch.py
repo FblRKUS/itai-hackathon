@@ -348,14 +348,14 @@ class Sim:
     def on_close(self, road_id):
         self.closed_count[road_id] = self.closed_count.get(road_id, 0) + 1
         if self.apply_closed():
-            self.log('road_closed', f'Дорога {road_id} закрыта (оба направления)', road_id=road_id)
+            self.log('road_closed', f'Road {road_id} closed (both directions)', road_id=road_id)
             self.wake_waiting()
             self.request_decision()
 
     def on_open(self, road_id):
         self.closed_count[road_id] -= 1
         if self.apply_closed():
-            self.log('road_opened', f'Дорога {road_id} открыта', road_id=road_id)
+            self.log('road_opened', f'Road {road_id} open', road_id=road_id)
             self.wake_waiting()
             self.request_decision()
 
@@ -443,7 +443,7 @@ class Sim:
         self.charged += 1
         s.where = 'depot'
         self.depot_ready.append(s)
-        self.log('charge_complete', f'Самокат {s.id} заряжен до 100%')
+        self.log('charge_complete', f'Scooter {s.id} charged to 100%')
         self.start_charges()
         self.request_decision()
 
@@ -482,7 +482,7 @@ class Sim:
             if route is None:
                 van.edge, van.waiting = None, True
                 if van.status != 'blocked':      # a van that is already waiting does not repeat the event
-                    self.log('unreachable', f'Фургон {van.id}: путь к цели недоступен', truck_id=van.id)
+                    self.log('unreachable', f'Van {van.id}: route to destination unavailable', truck_id=van.id)
                 leg['stamp'] = None
                 if van.job and van.job['kind'] == 'tour':       # re-plan the remaining stops from this very node
                     res = self.tour_recover(van)
@@ -504,7 +504,7 @@ class Sim:
                 return
             if route['edge_ids'] != leg['plan'][leg['at']:]:
                 self.replans += 1
-                self.log('replan', f'Фургон {van.id}: маршрут пересчитан', truck_id=van.id)
+                self.log('replan', f'Van {van.id}: route recalculated', truck_id=van.id)
             leg['plan'], leg['at'], leg['stamp'] = route['edge_ids'], 0, stamp
             van.status = 'to_pickup' if move['action'] == 'reposition' else move['action']
         eid = leg['plan'][leg['at']]
@@ -592,7 +592,7 @@ class Sim:
         job['dst'] = new
         leg['target'], leg['stamp'] = self.w.zone_nodes[new], None
         leg['move']['destination'] = new
-        self.log('diverted', f'Фургон {van.id}: район {old} недостижим, груз ({len(van.cargo)}) везём в район {new}',
+        self.log('diverted', f'Van {van.id}: zone {old} unreachable, cargo ({len(van.cargo)}) redirected to zone {new}',
                  truck_id=van.id)
         van.waiting = False
         return True
@@ -670,11 +670,11 @@ class Sim:
         src_node = self.w.zone_nodes[src]
         if self.net.route(van.node, src_node, self.rt(self.now), self.c.speed_kmh) is None:
             self.blocked.add(('node', van.node, src))
-            self.log('unreachable', f'Фургон {van.id}: район {src} недостижим, задание не назначено', truck_id=van.id)
+            self.log('unreachable', f'Van {van.id}: zone {src} unreachable, job not assigned', truck_id=van.id)
             return False
         if self.net.route(src_node, self.w.zone_nodes[job['dst']], self.rt(self.now), self.c.speed_kmh) is None:
             self.blocked.add(('zone', src, job['dst']))      # the destination is cut off now: no empty drive for it
-            self.log('unreachable', f'Фургон {van.id}: путь {src}→{job["dst"]} недоступен, задание не назначено',
+            self.log('unreachable', f'Van {van.id}: route {src}→{job["dst"]} unavailable, job not assigned',
                      truck_id=van.id)
             return False
         for s in ids:
@@ -697,7 +697,7 @@ class Sim:
         dst_node = self.w.zone_nodes[job['dst']]
         if self.net.route(van.node, dst_node, self.rt(self.now), self.c.speed_kmh) is None:
             self.blocked.add(('zone', job['src'], job['dst']))
-            self.log('unreachable', f'Фургон {van.id}: путь {job["src"]}→{job["dst"]} недоступен', truck_id=van.id)
+            self.log('unreachable', f'Van {van.id}: route {job["src"]}→{job["dst"]} unavailable', truck_id=van.id)
             self.abort_job(van)
             return False
         if job['kind'] != 'deploy':
@@ -711,12 +711,12 @@ class Sim:
                     s.reserved = van.id
             job['ids'] = ids
             if not ids:
-                self.log('job_released', f'Фургон {van.id}: в районе {job["src"]} нет самокатов для погрузки',
+                self.log('job_released', f'Van {van.id}: in zone {job["src"]} no scooters available for pickup',
                          truck_id=van.id)
                 self.abort_job(van)
                 return False
             if len(ids) < job['qty']:
-                self.log('job_clamped', f'Фургон {van.id}: загружено {len(ids)} из {job["qty"]}', truck_id=van.id)
+                self.log('job_clamped', f'Van {van.id}: loaded {len(ids)} of {job["qty"]}', truck_id=van.id)
                 job['qty'] = len(ids)
         return True
 
@@ -797,7 +797,7 @@ class Sim:
                 alive.append(i)
             else:
                 self.blocked.add(key)       # van/node-specific when only THIS van cannot reach the source
-                self.log('unreachable', f'Фургон {van.id}: пара {p["src"]}→{p["dst"]} недостижима, не загружается',
+                self.log('unreachable', f'Van {van.id}: pair {p["src"]}→{p["dst"]} unreachable, not loaded',
                          truck_id=van.id)
                 p['qty'], p['ids'] = 0, []
         stops = [tuple(x) for x in tour['stops'] if x[1] in alive]
@@ -875,7 +875,7 @@ class Sim:
                     s.reserved = None
             q['ids'], free = q['ids'][:take], free - take
             if take < q['qty']:
-                self.log('job_clamped', f'Фургон {van.id}: по вместимости загружено {take} из {q["qty"]}', truck_id=van.id)
+                self.log('job_clamped', f'Van {van.id}: loaded within capacity: {take} of {q["qty"]}', truck_id=van.id)
             q['qty'] = take
 
     def tour_postpone_or_clamp(self, van, group):
@@ -892,7 +892,7 @@ class Sim:
                 tail = [x for x in job['stops'][job['k']:] if x[1] == idx]
                 job['stops'][job['k']:] = [x for x in job['stops'][job['k']:] if x[1] != idx]
                 job['stops'].extend(tail)               # pickup and then its drop, at the end
-            self.log('tour_pick_postponed', f'Фургон {van.id}: погрузка в районе {group[0]["src"]} отложена (нет места)',
+            self.log('tour_pick_postponed', f'Van {van.id}: pickup in zone {group[0]["src"]} postponed (no capacity)',
                      truck_id=van.id)
             return
         for q in group:
@@ -902,7 +902,7 @@ class Sim:
                     s.reserved = None
             q['ids'], free = q['ids'][:take], free - take
             if take < q['qty']:
-                self.log('job_clamped', f'Фургон {van.id}: по вместимости загружено {take} из {q["qty"]}', truck_id=van.id)
+                self.log('job_clamped', f'Van {van.id}: loaded within capacity: {take} of {q["qty"]}', truck_id=van.id)
             q['qty'] = take
 
     def tour_recover(self, van):
@@ -919,7 +919,7 @@ class Sim:
                     if s.reserved == van.id:
                         s.reserved = None
                 self.blocked.add(key)
-                self.log('tour_pair_cancelled', f'Фургон {van.id}: пара {p["src"]}→{p["dst"]} отменена (недостижима)',
+                self.log('tour_pair_cancelled', f'Van {van.id}: pair {p["src"]}→{p["dst"]} cancelled (unreachable)',
                          truck_id=van.id)
                 p['qty'], p['ids'] = 0, []
         best = None
@@ -1023,11 +1023,11 @@ class Sim:
             ids += extra
         p['ids'] = ids
         if not ids:
-            self.log('job_released', f'Фургон {van.id}: в районе {p["src"]} нет самокатов для погрузки', truck_id=van.id)
+            self.log('job_released', f'Van {van.id}: in zone {p["src"]} no scooters available for pickup', truck_id=van.id)
             p['qty'] = 0
             return False
         if len(ids) < p['qty']:
-            self.log('job_clamped', f'Фургон {van.id}: загружено {len(ids)} из {p["qty"]}', truck_id=van.id)
+            self.log('job_clamped', f'Van {van.id}: loaded {len(ids)} of {p["qty"]}', truck_id=van.id)
             p['qty'] = len(ids)
         return True
 

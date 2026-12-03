@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { landUseLabel } from "./presentation";
 import {
   Activity,
   ArrowDownToLine,
@@ -34,18 +35,9 @@ import type {
 
 const METHODS: Method[] = ["none", "greedy", "sa"];
 const NAMES: Record<Method, string> = {
-  none: "Без перераспределения",
+  none: "No redistribution",
   greedy: "Greedy",
   sa: "Simulated annealing",
-};
-const LABELS: Record<string, string> = {
-  residential: "Жилая территория",
-  mixed: "Смешанный район",
-  institutional: "Учреждения и образование",
-  industrial: "Промышленная территория",
-  recreation: "Парки и рекреация",
-  commercial: "Коммерческая территория",
-  office: "Офисы",
 };
 const DEFAULTS = {
   capacity: 20,
@@ -55,11 +47,11 @@ const DEFAULTS = {
   seed: 42,
 };
 const number = (n: number) =>
-  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 }).format(n);
+  new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(n);
 const clock = (minute: number) =>
   `${String(7 + Math.floor(minute / 60)).padStart(2, "0")}:${String(Math.floor(minute % 60)).padStart(2, "0")}`;
 const dateLabel = (value: string) =>
-  new Date(`${value}T12:00:00`).toLocaleDateString("ru-RU", {
+  new Date(`${value}T12:00:00`).toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
     weekday: "short",
@@ -116,7 +108,7 @@ async function json<T>(url: string, body?: unknown): Promise<T> {
     throw new Error(
       typeof data.detail === "string"
         ? data.detail
-        : "Не удалось выполнить запрос. Проверьте параметры и повторите.",
+        : "The request failed. Check the parameters and try again.",
     );
   return data;
 }
@@ -193,7 +185,7 @@ function MapView({
         className="city-map"
         viewBox={view.join(" ")}
         role="group"
-        aria-label="Карта районов Миннеаполиса и запасы самокатов"
+        aria-label="Map of Minneapolis zones and scooter stocks"
         onPointerDown={(event) => {
           drag.current = {
             x: event.clientX,
@@ -328,7 +320,7 @@ function MapView({
                 className="inventory-marker"
                 tabIndex={0}
                 role="button"
-                aria-label={`${zone.properties.name}: ${stock} самокатов`}
+                aria-label={`${zone.properties.name}: ${stock} scooters`}
                 onClick={() => {
                   if (!dragged.current) onSelect(id);
                 }}
@@ -337,7 +329,7 @@ function MapView({
                 }}
               >
                 <title>
-                  {zone.properties.name}: {stock} самокатов; целевой запас{" "}
+                  {zone.properties.name}: {stock} scooters; target stock{" "}
                   {frame.targets[id]}
                 </title>
                 <circle
@@ -390,23 +382,23 @@ function MapView({
       </svg>
       <div className="map-caption">
         <span className="eyebrow">Minneapolis · MN</span>
-        <span>Уличная сеть и 87 районов</span>
+        <span>Street network and 87 zones</span>
       </div>
       <div className="map-controls">
-        <button aria-label="Приблизить карту" onClick={() => zoom(0.75)}>
+        <button aria-label="Zoom in" onClick={() => zoom(0.75)}>
           <Plus size={18} />
         </button>
-        <button aria-label="Отдалить карту" onClick={() => zoom(1.33)}>
+        <button aria-label="Zoom out" onClick={() => zoom(1.33)}>
           <Minus size={18} />
         </button>
         <button
-          aria-label="Показать весь город"
+          aria-label="Fit city"
           onClick={() => setView([0, 1400, 14000, 22000])}
         >
           <Maximize2 size={17} />
         </button>
         <button
-          aria-label="Вернуться к центру"
+          aria-label="Recenter map"
           onClick={() => setView([2600, 6900, 7800, 6900])}
         >
           <RotateCcw size={17} />
@@ -415,23 +407,23 @@ function MapView({
       <div className="map-legend">
         <span>
           <i className="navy" />
-          Запас достаточен
+          Stock sufficient
         </span>
         <span>
           <i className="gold" />
-          Ниже цели
+          Below target
         </span>
         <span>
           <i className="rust" />
-          Нет самокатов
+          No scooters
         </span>
         <span>
           <i className="orange" />
-          Фургон
+          Van
         </span>
       </div>
       <div className="map-attribution">
-        City of Minneapolis · CC0 · Геометрия улиц — текущая версия
+        City of Minneapolis · CC0 · Street geometry — current version
       </div>
     </div>
   );
@@ -460,39 +452,39 @@ function ZoneDetails({
       )
       .join("");
   const shares = [
-    ["Жильё", zone.properties.residential_share],
-    ["Офисы", zone.properties.office_share],
-    ["Торговля", zone.properties.commercial_share],
-    ["Учреждения", zone.properties.institutional_share],
-    ["Промышленность", zone.properties.industrial_share],
-    ["Парки", zone.properties.recreation_share],
-    ["Смешанная застройка", zone.properties.mixed_use_share],
+    ["Housing", zone.properties.residential_share],
+    ["Offices", zone.properties.office_share],
+    ["Retail", zone.properties.commercial_share],
+    ["Institutions", zone.properties.institutional_share],
+    ["Industry", zone.properties.industrial_share],
+    ["Parks", zone.properties.recreation_share],
+    ["Mixed-use development", zone.properties.mixed_use_share],
   ] as [string, number][];
   return (
-    <section className="zone-detail" aria-label="Детали района">
-      <span className="eyebrow">Выбранный район</span>
+    <section className="zone-detail" aria-label="Zone details">
+      <span className="eyebrow">Selected zone</span>
       <h3>{zone.properties.name}</h3>
       <p className="muted">
-        {LABELS[zone.properties.area_based_label] || "Смешанный район"}
+        {landUseLabel(zone.properties.area_based_label)}
       </p>
       <div className="zone-numbers">
         <div>
           <strong>{frame?.stock[id] ?? "—"}</strong>
-          <span>доступно сейчас</span>
+          <span>available now</span>
         </div>
         <div>
           <strong>{frame?.targets[id] ?? "—"}</strong>
-          <span>целевой запас</span>
+          <span>target stock</span>
         </div>
       </div>
       <div className="small-heading">
-        <span>Запас в течение дня</span>
+        <span>Stock throughout the day</span>
         <span>07–22</span>
       </div>
       <svg
         viewBox="0 0 280 90"
         className="stock-chart"
-        aria-label="График запаса выбранного района"
+        aria-label="Stock chart for the selected zone"
       >
         <path d="M0 80H280M0 45H280M0 10H280" stroke="rgb(var(--c-ov) / 0.1)" />
         <path
@@ -507,15 +499,15 @@ function ZoneDetails({
       <div className="chart-key">
         <span>
           <i className="navy" />
-          Запас
+          Stock
         </span>
         <span>
           <i className="gold" />
-          Цель по прошлой неделе
+          Target based on the previous week
         </span>
       </div>
       <div className="small-heading">
-        <span>Типы территории</span>
+        <span>Land-use types</span>
         <span>2020</span>
       </div>
       <div className="share-bars">
@@ -565,7 +557,7 @@ function App() {
       setApplied({ ...values });
       setMinute(0);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка расчёта");
+      setError(e instanceof Error ? e.message : "Calculation failed");
     } finally {
       setBusy(false);
     }
@@ -579,7 +571,7 @@ function App() {
       setParameters(values);
       await run(values);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Не удалось загрузить данные");
+      setError(e instanceof Error ? e.message : "Could not load data");
     }
   }
   useEffect(() => {
@@ -631,7 +623,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <a className="brand" href="/" aria-label="Rebalance главная">
+        <a className="brand" href="/" aria-label="Rebalance home">
           <span className="brand-icon">
             <Route size={24} />
           </span>
@@ -642,34 +634,34 @@ function App() {
         </a>
         <div className="header-context">
           <span>Intro to AI</span>
-          <b>Исторические данные · июнь 2024</b>
+          <b>Historical data · June 2024</b>
         </div>
         <button className="quiet-button" onClick={() => setInfo(true)}>
           <CircleHelp size={17} />
-          <span>О данных и модели</span>
+          <span>Data and model</span>
         </button>
       </header>
       <main>
         <div className="page-heading">
           <div>
-            <p className="eyebrow">Эксперимент с перераспределением</p>
+            <p className="eyebrow">Redistribution experiment</p>
             <h1>
-              Диспетчерская самокатов
+              Scooter dispatch
             </h1>
-            <p>Миннеаполис · 87 районов · сравнение трёх стратегий</p>
+            <p>Minneapolis · 87 zones · three strategies compared</p>
           </div>
           <div className="experiment-tag">
             <Activity size={16} />
-            Результаты симуляции
+            Simulation results
           </div>
         </div>
         <div className="experiment-toolbar">
           <div className="date-control">
-            <label htmlFor="day">День эксперимента</label>
+            <label htmlFor="day">Experiment day</label>
             <div className="select-wrap">
               <select
                 id="day"
-                aria-label="День эксперимента"
+                aria-label="Experiment day"
                 value={parameters.date}
                 disabled={!bootstrap || busy}
                 onChange={(e) => update("date", e.target.value)}
@@ -686,13 +678,13 @@ function App() {
           <div className="training-note">
             <Check size={17} />
             <span>
-              Обучение: 3–9 июня
+              Training: June 3–9
               <br />
-              <b>Проверка: 10–16 июня</b>
+              <b>Evaluation: June 10–16</b>
             </span>
           </div>
           <div className="toolbar-right">
-            {dirty && <span className="dirty-note">Параметры изменены</span>}
+            {dirty && <span className="dirty-note">Parameters changed</span>}
             <button
               className="primary-button"
               disabled={!bootstrap || busy}
@@ -703,7 +695,7 @@ function App() {
               ) : (
                 <Play size={16} />
               )}
-              <span>{busy ? "Считаем стратегии…" : "Сравнить стратегии"}</span>
+              <span>{busy ? "Calculating strategies…" : "Compare strategies"}</span>
             </button>
           </div>
         </div>
@@ -715,15 +707,15 @@ function App() {
                 bootstrap ? void run(parameters) : void initialize()
               }
             >
-              Повторить
+              Retry
             </button>
           </div>
         )}
-        <section className="metrics-strip" aria-label="Итоговые показатели дня">
+        <section className="metrics-strip" aria-label="Day summary metrics">
           <div>
             <span>
               <Bike size={17} />
-              Выполнено поездок
+              Trips served
             </span>
             <strong>
               {result ? number(result.metrics.served) : "—"}
@@ -731,14 +723,14 @@ function App() {
             </strong>
             <p>
               {result
-                ? `${number(result.metrics.service_rate * 100)}% наблюдаемых запросов`
-                : "Загрузка реальных поездок"}
+                ? `${number(result.metrics.service_rate * 100)}% observed requests`
+                : "Loading observed trips"}
             </p>
           </div>
           <div>
             <span>
               <Activity size={17} />
-              Не хватило самоката
+              No scooter available
             </span>
             <strong>{result ? number(result.metrics.unserved) : "—"}</strong>
             <p
@@ -751,38 +743,38 @@ function App() {
               }
             >
               {result && baseline
-                ? `${number(baseline.unserved - result.metrics.unserved)} предотвращённых отказов`
-                : "Сравнение с исходным сценарием"}
+                ? `${number(baseline.unserved - result.metrics.unserved)} avoided refusals`
+                : "Comparison with baseline"}
             </p>
           </div>
           <div>
             <span>
               <Truck size={17} />
-              Перевезено самокатов
+              Scooters relocated
             </span>
             <strong>{result ? number(result.metrics.relocated) : "—"}</strong>
             <p>
-              Один сервисный фургон · {applied?.capacity ?? parameters.capacity}{" "}
-              мест
+              One service van · {applied?.capacity ?? parameters.capacity}{" "}
+              places
             </p>
           </div>
           <div>
             <span>
               <Route size={17} />
-              Пробег фургона
+              Van distance
             </span>
             <strong>
               {result ? number(result.metrics.distance_km) : "—"}
-              <small> км</small>
+              <small> km</small>
             </strong>
-            <p>По уличной сети города</p>
+            <p>Along the city street network</p>
           </div>
         </section>
         <div className="workspace">
           <section className="map-panel">
             <div className="map-panel-heading">
               <div>
-                <h2>Баланс по районам</h2>
+                <h2>Balance by zone</h2>
                 <span>{comparison?.date ?? "—"} · {clock(minute)} · America/Chicago</span>
               </div>
               <button
@@ -791,10 +783,10 @@ function App() {
                 aria-pressed={showLanduse}
               >
                 <Layers3 size={17} />
-                <span>Типы районов</span>
+                <span>Zone types</span>
               </button>
             </div>
-            <div className="method-tabs" aria-label="Стратегия на карте">
+            <div className="method-tabs" aria-label="Strategy shown on the map">
               {METHODS.map((id) => (
                 <button
                   key={id}
@@ -820,14 +812,14 @@ function App() {
             ) : (
               <div className="empty-map">
                 <LoaderCircle className="spin" />
-                <p>Подключаем карту Миннеаполиса</p>
+                <p>Loading the Minneapolis map</p>
               </div>
             )}
             <div className="timeline">
               <button
                 className="play-button"
                 aria-label={
-                  playing ? "Остановить воспроизведение" : "Воспроизвести день"
+                  playing ? "Pause playback" : "Play day"
                 }
                 disabled={!result}
                 onClick={() => {
@@ -848,7 +840,7 @@ function App() {
                 </div>
                 <input
                   type="range"
-                  aria-label="Время на карте"
+                  aria-label="Map time"
                   min="0"
                   max="900"
                   step="5"
@@ -872,13 +864,13 @@ function App() {
                 onClick={() => setTab("settings")}
               >
                 <SlidersHorizontal size={15} />
-                Эксперимент
+                Experiment
               </button>
               <button
                 className={tab === "zone" ? "active" : ""}
                 onClick={() => setTab("zone")}
               >
-                Район{selectedZone && <span>1</span>}
+                Zone{selectedZone && <span>1</span>}
               </button>
             </div>
             {tab === "zone" ? (
@@ -891,23 +883,23 @@ function App() {
               ) : (
                 <div className="choose-zone">
                   <Layers3 size={30} />
-                  <h3>Выберите район на карте</h3>
-                  <p>Покажем запас, целевое количество и типы территории.</p>
+                  <h3>Select a zone on the map</h3>
+                  <p>View stock, target quantity and land-use types.</p>
                 </div>
               )
             ) : (
               <div className="settings-panel">
                 <div className="section-title">
-                  <h3>Сервисный фургон</h3>
+                  <h3>Service van</h3>
                   <span>01</span>
                 </div>
                 <fieldset disabled={busy}>
                   <label className="field-label" htmlFor="capacity">
-                    Вместимость<span>{parameters.capacity} самокатов</span>
+                    Capacity<span>{parameters.capacity} scooters</span>
                   </label>
                   <input
                     id="capacity"
-                    aria-label="Вместимость фургона"
+                    aria-label="Capacity vans"
                     type="range"
                     min="1"
                     max="50"
@@ -915,11 +907,11 @@ function App() {
                     onChange={(e) => update("capacity", +e.target.value)}
                   />
                   <label className="field-label" htmlFor="speed">
-                    Средняя скорость<span>{parameters.speed_kmh} км/ч</span>
+                    Average speed<span>{parameters.speed_kmh} km/h</span>
                   </label>
                   <input
                     id="speed"
-                    aria-label="Средняя скорость фургона"
+                    aria-label="Average van speed"
                     type="range"
                     min="5"
                     max="40"
@@ -929,22 +921,22 @@ function App() {
                   <div className="fixed-assumption">
                     <Clock3 size={16} />
                     <span>
-                      Перепланирование каждые 30 мин.
+                      Replan every 30 min.
                       <br />
-                      Погрузка: 1 мин. + 15 сек. / самокат
+                      Loading: 1 min + 15 s / scooter
                     </span>
                   </div>
                   <div className="section-title separated">
-                    <h3>Начальная расстановка</h3>
+                    <h3>Initial distribution</h3>
                     <ArrowDownToLine size={16} />
                   </div>
                   <label className="field-label" htmlFor="fleet">
-                    Доля утреннего запаса
+                    Fraction of morning stock
                     <span>{Math.round(parameters.fleet_fraction * 100)}%</span>
                   </label>
                   <input
                     id="fleet"
-                    aria-label="Доля начального запаса"
+                    aria-label="Fraction of initial stock"
                     type="range"
                     min="10"
                     max="100"
@@ -954,19 +946,19 @@ function App() {
                     }
                   />
                   <p className="field-help">
-                    100% — наблюдаемый запас в 07:00. Меньшая доля задаёт
-                    стресс-сценарий при тех же поездках.
+                    100% is the observed stock at 07:00. A lower fraction creates a
+                    stress scenario with the same trips.
                   </p>
                   <div className="section-title separated">
-                    <h3>Поиск решения</h3>
+                    <h3>Solution search</h3>
                     <Activity size={16} />
                   </div>
                   <label className="field-label" htmlFor="iterations">
-                    Итераций annealing<span>{parameters.iterations}</span>
+                    Annealing iterations<span>{parameters.iterations}</span>
                   </label>
                   <input
                     id="iterations"
-                    aria-label="Итераций annealing"
+                    aria-label="Annealing iterations"
                     type="range"
                     min="20"
                     max="800"
@@ -993,12 +985,12 @@ function App() {
                         )
                       }
                     />
-                    <span>Воспроизводимый запуск</span>
+                    <span>Reproducible run</span>
                   </div>
                 </fieldset>
                 <div className="live-ledger">
                   <div>
-                    <span>В запасе сейчас</span>
+                    <span>In stock now</span>
                     <b>
                       {frame
                         ? number(frame.stock.reduce((a, b) => a + b, 0))
@@ -1006,27 +998,27 @@ function App() {
                     </b>
                   </div>
                   <div>
-                    <span>В клиентских поездках</span>
+                    <span>On customer trips</span>
                     <b>{frame ? number(frame.in_transit) : "—"}</b>
                   </div>
                   <div>
-                    <span>В фургоне</span>
+                    <span>In the van</span>
                     <b>{frame?.truck_load ?? "—"}</b>
                   </div>
                   <p>
                     <Check size={14} />
-                    Количество самокатов проверяется на каждом шаге
+                    Scooter count is checked at every step
                   </p>
                 </div>
               </div>
             )}
           </aside>
         </div>
-        <section className="comparison-panel" aria-label="Сравнение стратегий">
+        <section className="comparison-panel" aria-label="Strategy comparison">
           <div className="comparison-heading">
             <div>
-              <p className="eyebrow">Одинаковые входные данные</p>
-              <h2>Что изменило перераспределение</h2>
+              <p className="eyebrow">Identical inputs</p>
+              <h2>Effect of redistribution</h2>
             </div>
             <span>{comparison?.date ?? "—"} · 07:00–22:00</span>
           </div>
@@ -1034,13 +1026,13 @@ function App() {
             <table>
               <thead>
                 <tr>
-                  <th>Стратегия</th>
-                  <th>Выполнено</th>
-                  <th>Отказы</th>
-                  <th>Доля обслуживания</th>
-                  <th>Перевезено</th>
-                  <th>Пробег</th>
-                  <th>Расчёт</th>
+                  <th>Strategy</th>
+                  <th>Served</th>
+                  <th>Refusals</th>
+                  <th>Service rate</th>
+                  <th>Relocated</th>
+                  <th>Distance</th>
+                  <th>Compute time</th>
                 </tr>
               </thead>
               <tbody>
@@ -1078,10 +1070,10 @@ function App() {
                       </td>
                       <td>{metrics ? number(metrics.relocated) : "—"}</td>
                       <td>
-                        {metrics ? `${number(metrics.distance_km)} км` : "—"}
+                        {metrics ? `${number(metrics.distance_km)} km` : "—"}
                       </td>
                       <td>
-                        {metrics ? `${number(metrics.runtime_ms)} мс` : "—"}
+                        {metrics ? `${number(metrics.runtime_ms)} ms` : "—"}
                       </td>
                     </tr>
                   );
@@ -1090,13 +1082,13 @@ function App() {
             </table>
           </div>
           <p className="comparison-footnote">
-            Сравниваем воспроизведение наблюдаемых поездок. Фактический скрытый
-            спрос, зарядка и ограничения поворотов в эту модель не входят.
+            The comparison replays observed trips. Actual latent
+            demand, charging and turn restrictions are outside this model.
           </p>
         </section>
         <footer>
           <span>Rebalance lab · Introduction to AI 2026</span>
-          <button onClick={() => setInfo(true)}>Источники и допущения</button>
+          <button onClick={() => setInfo(true)}>Sources and assumptions</button>
         </footer>
       </main>
       {info && (
@@ -1111,49 +1103,49 @@ function App() {
             <button
               className="close-modal"
               autoFocus
-              aria-label="Закрыть сведения о данных"
+              aria-label="Close data information"
               onClick={() => setInfo(false)}
             >
               <X size={20} />
             </button>
-            <p className="eyebrow">Источники и методология</p>
-            <h2 id="modal-title">Где наблюдения, а где модель</h2>
+            <p className="eyebrow">Sources and methodology</p>
+            <h2 id="modal-title">Observations and model assumptions</h2>
             <p>
-              Реальные поездки и утренние снимки доступности Миннеаполиса за
-              3–16 июня 2024 года. Обучение и проверка разделены по времени.
+              Observed trips and morning availability snapshots from Minneapolis for
+              June 3–16, 2024. Training and evaluation are separated in time.
             </p>
             <dl>
-              <dt>Наблюдения</dt>
+              <dt>Observations</dt>
               <dd>
-                Начальный запас в 07:00, начало и длительность поездок, районы
-                отправления и прибытия. Источник: City of Minneapolis, CC0.
+                Initial stock at 07:00, trip start times and durations, origin
+                and destination zones. Source: City of Minneapolis, CC0.
               </dd>
-              <dt>Прогноз</dt>
+              <dt>Forecast</dt>
               <dd>
-                Средние часовые потоки за 3–9 июня отдельно для будней и
-                выходных. Целевой запас покрывает ожидаемый двухчасовой
-                дисбаланс с резервом.
+                Mean hourly flows for June 3–9, separately for weekdays and
+                weekends. Target stock covers the expected two-hour
+                imbalance with a reserve.
               </dd>
-              <dt>Фургон и алгоритмы</dt>
+              <dt>Van and algorithms</dt>
               <dd>
-                Один фургон, моделируемая средняя скорость и время обслуживания.
-                Greedy выбирает доступные переносы; simulated annealing улучшает
-                порядок допустимых пар по прогнозному дефициту и пробегу.
-                Будущие проверочные поездки планировщику недоступны.
+                One van with modeled average speed and service time.
+                Greedy selects feasible transfers; simulated annealing improves
+                the order of feasible pairs based on forecast shortfall and distance.
+                The planner has no access to future evaluation trips.
               </dd>
-              <dt>Границы модели</dt>
+              <dt>Model limitations</dt>
               <dd>
-                Непривязанные и trail-концы отражены как граничные потоки.
-                Внешние прибытия воспроизводятся как наблюдаемые. Скрытый спрос
-                и батарея неизвестны. Результаты описывают симуляцию, а не
-                эффект реального внедрения.
+                Unmatched and trail endpoints are represented as boundary flows.
+                External arrivals are replayed as observed. Latent demand
+                and battery state are unknown. Results describe a simulation,
+                not the impact of a real deployment.
               </dd>
-              <dt>Карта</dt>
+              <dt>Map</dt>
               <dd>
-                Текущая геометрия улиц и районов. Признаки землепользования —
-                2020 год, Metropolitan Council. Версии отличаются от периода
-                поездок. Маршруты учитывают B/F/T направления; ограничения
-                поворотов и трафик отсутствуют.
+                Current street and zone geometry. Land-use features are from
+                2020, Metropolitan Council. Their dates differ from the trip
+                period. Routes respect B/F/T directions; turn restrictions
+                and traffic are not modeled.
               </dd>
             </dl>
             <a
@@ -1161,10 +1153,10 @@ function App() {
               target="_blank"
               rel="noreferrer"
             >
-              Открытые данные города
+              City open data
             </a>
             <button className="primary-button" onClick={() => setInfo(false)}>
-              Понятно
+              Got it
             </button>
           </section>
         </div>

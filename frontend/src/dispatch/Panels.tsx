@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { Ban, Battery, Check, LoaderCircle, RotateCcw, Trash2, Truck, X } from "lucide-react";
+import { landUseLabel } from "../presentation";
 import {
   DEFAULT_CLOSURE_MINUTES,
   MAX_CLOSURES,
@@ -33,13 +34,13 @@ import type {
 } from "./types";
 
 export const NAMES: Record<Method, string> = {
-  none: "Без перераспределения",
+  none: "No redistribution",
   greedy: "Greedy",
   sa: "Simulated annealing",
 };
 export const fmt = (n: number | undefined | null, digits = 1) =>
-  n == null || Number.isNaN(n) ? "—" : new Intl.NumberFormat("ru-RU", { maximumFractionDigits: digits }).format(n);
-const ACTIONS: Record<string, string> = { pickup: "Забрать", dropoff: "Выгрузить", collect: "Собрать", deliver: "Выгрузить", depot: "В депо", return: "Вернуться в депо" };
+  n == null || Number.isNaN(n) ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(n);
+const ACTIONS: Record<string, string> = { pickup: "Pick up", dropoff: "Drop off", collect: "Collect", deliver: "Drop off", depot: "To depot", return: "Return to depot", reposition: "Drive to pickup", relocate: "Relocate", deploy: "Deploy from depot" };
 const actionLabel = (a: string) => ACTIONS[a] ?? a;
 
 /* ---------- Параметры эксперимента ---------- */
@@ -87,8 +88,8 @@ export function Controls(p: {
   return (
     <div className="settings-panel dv-controls">
       <fieldset disabled={p.busy}>
-        <legend className="section-title"><h3>Режим</h3></legend>
-        <div className="dv-segment" role="group" aria-label="Режим эксперимента">
+        <legend className="section-title"><h3>Mode</h3></legend>
+        <div className="dv-segment" role="group" aria-label="Experiment mode">
           {(["task", "operations"] as const).map((m) => (
             <button
               key={m}
@@ -97,19 +98,19 @@ export function Controls(p: {
               className={req.mode === m ? "active" : ""}
               onClick={() => p.setReq({ ...req, mode: m, days: m === "task" ? 1 : req.days, battery: m === "task" ? false : req.battery })}
             >
-              {m === "task" ? "Задача на слот" : "Операции"}
+              {m === "task" ? "Redistribution task" : "Operations"}
             </button>
           ))}
         </div>
         <p className="field-help dv-help">
           {operations
-            ? "Непрерывная работа 1–3 будних дня с 07:00; состояние парка не сбрасывается между сутками."
-            : "Независимое перераспределение до следующего слота; поездки клиентов и батареи отключены."}
+            ? "Continuous operations for 1–3 weekdays from 07:00; fleet state carries over between days."
+            : "Independent redistribution before the next time slot; customer trips and batteries are disabled."}
         </p>
 
         <div className="dv-pair">
           <div>
-            <label className="field-label" htmlFor="dv-date">Дата начала</label>
+            <label className="field-label" htmlFor="dv-date">Start date</label>
             <select
               id="dv-date"
               className="dv-select"
@@ -123,7 +124,7 @@ export function Controls(p: {
           </div>
           {operations ? (
             <div>
-              <label className="field-label" htmlFor="dv-days">Суток подряд</label>
+              <label className="field-label" htmlFor="dv-days">Consecutive days</label>
               <select id="dv-days" className="dv-select" value={req.days} onChange={(e) => set("days", +e.target.value)}>
                 {Array.from({ length: daysAllowed }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>{d}</option>
@@ -132,7 +133,7 @@ export function Controls(p: {
             </div>
           ) : (
             <div>
-              <label className="field-label" htmlFor="dv-period">Слот</label>
+              <label className="field-label" htmlFor="dv-period">Time slot</label>
               <select id="dv-period" className="dv-select" value={req.period} onChange={(e) => set("period", e.target.value as Period)}>
                 {(Object.keys(PERIOD_LABEL) as Period[]).map((k) => (
                   <option key={k} value={k}>{PERIOD_LABEL[k]}</option>
@@ -143,62 +144,62 @@ export function Controls(p: {
         </div>
         {operations && daysAllowed < 3 && (
           <p className="field-help dv-help">
-            От {dateLabel(req.date)} доступно не более {daysAllowed} {daysAllowed === 1 ? "суток" : "суток"}: период не выходит за пятницу.
+            From {dateLabel(req.date)}, up to {daysAllowed} {daysAllowed === 1 ? "day is" : "days are"} available: the period cannot extend beyond Friday.
           </p>
         )}
 
-        <div className="section-title separated"><h3>Парк и фургоны</h3><Truck size={16} aria-hidden="true" /></div>
-        <Range id="dv-fleet" label="Самокатов в парке" min={150} max={200} value={req.fleet_size} onChange={(v) => set("fleet_size", v)} />
+        <div className="section-title separated"><h3>Fleet and vans</h3><Truck size={16} aria-hidden="true" /></div>
+        <Range id="dv-fleet" label="Scooters in fleet" min={150} max={200} value={req.fleet_size} onChange={(v) => set("fleet_size", v)} />
         <div className="dv-pair">
           <div>
-            <label className="field-label" htmlFor="dv-vans">Фургонов</label>
+            <label className="field-label" htmlFor="dv-vans">Vans</label>
             <select id="dv-vans" className="dv-select" value={req.vehicles} onChange={(e) => set("vehicles", +e.target.value)}>
               {[2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>{n}{n === 3 ? " (базовый)" : ""}</option>
+                <option key={n} value={n}>{n}{n === 3 ? " (default)" : ""}</option>
               ))}
             </select>
           </div>
           <div>
-            <span className="field-label">Вместимость</span>
-            <div className="fixed-assumption dv-fixed">10 самокатов (фиксировано)</div>
+            <span className="field-label">Capacity</span>
+            <div className="fixed-assumption dv-fixed">10 scooters (fixed)</div>
           </div>
         </div>
-        <Range id="dv-speed" label="Скорость фургона" unit="км/ч" min={5} max={40} value={req.speed_kmh} onChange={(v) => set("speed_kmh", v)} />
+        <Range id="dv-speed" label="Van speed" unit="km/h" min={5} max={40} value={req.speed_kmh} onChange={(v) => set("speed_kmh", v)} />
 
         <label className="dv-check">
           <input type="checkbox" checked={effectiveReturn(req)} onChange={(e) => set("return_to_depot", e.target.checked)} />
-          Предпочитать возврат в депо
+          Prefer returning to depot
         </label>
-        <Range id="dv-return" label="Вес возврата в депо" unit="×" min={0} max={3} step={0.1} value={req.return_weight} onChange={(v) => set("return_weight", v)} />
-        <p className="field-help dv-help">Вес ≤ 1: возврат не выгоднее остановки, и фургон может предпочесть остаться на месте; чтобы возврат влиял на маршрут, нужен вес больше 1. Значение общее для обоих режимов и не сбрасывается при смене режима.</p>
-        <p className="field-help dv-help">Мягкая цель: возврат не обязателен, учитываем затраты и оставшееся время. {req.return_to_depot == null ? `Сейчас — умолчание API для режима «${operations ? "Операции" : "Задача на слот"}»: ${operations ? "включено" : "выключено"}.` : "Значение выбрано вручную и сохраняется при смене режима."}</p>
+        <Range id="dv-return" label="Depot return weight" unit="×" min={0} max={3} step={0.1} value={req.return_weight} onChange={(v) => set("return_weight", v)} />
+        <p className="field-help dv-help">Weight ≤ 1: returning is no better than stopping, so a van may stay where it is. A weight above 1 is needed for returning to affect the route. This value applies to both modes and is retained when switching modes.</p>
+        <p className="field-help dv-help">Soft objective: returning is optional; costs and remaining time are considered. {req.return_to_depot == null ? `Currently using the API default for mode «${operations ? "Operations" : "Redistribution task"}»: ${operations ? "enabled" : "disabled"}.` : "Manually selected value; retained when switching modes."}</p>
 
         {operations && (
           <>
-            <div className="section-title separated"><h3>Батареи и экономика</h3><Battery size={16} aria-hidden="true" /></div>
+            <div className="section-title separated"><h3>Batteries and economics</h3><Battery size={16} aria-hidden="true" /></div>
             <label className="dv-check">
               <input type="checkbox" checked={req.battery} onChange={(e) => set("battery", e.target.checked)} />
-              Учитывать батареи и депо
+              Enable batteries and depot
             </label>
             {req.battery && (
               <>
-                <Range id="dv-places" label="Зарядных мест в депо" min={1} max={40} value={req.charging_places} onChange={(v) => set("charging_places", v)} />
-                <Range id="dv-charge" label="Полная зарядка 0→100%" unit="мин" min={60} max={480} step={30} value={req.charge_minutes} onChange={(v) => set("charge_minutes", v)} />
+                <Range id="dv-places" label="Depot charging places" min={1} max={40} value={req.charging_places} onChange={(v) => set("charging_places", v)} />
+                <Range id="dv-charge" label="Full charge 0→100%" unit="min" min={60} max={480} step={30} value={req.charge_minutes} onChange={(v) => set("charge_minutes", v)} />
               </>
             )}
-            <Range id="dv-cost" label="Множитель стоимости фургона" unit="×" min={1} max={3} step={0.1} value={req.van_cost_multiplier} onChange={(v) => set("van_cost_multiplier", v)} />
-            <Range id="dv-penalty" label="Штраф за необслуженную заявку" unit="мод. ед." min={0} max={1000} step={10} value={req.refusal_penalty} onChange={(v) => set("refusal_penalty", v)} />
-            <p className="field-help dv-help">Одинаково за отсутствие самоката и нехватку заряда; одна заявка штрафуется один раз. Больше штраф — важнее обслуживание относительно затрат на перевозку. При 0 остаётся цель прибыли.</p>
+            <Range id="dv-cost" label="Van cost multiplier" unit="×" min={1} max={3} step={0.1} value={req.van_cost_multiplier} onChange={(v) => set("van_cost_multiplier", v)} />
+            <Range id="dv-penalty" label="Penalty per unserved request" unit="model units" min={0} max={1000} step={10} value={req.refusal_penalty} onChange={(v) => set("refusal_penalty", v)} />
+            <p className="field-help dv-help">The same penalty applies to unavailable scooters and insufficient charge; each request is penalized once. A higher penalty prioritizes service over transport costs. At 0, the objective is profit.</p>
           </>
         )}
 
-        <div className="section-title separated"><h3>Поиск решения</h3></div>
-        <Range id="dv-iter" label="Итераций annealing" min={20} max={800} step={20} value={req.iterations} onChange={(v) => set("iterations", v)} />
+        <div className="section-title separated"><h3>Solution search</h3></div>
+        <Range id="dv-iter" label="Annealing iterations" min={20} max={800} step={20} value={req.iterations} onChange={(v) => set("iterations", v)} />
         <div className="dv-pair">
-          <NumberField id="dv-seed" label="Seed алгоритма" min={0} max={2147483647} value={req.seed} onChange={(v) => set("seed", v)} />
-          <NumberField id="dv-envseed" label="Seed среды" min={0} max={2147483647} value={req.environment_seed} onChange={(v) => set("environment_seed", v)} />
+          <NumberField id="dv-seed" label="Algorithm seed" min={0} max={2147483647} value={req.seed} onChange={(v) => set("seed", v)} />
+          <NumberField id="dv-envseed" label="Environment seed" min={0} max={2147483647} value={req.environment_seed} onChange={(v) => set("environment_seed", v)} />
         </div>
-        <p className="field-help dv-help">Один seed среды — одинаковые условия для всех трёх стратегий.</p>
+        <p className="field-help dv-help">One environment seed gives all three strategies identical conditions.</p>
       </fieldset>
     </div>
   );
@@ -212,24 +213,24 @@ export function MetricsStrip(p: { mode: "task" | "operations"; m?: DMetrics; bas
   const cards =
     p.mode === "task"
       ? [
-          { t: "Задача", v: m ? (m.completed == null ? dash : m.completed ? "Завершена" : "Не завершена") : dash, s: m ? (m.completed == null ? "нет данных о завершении" : m.completed ? "все фургоны закончили работу" : "остался незавершённый дисбаланс") : "Запустите сравнение", warn: m && m.completed === false },
-          { t: "Makespan", v: m ? (m.makespan_minutes == null ? "нет" : fmt(m.makespan_minutes, 0)) : dash, u: m?.makespan_minutes == null ? "" : "мин", s: m?.makespan_minutes == null && m ? "нет makespan: задача не завершена" : "время, когда последний фургон закончил работу", warn: m && m.makespan_minutes == null },
-          { t: "Остаток дисбаланса", v: fmt(m?.remaining_imbalance, 0), u: "сам.", s: p.baseline && m ? `без перераспределения: ${fmt(p.baseline.remaining_imbalance, 0)}` : "ниже цели после задания" },
-          { t: "Суммарный пробег всех фургонов", v: fmt(m?.distance_km), u: "км", s: m ? `по фургонам — в маршрутных листах · перепланирований: ${fmt(m.replans, 0)}` : "" },
+          { t: "Task", v: m ? (m.completed == null ? dash : m.completed ? "Complete" : "Incomplete") : dash, s: m ? (m.completed == null ? "completion data unavailable" : m.completed ? "all vans have finished" : "unresolved imbalance remains") : "Run the comparison", warn: m && m.completed === false },
+          { t: "Makespan", v: m ? (m.makespan_minutes == null ? "no" : fmt(m.makespan_minutes, 0)) : dash, u: m?.makespan_minutes == null ? "" : "min", s: m?.makespan_minutes == null && m ? "no makespan: task incomplete" : "time when the last van finished", warn: m && m.makespan_minutes == null },
+          { t: "Remaining imbalance", v: fmt(m?.remaining_imbalance, 0), u: "scooters", s: p.baseline && m ? `without redistribution: ${fmt(p.baseline.remaining_imbalance, 0)}` : "shortfall after the task" },
+          { t: "Total distance of all vans", v: fmt(m?.distance_km), u: "km", s: m ? `per van in route sheets · replans: ${fmt(m.replans, 0)}` : "" },
         ]
       : [
-          { t: "Обслужено / запросов", v: fmt(m?.served, 0), u: `/ ${fmt(m?.requests, 0)}`, s: m ? `отказов: район пуст ${fmt(m.empty_blocked, 0)}${m.maintenance_blocked != null ? ` (из них ждут зарядки ${fmt(m.maintenance_blocked, 0)})` : ""} · по энергии ${fmt(energyRefusals(m), 0)}` : "" },
-          { t: "Операционная прибыль", v: fmt(m?.operating_profit, 0), u: "мод. ед.", s: m ? `выручка ${fmt(m.revenue, 0)} − фургоны ${fmt(m.van_cost, 0)} − зарядка ${fmt(m.charging_cost, 0)}` : "" },
-          { t: "Цель и штрафы", v: fmt(m?.objective, 0), u: "мод. ед.", s: m ? `штраф отказов ${fmt(m.service_penalty ?? m.energy_penalty, 0)} · возврат ${fmt(m.terminal_return_cost, 0)}` : "" },
+          { t: "Served / requests", v: fmt(m?.served, 0), u: `/ ${fmt(m?.requests, 0)}`, s: m ? `unserved: empty zone ${fmt(m.empty_blocked, 0)}${m.maintenance_blocked != null ? ` (of which awaiting charging ${fmt(m.maintenance_blocked, 0)})` : ""} · due to energy ${fmt(energyRefusals(m), 0)}` : "" },
+          { t: "Operating profit", v: fmt(m?.operating_profit, 0), u: "model units", s: m ? `revenue ${fmt(m.revenue, 0)} − vans ${fmt(m.van_cost, 0)} − charging ${fmt(m.charging_cost, 0)}` : "" },
+          { t: "Objective and penalties", v: fmt(m?.objective, 0), u: "model units", s: m ? `unserved-request penalty ${fmt(m.service_penalty ?? m.energy_penalty, 0)} · return ${fmt(m.terminal_return_cost, 0)}` : "" },
           {
-            t: "SOC и депо (сейчас)",
+            t: "SOC and depot (now)",
             v: frame?.mean_soc == null ? dash : `${fmt(frame.mean_soc * 100, 0)}%`,
-            u: "средний SOC",
-            s: frame?.depot ? `готово ${frame.depot.ready} · заряжается ${frame.depot.charging} · очередь ${frame.depot.queued}` : "батареи отключены или нет данных",
+            u: "mean SOC",
+            s: frame?.depot ? `ready ${frame.depot.ready} · charging ${frame.depot.charging} · queued ${frame.depot.queued}` : "batteries disabled or data unavailable",
           },
         ];
   return (
-    <section className={`metrics-strip dv-metrics ${p.stale ? "stale" : ""}`} aria-label="Итоговые показатели выбранной стратегии">
+    <section className={`metrics-strip dv-metrics ${p.stale ? "stale" : ""}`} aria-label="Summary metrics for the selected strategy">
       {cards.map((c) => (
         <div key={c.t} className={c.warn ? "warn" : ""}>
           <span>{c.t}</span>
@@ -249,34 +250,34 @@ export function MetricsStrip(p: { mode: "task" | "operations"; m?: DMetrics; bas
 export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m: Method) => void; stale: boolean }) {
   const ops = p.run.mode === "operations";
   return (
-    <section className={`comparison-panel dv-compare ${p.stale ? "stale" : ""}`} aria-label="Сравнение стратегий">
+    <section className={`comparison-panel dv-compare ${p.stale ? "stale" : ""}`} aria-label="Strategy comparison">
       <div className="comparison-heading">
         <div>
-          <p className="eyebrow">Одна среда, один seed, три стратегии</p>
-          <h2>Сравнение стратегий</h2>
+          <p className="eyebrow">One environment, one seed, three strategies</p>
+          <h2>Strategy comparison</h2>
         </div>
-        <span>{ops ? "Операции: модельные экономические единицы" : "Задача: makespan и остаток дисбаланса"}</span>
+        <span>{ops ? "Operations: modeled economic units" : "Task: makespan and remaining imbalance"}</span>
       </div>
       <div className="table-scroll">
         <table className="dtable">
           <thead>
             <tr>
-              <th>Стратегия</th>
-              <th>Makespan, мин</th>
-              <th>Остаток дисбаланса</th>
-              <th>Не обслужено</th>
-              <th>Суммарный пробег всех фургонов, км</th>
-              <th>Перепл.</th>
+              <th>Strategy</th>
+              <th>Makespan, min</th>
+              <th>Remaining imbalance</th>
+              <th>Unserved</th>
+              <th>Total distance of all vans, km</th>
+              <th>Replans</th>
               {ops && (
                 <>
-                  <th>Прибыль</th>
-                  <th>Отказы по энергии</th>
-                  <th>Штраф всех отказов</th>
-                  <th>Возврат</th>
-                  <th>Цель</th>
+                  <th>Profit</th>
+                  <th>Energy-related refusals</th>
+                  <th>Penalty for all unserved requests</th>
+                  <th>Return</th>
+                  <th>Target</th>
                 </>
               )}
-              <th>Расчёт, мс</th>
+              <th>Compute time, ms</th>
             </tr>
           </thead>
           <tbody>
@@ -290,7 +291,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
                       {NAMES[id]}
                     </button>
                   </th>
-                  <td>{m.makespan_minutes != null ? fmt(m.makespan_minutes, 0) : m.completed == null ? "—" : <span className="dv-bad">не завершено</span>}</td>
+                  <td>{m.makespan_minutes != null ? fmt(m.makespan_minutes, 0) : m.completed == null ? "—" : <span className="dv-bad">incomplete</span>}</td>
                   <td>{fmt(m.remaining_imbalance, 0)}</td>
                   <td>{fmt(m.unserved, 0)}</td>
                   <td>{fmt(m.distance_km)}</td>
@@ -312,7 +313,7 @@ export function Comparison(p: { run: DispatchRun; method: Method; setMethod: (m:
         </table>
       </div>
       <p className="comparison-footnote">
-        Результат эвристик не доказан как оптимальный. Время расчёта и качество решения меряются отдельно. Отказы по энергии = нехватка заряда + самокаты, уже собранные на зарядку, но ещё не заменённые; «район пуст» (физически нет самоката) считается отдельно. Экономика — синтетические единицы модели и не заменяет makespan обязательной задачи.
+        Heuristic results are not proven optimal. Runtime and solution quality are measured separately. Energy-related refusals = insufficient charge + scooters already collected for charging but not yet replaced; “empty zone” (no scooter physically available) is counted separately. Economics use synthetic model units and do not replace makespan for the required task.
       </p>
     </section>
   );
@@ -326,81 +327,81 @@ export function RouteSheets(p: { result: DResult; bootstrap: DispatchBootstrap; 
   const current = ids.includes(truck) ? truck : ids[0];
   const sheet = p.result.route_sheets.find((s) => s.truck_id === current);
   const moves = p.result.moves.filter((m) => m.truck_id === current).sort((a, b) => a.departure - b.departure);
-  const zone = (id: number | null) => (id == null ? "промежуточный узел" : (p.bootstrap.zones[id]?.properties.name ?? `Район ${id}`));
+  const zone = (id: number | null) => (id == null ? "intermediate node" : (p.bootstrap.zones[id]?.properties.name ?? `Zone ${id}`));
   const when = (minute: number) => {
     const t = localTime(p.startHour, minute);
-    return t.dayOffset ? `+${t.dayOffset} д. ${t.clock}` : t.clock;
+    return t.dayOffset ? `+${t.dayOffset} d. ${t.clock}` : t.clock;
   };
   if (!ids.length)
     return (
-      <section className="dv-card" aria-label="Маршрутные листы">
-        <h2>Маршрутные листы</h2>
-        <p className="dv-empty">В этой стратегии фургоны не выезжают: перераспределения нет.</p>
+      <section className="dv-card" aria-label="Route sheets">
+        <h2>Route sheets</h2>
+        <p className="dv-empty">Vans do not depart under this strategy: there is no redistribution.</p>
       </section>
     );
   return (
-    <section className="dv-card" aria-label="Маршрутные листы">
+    <section className="dv-card" aria-label="Route sheets">
       <div className="dv-card-head">
-        <h2>Маршрутные листы</h2>
-        <span>фактически выполненные остановки; не доказано, что порядок оптимален</span>
+        <h2>Route sheets</h2>
+        <span>stops actually completed; their order is not proven optimal</span>
       </div>
       {p.mode === 'operations' && p.method !== 'none' && p.result.moves.length === 0 && (
         <p className="dv-empty" role="status">
-          Планировщик не назначил поездок за этот период. В режиме «Операции» перевозки выбираются по ожидаемому обслуживанию,
-          всем клиентским отказам и затратам; при слабом спросе или дорогой работе простой возможен.
-          Это решение эвристики, а не доказательство оптимальности. Для задачи с обязательными целевыми запасами выберите «Задача на слот».
+          The planner assigned no trips during this period. In Operations mode, transfers are selected based on expected service,
+          all unserved customer requests and costs; vans may stay idle when demand is low or operations are expensive.
+          This is a heuristic decision, not proof of optimality. For a task with required target stocks, select “Redistribution task”.
         </p>
       )}
-      <div role="tablist" aria-label="Фургон" className="dv-tabs">
+      <div role="tablist" aria-label="Van" className="dv-tabs">
         {ids.map((id) => (
           <button key={id} role="tab" aria-selected={id === current} className={id === current ? "active" : ""} onClick={() => setTruck(id)}>
             <i style={{ background: TRUCK_COLORS[id % TRUCK_COLORS.length] }} />
-            Фургон {vanNo(id)}
+            Van {vanNo(id)}
           </button>
         ))}
       </div>
       {sheet ? (
         <dl className="dv-summary">
-          <div><dt>Пробег этого фургона</dt><dd>{fmt(sheet.distance_km)} км</dd></div>
-          <div><dt>Время работы</dt><dd>{fmt(sheet.vehicle_minutes, 0)} мин</dd></div>
-          <div><dt>Выгружено</dt><dd>{fmt(sheet.delivered, 0)}</dd></div>
-          <div><dt>Забрано</dt><dd>{fmt(sheet.collected, 0)}</dd></div>
-          <div><dt>Завершил</dt><dd>{sheet.finished_at == null ? "не завершил" : when(sheet.finished_at)}</dd></div>
+          <div><dt>This van’s distance</dt><dd>{fmt(sheet.distance_km)} km</dd></div>
+          <div><dt>Working time</dt><dd>{fmt(sheet.vehicle_minutes, 0)} min</dd></div>
+          <div><dt>Delivered</dt><dd>{fmt(sheet.delivered, 0)}</dd></div>
+          <div><dt>Collected</dt><dd>{fmt(sheet.collected, 0)}</dd></div>
+          <div><dt>Finished</dt><dd>{sheet.finished_at == null ? "incomplete" : when(sheet.finished_at)}</dd></div>
         </dl>
       ) : (
-        <p className="dv-empty">Для этого фургона нет маршрутного листа в ответе.</p>
+        <p className="dv-empty">The response contains no route sheet for this van.</p>
       )}
       <div className="table-scroll">
-        <table className="dtable" aria-label={`Остановки фургона ${vanNo(current)}`}>
-          <thead><tr><th>Время</th><th>Район</th><th>Операция</th><th>Кол-во</th></tr></thead>
+        <table className="dtable" aria-label={`Stops for van ${vanNo(current)}`}>
+          <thead><tr><th>Time</th><th>Zone</th><th>Operation</th><th>Quantity</th></tr></thead>
           <tbody>
             {(sheet?.stops ?? []).map((s, i) => (
               <tr key={i} className={s.minute > p.minute ? "future" : ""}>
                 <td>{when(s.minute)}</td><td>{zone(s.zone)}</td><td>{actionLabel(s.action)}</td><td>{s.quantity}</td>
               </tr>
             ))}
-            {!sheet?.stops.length && <tr><td colSpan={4}>Остановок нет</td></tr>}
+            {!sheet?.stops.length && <tr><td colSpan={4}>No stops</td></tr>}
           </tbody>
         </table>
       </div>
-      <h3 className="dv-sub">Назначения и путь по улицам</h3>
+      <h3 className="dv-sub">Assignments and street routes</h3>
       <div className="table-scroll">
-        <table className="dtable" aria-label={`Назначения фургона ${vanNo(current)}`}>
-          <thead><tr><th>Выезд → приезд</th><th>Откуда → куда</th><th>Действие</th><th>Км</th><th>Статус</th></tr></thead>
+        <table className="dtable" aria-label={`Assignments for van ${vanNo(current)}`}>
+          <thead><tr><th>Departure → arrival</th><th>Origin → destination</th><th>Action</th><th>km</th><th>Status</th></tr></thead>
           <tbody>
             {moves.map((m) => {
               const status = moveStatus(m, p.minute);
               return (
                 <tr key={String(m.id)} className={status === "future" ? "future" : ""}>
-                  <td>{when(m.departure)} → {m.arrival == null ? "не завершён" : when(m.arrival)}</td>
+                  <td>{when(m.departure)} → {m.arrival == null ? "incomplete" : when(m.arrival)}</td>
                   <td>{zone(m.origin)} → {zone(m.destination)}</td>
                   <td>{actionLabel(m.action)} · {m.quantity}</td>
                   <td>{fmt(m.distance_km)}</td>
-                  <td>{status === "done" ? "выполнено" : status === "active" ? (m.completed ? "в пути" : "в пути, не завершён") : "впереди"}</td>
+                  <td>{status === "done" ? "done" : status === "active" ? (m.completed ? "in transit" : "in transit, incomplete") : "upcoming"}</td>
                 </tr>
               );
             })}
-            {!moves.length && <tr><td colSpan={5}>Назначений нет</td></tr>}
+            {!moves.length && <tr><td colSpan={5}>No assignments</td></tr>}
           </tbody>
         </table>
       </div>
@@ -414,8 +415,8 @@ export function ZonePanel(p: { zone?: Zone; frame?: DFrame; isDepot: boolean }) 
   if (!p.zone)
     return (
       <div className="choose-zone">
-        <h3>Выберите район на карте</h3>
-        <p>Покажем запас, цель, самокаты с низким зарядом и роль района.</p>
+        <h3>Select a zone on the map</h3>
+        <p>View stock, target, low-charge scooters and the zone’s role.</p>
       </div>
     );
   const id = p.zone.properties.id;
@@ -424,13 +425,13 @@ export function ZonePanel(p: { zone?: Zone; frame?: DFrame; isDepot: boolean }) 
     <div className="zone-detail dv-zone">
       <h3>{p.zone.properties.name}</h3>
       <p className="muted">
-        Тип по землепользованию 2020 (эвристика): {p.zone.properties.area_based_label}
-        {p.isDepot && " · здесь расположено модельное депо (синтетическое, не реальное)"}
+        Type based on 2020 land use (heuristic): {landUseLabel(p.zone.properties.area_based_label)}
+        {p.isDepot && " · location of the modeled depot (synthetic, not real)"}
       </p>
       <dl className="dv-summary">
-        <div><dt>Запас</dt><dd>{fmt(f?.stock[id], 0)}</dd></div>
-        <div><dt>Цель</dt><dd>{fmt(f?.targets[id], 0)}</dd></div>
-        <div><dt>Низкий заряд</dt><dd>{f?.low_battery ? fmt(f.low_battery[id], 0) : "нет данных"}</dd></div>
+        <div><dt>Stock</dt><dd>{fmt(f?.stock[id], 0)}</dd></div>
+        <div><dt>Target</dt><dd>{fmt(f?.targets[id], 0)}</dd></div>
+        <div><dt>Low charge</dt><dd>{f?.low_battery ? fmt(f.low_battery[id], 0) : "no data"}</dd></div>
       </dl>
     </div>
   );
@@ -463,59 +464,59 @@ export function ClosurePanel(p: {
   const trucks = [...new Set(p.candidates.map((c) => c.truck_id))].sort((a, b) => a - b);
   const { shown, total } = filterCandidates(p.candidates, query, trucks.includes(truck as number) ? truck : null);
   return (
-    <section className="dv-card dv-closures" aria-label="Перекрытие дорог">
+    <section className="dv-card dv-closures" aria-label="Road closures">
       <div className="dv-card-head">
-        <h2><Ban size={16} aria-hidden="true" /> Перекрытие дорог</h2>
-        <span>{p.closures.length} из {MAX_CLOSURES}</span>
+        <h2><Ban size={16} aria-hidden="true" /> Road closures</h2>
+        <span>{p.closures.length} of {MAX_CLOSURES}</span>
       </div>
       <p className="field-help dv-help">
-        Событие добавляется на текущую минуту ({p.minuteLabel}) и пересчитывается тем же seed: прошлое остаётся, меняется будущее. Это перерасчёт на сервере по запросу, а не поток событий в реальном времени.
+        The event is added at the current minute ({p.minuteLabel}) and recalculated with the same seed: the past is preserved and the future changes. This is an on-demand server recalculation, not a real-time event stream.
       </p>
-      <label className="field-label" htmlFor={selectId}>Дорога на пути фургонов<span>{new Set(p.candidates.map((c) => c.road_id)).size} дорог впереди</span></label>
+      <label className="field-label" htmlFor={selectId}>Road on van routes<span>{new Set(p.candidates.map((c) => c.road_id)).size} roads ahead</span></label>
       <div className="dv-pair">
-        <input id={selectId} type="search" className="dv-select" placeholder="ID дороги" value={query} disabled={p.busy || !p.candidates.length} onChange={(e) => setQuery(e.target.value)} />
-        <select className="dv-select" aria-label="Фильтр по фургону" value={truck ?? ""} disabled={p.busy || !p.candidates.length} onChange={(e) => setTruck(e.target.value === "" ? null : +e.target.value)}>
-          <option value="">Все фургоны</option>
-          {trucks.map((id) => <option key={id} value={id}>Фургон {vanNo(id)}</option>)}
+        <input id={selectId} type="search" className="dv-select" placeholder="Road ID" value={query} disabled={p.busy || !p.candidates.length} onChange={(e) => setQuery(e.target.value)} />
+        <select className="dv-select" aria-label="Filter by van" value={truck ?? ""} disabled={p.busy || !p.candidates.length} onChange={(e) => setTruck(e.target.value === "" ? null : +e.target.value)}>
+          <option value="">All vans</option>
+          {trucks.map((id) => <option key={id} value={id}>Van {vanNo(id)}</option>)}
         </select>
       </div>
-      {p.picked && <p className="field-help dv-help">Выбрана: <b>{p.picked}</b>{!p.candidates.some((c) => c.road_id === p.picked) && " (с карты)"} <button type="button" className="quiet-button" onClick={() => p.setPicked(null)}>Снять</button></p>}
+      {p.picked && <p className="field-help dv-help">Selected: <b>{p.picked}</b>{!p.candidates.some((c) => c.road_id === p.picked) && " (from map)"} <button type="button" className="quiet-button" onClick={() => p.setPicked(null)}>Clear</button></p>}
       {p.candidates.length ? (
-        <ul className="dv-roads" aria-label="Предстоящие дороги фургонов">
+        <ul className="dv-roads" aria-label="Upcoming roads on van routes">
           {shown.map((c) => (
             <li key={candidateKey(c)}>
               <button type="button" aria-pressed={p.picked === c.road_id} className={p.picked === c.road_id ? "active" : ""} disabled={p.busy} onClick={() => p.setPicked(c.road_id)}>
-                Фургон {vanNo(c.truck_id)} · {c.road_id}{c.kind === "current" ? " · проезжает сейчас" : ""}
+                Van {vanNo(c.truck_id)} · {c.road_id}{c.kind === "current" ? " · currently traversing" : ""}
               </button>
             </li>
           ))}
-          {!shown.length && <li className="muted">Ничего не найдено — измените поиск или фильтр.</li>}
+          {!shown.length && <li className="muted">No matches — change the search or filter.</li>}
         </ul>
       ) : (
-        <p className="field-help dv-help">Нет предстоящих дорог. Выберите сегмент маршрута на карте.</p>
+        <p className="field-help dv-help">No upcoming roads. Select a route segment on the map.</p>
       )}
       {p.candidates.some((c) => c.kind === "current") && (
-        <p className="field-help dv-help">«Проезжает сейчас» — ребро, на котором фургон уже находится: он может закончить его после закрытия, а перепланирование начнётся в следующем узле. Закрытие такого ребра не обязательно меняет маршрут.</p>
+        <p className="field-help dv-help">“Currently traversing” means the edge the van is already on: it may finish traversing it after closure, then replan at the next node. Closing such an edge does not necessarily change the route.</p>
       )}
-      {total > shown.length && <p className="field-help dv-help" role="status">Показано {shown.length} из {total}: уточните поиск, чтобы увидеть остальные (до {CANDIDATE_LIMIT} за раз).</p>}
-      <label className="field-label" htmlFor="dv-dur">Длительность<span>{p.duration} мин</span></label>
+      {total > shown.length && <p className="field-help dv-help" role="status">Showing {shown.length} of {total}: refine the search to see the rest (up to {CANDIDATE_LIMIT} at a time).</p>}
+      <label className="field-label" htmlFor="dv-dur">Duration<span>{p.duration} min</span></label>
       <input id="dv-dur" type="range" min={5} max={240} step={5} value={p.duration} onChange={(e) => p.setDuration(+e.target.value)} />
       <button type="button" className="primary-button dv-wide" disabled={!p.picked || full || p.busy || p.atHorizon} onClick={p.onAdd}>
         {p.recomputing ? <LoaderCircle size={16} className="spin" /> : <Ban size={16} />}
-        {p.recomputing ? "Пересчитываем…" : "Закрыть дорогу сейчас"}
+        {p.recomputing ? "Recalculating…" : "Close road now"}
       </button>
-      {full && <p className="dv-bad dv-help">Достигнут лимит: 10 событий.</p>}
-      {p.atHorizon && <p className="dv-bad dv-help" role="status">Конец горизонта опыта: перекрытие на этой минуте добавить нельзя. Сдвиньте таймлайн раньше.</p>}
-      <div aria-live="polite" className="dv-status">{p.recomputing ? "Идёт детерминированный пересчёт; таймлайн остаётся на той же минуте." : ""}</div>
+      {full && <p className="dv-bad dv-help">Limit reached: 10 events.</p>}
+      {p.atHorizon && <p className="dv-bad dv-help" role="status">End of experiment horizon: a closure cannot be added at this minute. Move the timeline back.</p>}
+      <div aria-live="polite" className="dv-status">{p.recomputing ? "Deterministic recalculation in progress; the timeline stays at the same minute." : ""}</div>
       {p.closures.length > 0 && (
-        <ul className="dv-list" aria-label="Активные перекрытия">
+        <ul className="dv-list" aria-label="Closure events">
           {p.closures.map((c, i) => (
             <li key={`${c.road_id}-${c.minute}-${i}`}>
               <span>
-                <b>{c.road_id}</b> · с {fmt(c.minute, 0)}-й мин на {c.duration} мин{" "}
-                <em>{p.currentMinute < c.minute ? "ещё не наступило" : p.currentMinute < c.minute + c.duration ? "закрыта" : "открыта"}</em>
+                <b>{c.road_id}</b> · from {fmt(c.minute, 0)} min for {c.duration} min{" "}
+                <em>{p.currentMinute < c.minute ? "upcoming" : p.currentMinute < c.minute + c.duration ? "closed" : "open"}</em>
               </span>
-              <button type="button" aria-label={`Убрать перекрытие ${c.road_id}`} disabled={p.busy} onClick={() => p.onRemove(i)}>
+              <button type="button" aria-label={`Remove closure ${c.road_id}`} disabled={p.busy} onClick={() => p.onRemove(i)}>
                 <Trash2 size={14} />
               </button>
             </li>
@@ -524,18 +525,18 @@ export function ClosurePanel(p: {
       )}
       {p.closures.length > 0 && (
         <button type="button" className="quiet-button dv-reset" disabled={p.busy} onClick={p.onReset}>
-          <RotateCcw size={14} /> Сбросить события
+          <RotateCcw size={14} /> Reset events
         </button>
       )}
-      <h3 className="dv-sub">Журнал событий</h3>
-      <ol className="dv-log" aria-label="Журнал событий">
+      <h3 className="dv-sub">Event log</h3>
+      <ol className="dv-log" aria-label="Event log">
         {p.events.map((e, i) => (
           <li key={i} className={`${e.kind} ${e.minute > p.currentMinute ? "future" : ""}`}>
-            <time>{fmt(e.minute, 0)} мин</time>
+            <time>{fmt(e.minute, 0)} min</time>
             <span>{humanizeEventText(e.text, e.truck_id)}</span>
           </li>
         ))}
-        {!p.events.length && <li className="muted">Событий пока нет.</li>}
+        {!p.events.length && <li className="muted">No events yet.</li>}
       </ol>
     </section>
   );
@@ -550,20 +551,20 @@ export function AssumptionsModal({ onClose, config }: { onClose: () => void; con
     return () => window.removeEventListener("keydown", on);
   }, [onClose]);
   const rows: [string, string][] = [
-    ["Масштаб", "Парк (150–200, по умолчанию 175) и спрос масштабированы с реальных наблюдений Миннеаполиса за 2024 год; это не трек реальных самокатов и не данные оператора."],
-    ["Улицы и районы", "Текущая геометрия улиц и 87 районов, а не архив 2024 года. Землепользование — 2020 год."],
-    ["Трафик, депо, энергия, цены", "Смоделированы. Индикатор трафика на экране зависит только от местного часа (America/Chicago) и синтетический. Депо одно и модельное, не реальное."],
-    ["Батарея", "Начальный SOC случайный, один раз при старте (seed среды). Полная зарядка в депо выпускает самокат с SOC 100%. Номинал 50 км со сниженным здоровьем. Между сутками состояние не сбрасывается."],
-    ["Экономика", "Выручка 1 + 0,2 за минуту поездки. Фургон 2 за км + 0,1 за минуту работы, умноженные на множитель (по умолчанию 1,5). Штраф за любую необслуженную заявку настраивается от 0 до 1000, по умолчанию 100: пустой район и нехватка заряда равнозначны, один отказ считается один раз. Мягкий вес возврата в депо задаётся параметром. Всё в модельных единицах."],
-    ["Перекрытия", "Событие применяется на текущей минуте; планировщик не знает о нём заранее. Это детерминированный перерасчёт на сервере, а не push в реальном времени. Ребро, которое фургон уже проезжает, он заканчивает; перепланирование происходит в следующем узле."],
-    ["Оптимальность", "Greedy и simulated annealing — эвристики. Найденные маршруты не доказаны оптимальными."],
+    ["Scale", "The fleet (150–200, default 175) and demand are scaled from real Minneapolis observations from 2024; these are not actual scooter tracks or operator data."],
+    ["Streets and zones", "Current geometry of streets and 87 zones, not a 2024 archive. Land use is from 2020."],
+    ["Traffic, depot, energy, prices", "Modeled. The traffic indicator is synthetic and depends only on local time (America/Chicago). There is one modeled depot, not a real depot."],
+    ["Battery", "Initial SOC is randomized once at startup (environment seed). A full depot charge releases a scooter at 100% SOC. Nominal range is 50 km with reduced battery health. State carries over between days."],
+    ["Economics", "Revenue is 1 + 0.2 per trip minute. Van cost is 2 per km + 0.1 per working minute, multiplied by the cost multiplier (default 1.5). The penalty for any unserved request is configurable from 0 to 1000, default 100: an empty zone and insufficient charge are treated equally, and each refusal is counted once. Soft depot return weight is configurable. All values are in model units."],
+    ["Closures", "The event takes effect at the current minute; the planner has no advance knowledge of it. This is a deterministic server recalculation, not a real-time push. A van finishes traversing its current edge, then replans at the next node."],
+    ["Optimality", "Greedy and simulated annealing are heuristics. The routes found are not proven optimal."],
   ];
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <section className="data-modal" role="dialog" aria-modal="true" aria-labelledby="dv-modal-title" onClick={(e) => e.stopPropagation()}>
-        <button className="close-modal" autoFocus aria-label="Закрыть" onClick={onClose}><X size={20} /></button>
-        <p className="eyebrow">Допущения модели</p>
-        <h2 id="dv-modal-title">Что здесь наблюдение, а что модель</h2>
+        <button className="close-modal" autoFocus aria-label="Close" onClick={onClose}><X size={20} /></button>
+        <p className="eyebrow">Model assumptions</p>
+        <h2 id="dv-modal-title">Observations and model assumptions</h2>
         <dl>
           {rows.map(([k, v]) => (
             <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
@@ -571,11 +572,11 @@ export function AssumptionsModal({ onClose, config }: { onClose: () => void; con
         </dl>
         {config && (
           <details className="dv-config">
-            <summary>Конфигурация, присланная сервером</summary>
+            <summary>Configuration returned by the server</summary>
             <pre>{JSON.stringify(config, null, 2)}</pre>
           </details>
         )}
-        <button className="primary-button" onClick={onClose}><Check size={15} /> Понятно</button>
+        <button className="primary-button" onClick={onClose}><Check size={15} /> Got it</button>
       </section>
     </div>
   );

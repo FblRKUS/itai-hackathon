@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
 import { streetLabel, nonOverlappingLabels } from "./streetLabels";
+import { vanStatusLabel } from "../presentation";
 import type { Geometry } from "../types";
 import { TRUCK_COLORS, isRoadFeature, moveStatus } from "./lib";
 import type { Closure, DFrame, DMove, DispatchBootstrap, Position } from "./types";
@@ -149,7 +150,7 @@ export default function MapView(p: Props) {
                 className="dv-hit"
                 onClick={() => !dragged.current && p.onPickRoad(road)}
               >
-                <title>{`Дорога ${road} · нажмите, чтобы выбрать для перекрытия`}</title>
+                <title>{`Road ${road} · click to select for closure`}</title>
               </path>
             )}
           </g>
@@ -165,7 +166,7 @@ export default function MapView(p: Props) {
         className="city-map"
         viewBox={view.join(" ")}
         role="group"
-        aria-label="Карта районов и улиц Миннеаполиса, маршруты фургонов"
+        aria-label="Map of Minneapolis zones and streets, with van routes"
         onPointerDown={(e) => {
           drag.current = { x: e.clientX, y: e.clientY, start: view, moved: false };
           dragged.current = false;
@@ -219,7 +220,7 @@ export default function MapView(p: Props) {
           const geom = p.roadGeom.get(road);
           return geom ? (
             <path key={`c-${road}`} d={line(geom)} className="dv-closed" pointerEvents="none">
-              <title>{`Дорога ${road} закрыта`}</title>
+              <title>{`Road ${road} closed`}</title>
             </path>
           ) : null;
         })}
@@ -238,7 +239,7 @@ export default function MapView(p: Props) {
                 className="dv-zone-marker"
                 tabIndex={0}
                 role="button"
-                aria-label={`${z.properties.name}: запас ${stock}, цель ${target}${low ? `, низкий заряд ${low}` : ""}`}
+                aria-label={`${z.properties.name}: stock ${stock}, target ${target}${low ? `, low charge ${low}` : ""}`}
                 onClick={() => !dragged.current && p.onSelectZone(id)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && p.onSelectZone(id)}
               >
@@ -257,10 +258,10 @@ export default function MapView(p: Props) {
               </g>
             );
           })}
-        <g aria-label="Модельное депо (синтетическое)">
+        <g aria-label="Modeled depot (synthetic)">
           <rect x={dx - 90} y={dy - 90} width="180" height="180" transform={`rotate(45 ${dx} ${dy})`} fill="rgb(var(--c-fg))" stroke="rgb(var(--map-bg))" strokeWidth="14" />
           <text x={dx + 150} y={dy - 110} fontSize="125" fontWeight="500" fill="rgb(var(--c-fg))" stroke="rgb(var(--map-bg))" strokeWidth="28" paintOrder="stroke">
-            Депо (модель)
+            Depot (modeled)
           </text>
         </g>
         {trucks.map((t) => {
@@ -268,7 +269,7 @@ export default function MapView(p: Props) {
           const color = TRUCK_COLORS[t.id % TRUCK_COLORS.length];
           return (
             <g key={t.id} className="dv-truck">
-              <title>{`Фургон ${t.id + 1}: ${t.status}, загружено ${t.load}`}</title>
+              <title>{`Van ${t.id + 1}: ${vanStatusLabel(t.status)}, loaded ${t.load}`}</title>
               <rect x={x - 110} y={y - 80} width="220" height="160" rx="40" fill={color} stroke="rgb(var(--map-bg))" strokeWidth="16" />
               <text x={x} y={y + 40} textAnchor="middle" fontSize="120" fontWeight="600" fill="rgb(var(--c-on-accent))">
                 {t.id + 1}
@@ -278,18 +279,18 @@ export default function MapView(p: Props) {
         })}
       </svg>
       <div className="map-controls">
-        <button aria-label="Приблизить карту" onClick={() => zoom(0.8)}><Plus size={17} /></button>
-        <button aria-label="Отдалить карту" onClick={() => zoom(1.25)}><Minus size={17} /></button>
-        <button aria-label="Вся карта" onClick={() => setView(base)}><Maximize2 size={15} /></button>
+        <button aria-label="Zoom in" onClick={() => zoom(0.8)}><Plus size={17} /></button>
+        <button aria-label="Zoom out" onClick={() => zoom(1.25)}><Minus size={17} /></button>
+        <button aria-label="Fit map" onClick={() => setView(base)}><Maximize2 size={15} /></button>
       </div>
       <div className="map-legend dv-legend" aria-hidden="true">
-        <span><i className="dot-deficit" />запас ниже цели</span>
-        <span><i className="dot-ok" />запас не ниже цели</span>
-        <span><i className="dot-low" />низкий заряд</span>
-        <span><i className="dot-closed" />закрытая дорога</span>
-        {depot && <span>◆ депо: готово {depot.ready} · зарядка {depot.charging} · очередь {depot.queued}</span>}
+        <span><i className="dot-deficit" />stock below target</span>
+        <span><i className="dot-ok" />stock at or above target</span>
+        <span><i className="dot-low" />low charge</span>
+        <span><i className="dot-closed" />closed road</span>
+        {depot && <span>◆ depot: ready {depot.ready} · charging {depot.charging} · queued {depot.queued}</span>}
       </div>
-      <span className="map-attribution">Геометрия улиц и районов Миннеаполиса, без внешних тайлов</span>
+      <span className="map-attribution">Minneapolis street and zone geometry, no external map tiles</span>
     </div>
   );
 }

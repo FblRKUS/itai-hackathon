@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CircleHelp, Layers3, LoaderCircle, Pause, Play, Route, SlidersHorizontal, TriangleAlert } from "lucide-react";
 import MapView from "./dispatch/MapView";
+import { vanStatusLabel } from "./presentation";
 import {
   AssumptionsModal,
   ClosurePanel,
@@ -53,8 +54,8 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
   } catch {
     /* тело не JSON — ошибка ниже */
   }
-  if (!response.ok) throw new Error(describeError(data, `Сервер вернул ошибку ${response.status}. Проверьте параметры и повторите.`));
-  if (data == null) throw new Error("Сервер вернул пустой ответ.");
+  if (!response.ok) throw new Error(describeError(data, `Server returned error ${response.status}. Check the parameters and try again.`));
+  if (data == null) throw new Error("The server returned an empty response.");
   return data as T;
 }
 
@@ -104,7 +105,7 @@ export default function DispatchApp() {
     } catch (e) {
       if (id !== seq.current) return;
       setPlaying(false);
-      setError({ text: (e as Error).message || "Не удалось выполнить запрос.", retry: () => void execute(request, kind) });
+      setError({ text: (e as Error).message || "The request failed.", retry: () => void execute(request, kind) });
     } finally {
       if (id === seq.current) setBusy(null);
     }
@@ -166,12 +167,12 @@ export default function DispatchApp() {
 
   const ticks = Array.from({ length: 6 }, (_, i) => {
     const t = localTime(sh, (end * i) / 5);
-    return t.dayOffset ? `+${t.dayOffset} д. ${t.clock}` : t.clock;
+    return t.dayOffset ? `+${t.dayOffset} d. ${t.clock}` : t.clock;
   });
 
-  const modeName = applied?.mode === "operations" ? `Операции · ${applied.days} дн.` : "Задача на слот";
+  const modeName = applied?.mode === "operations" ? `Operations · ${applied.days} days` : "Redistribution task";
   const appliedLabel = applied
-    ? `${modeName} · ${dateLabel(applied.date)}${applied.mode === "task" ? ` · ${PERIOD_LABEL[applied.period]}` : ""} · ${applied.fleet_size} самокатов · ${applied.vehicles} фургона · ${applied.speed_kmh} км/ч · seed ${applied.seed}/${applied.environment_seed}${applied.battery ? " · батареи" : ""} · возврат в депо: ${effectiveReturn(applied) ? "да" : "нет"}`
+    ? `${modeName} · ${dateLabel(applied.date)}${applied.mode === "task" ? ` · ${PERIOD_LABEL[applied.period]}` : ""} · ${applied.fleet_size} scooters · ${applied.vehicles} vans · ${applied.speed_kmh} km/h · seed ${applied.seed}/${applied.environment_seed}${applied.battery ? " · batteries" : ""} · return to depot: ${effectiveReturn(applied) ? "yes" : "no"}`
     : "";
   const selectedZone = bootstrap?.zones.find((z) => z.properties.id === zone);
   const stale = dirty && !!run;
@@ -179,36 +180,36 @@ export default function DispatchApp() {
   return (
     <div className="app-shell dv-app">
       <header className="app-header">
-        <a className="brand" href="/" aria-label="Rebalance главная">
+        <a className="brand" href="/" aria-label="Rebalance home">
           <span className="brand-icon"><Route size={24} /></span>
           <span>rebalance<span className="brand-period">.</span><small>Minneapolis dispatch lab</small></span>
         </a>
-        <div className="header-context"><span>Intro to AI</span><b>Синтетическая симуляция на данных Миннеаполиса 2024</b></div>
-        <button className="quiet-button dv-assume" onClick={() => setInfo(true)}><CircleHelp size={17} /><span>Допущения модели</span></button>
+        <div className="header-context"><span>Intro to AI</span><b>Synthetic simulation using Minneapolis 2024 data</b></div>
+        <button className="quiet-button dv-assume" onClick={() => setInfo(true)}><CircleHelp size={17} /><span>Model assumptions</span></button>
       </header>
       <main>
         <div className="page-heading">
           <div>
-            <p className="eyebrow">Диспетчерская перераспределения</p>
-            <h1>Фургоны и перекрытия дорог</h1>
-            <p>Миннеаполис · 87 районов · none / greedy / simulated annealing на одной среде</p>
+            <p className="eyebrow">Redistribution dispatch</p>
+            <h1>Vans and road closures</h1>
+            <p>Minneapolis · 87 zones · none / greedy / simulated annealing in the same environment</p>
           </div>
         </div>
         {applied && (
           <p className={`dv-applied ${stale ? "stale" : ""}`}>
-            <b>{stale ? "Показан прежний расчёт:" : "Применённая конфигурация:"}</b> {appliedLabel}
+            <b>{stale ? "Showing the previous result:" : "Applied configuration:"}</b> {appliedLabel}
           </p>
         )}
         {bootError && (
           <div className="error-banner" role="alert">
-            <span><TriangleAlert size={14} /> Не удалось загрузить карту: {bootError}</span>
-            <button onClick={loadBootstrap}>Повторить</button>
+            <span><TriangleAlert size={14} /> Could not load the map: {bootError}</span>
+            <button onClick={loadBootstrap}>Retry</button>
           </div>
         )}
         {error && (
           <div className="error-banner" role="alert">
             <span><TriangleAlert size={14} /> {error.text}</span>
-            <button onClick={error.retry}>Повторить</button>
+            <button onClick={error.retry}>Retry</button>
           </div>
         )}
         <MetricsStrip mode={run?.mode ?? req.mode} m={result?.metrics} baseline={run?.results.none.metrics} frame={frame} stale={stale} />
@@ -216,19 +217,19 @@ export default function DispatchApp() {
           <section className="map-panel">
             <div className="map-panel-heading">
               <div>
-                <h2>Карта и маршруты фургонов</h2>
-                <span>{run ? `${stamp(run.date, sh, now)} · America/Chicago · кадр ${fmt(frame?.minute, 0)} мин` : "—"}</span>
+                <h2>Map and van routes</h2>
+                <span>{run ? `${stamp(run.date, sh, now)} · America/Chicago · frame ${fmt(frame?.minute, 0)} min` : "—"}</span>
               </div>
               <div className="dv-heading-tools">
-                <span className={`dv-traffic l${traffic.level}`} title="Модельный множитель времени проезда (backend): зависит только от местного часа, не измерен">
-                  <i /><i /><i /> {traffic.label} <small>(модель)</small>
+                <span className={`dv-traffic l${traffic.level}`} title="Modeled travel-time multiplier (backend): based only on local time, not measured">
+                  <i /><i /><i /> {traffic.label} <small>(modeled)</small>
                 </span>
                 <button className={`layer-button ${landuse ? "active" : ""}`} aria-pressed={landuse} onClick={() => setLanduse((v) => !v)}>
-                  <Layers3 size={17} /><span>Типы районов</span>
+                  <Layers3 size={17} /><span>Zone types</span>
                 </button>
               </div>
             </div>
-            <div className="method-tabs" role="group" aria-label="Стратегия на карте">
+            <div className="method-tabs" role="group" aria-label="Strategy shown on the map">
               {METHODS.map((id) => (
                 <button key={id} className={method === id ? "active" : ""} aria-pressed={method === id} onClick={() => setMethod(id)}>
                   {NAMES[id]}{id === "sa" && <span>AI</span>}
@@ -254,22 +255,22 @@ export default function DispatchApp() {
             ) : (
               <div className="empty-map">
                 {bootError ? <TriangleAlert /> : <LoaderCircle className="spin" />}
-                <p>{bootError ? "Карта недоступна" : "Подключаем карту Миннеаполиса"}</p>
+                <p>{bootError ? "Map unavailable" : "Loading the Minneapolis map"}</p>
               </div>
             )}
             {busy && (
               <div className="dv-busy" role="status">
                 <LoaderCircle size={15} className="spin" />
-                {busy === "recompute" ? "Пересчёт с перекрытием… таймлайн остаётся на текущей минуте" : "Считаем три стратегии на одинаковой среде…"}
+                {busy === "recompute" ? "Recalculating with closure… keeping the current timeline minute" : "Calculating three strategies in the same environment…"}
               </div>
             )}
             {frame && (
-              <ul className="dv-vans" aria-label="Фургоны">
+              <ul className="dv-vans" aria-label="Vans">
                 {frame.trucks.map((t) => (
                   <li key={t.id}>
                     <i style={{ background: TRUCK_COLORS[t.id % TRUCK_COLORS.length] }} />
-                    <b>Фургон {t.id + 1}</b> {t.status} · {t.load === 0 ? "пусто 0" : t.load}/10
-                    {t.next_road_id && <small> · проезжает сейчас {t.next_road_id}</small>}
+                    <b>Van {t.id + 1}</b> {vanStatusLabel(t.status)} · {t.load === 0 ? "empty 0" : t.load}/10
+                    {t.next_road_id && <small> · currently traversing {t.next_road_id}</small>}
                   </li>
                 ))}
               </ul>
@@ -277,7 +278,7 @@ export default function DispatchApp() {
             <div className="timeline">
               <button
                 className="play-button"
-                aria-label={playing ? "Пауза" : "Воспроизвести"}
+                aria-label={playing ? "Pause" : "Play"}
                 disabled={!result || busy !== null}
                 onClick={() => {
                   if (minute >= end) setMinute(0);
@@ -290,8 +291,8 @@ export default function DispatchApp() {
                 <div className="time-labels">{ticks.map((t, i) => <span key={i}>{t}</span>)}</div>
                 <input
                   type="range"
-                  aria-label="Минута модели"
-                  aria-valuetext={`${time.clock}, день ${time.dayOffset + 1}`}
+                  aria-label="Simulation minute"
+                  aria-valuetext={`${time.clock}, day ${time.dayOffset + 1}`}
                   min={0}
                   max={end}
                   step={1}
@@ -300,35 +301,35 @@ export default function DispatchApp() {
                   onChange={(e) => { setMinute(+e.target.value); setPlaying(false); }}
                 />
               </div>
-              <select className="dv-rate" value={rate} onChange={(e) => setRate(+e.target.value)} aria-label="Скорость воспроизведения">
-                {SPEEDS.map((s) => <option key={s} value={s}>{s} мин/с</option>)}
+              <select className="dv-rate" value={rate} onChange={(e) => setRate(+e.target.value)} aria-label="Playback speed">
+                {SPEEDS.map((s) => <option key={s} value={s}>{s} min/s</option>)}
               </select>
               <strong className="current-time" data-testid="current-time">
-                {time.dayOffset > 0 ? `+${time.dayOffset}д ` : ""}{time.clock}
+                {time.dayOffset > 0 ? `+${time.dayOffset}d ` : ""}{time.clock}
               </strong>
             </div>
           </section>
           <aside className="inspector">
             <div className="inspector-tabs" role="tablist">
               <button role="tab" aria-selected={tab === "settings"} className={tab === "settings" ? "active" : ""} onClick={() => setTab("settings")}>
-                <SlidersHorizontal size={15} /> Эксперимент
+                <SlidersHorizontal size={15} /> Experiment
               </button>
               <button role="tab" aria-selected={tab === "closures"} className={tab === "closures" ? "active" : ""} onClick={() => setTab("closures")}>
-                Дороги{closures.length > 0 && <span>{closures.length}</span>}
+                Roads{closures.length > 0 && <span>{closures.length}</span>}
               </button>
               <button role="tab" aria-selected={tab === "zone"} className={tab === "zone" ? "active" : ""} onClick={() => setTab("zone")}>
-                Район{selectedZone && <span>1</span>}
+                Zone{selectedZone && <span>1</span>}
               </button>
             </div>
             {tab === "settings" && (
               <>
                 <div className="dv-run">
-                  {dirty && <span className="dirty-note" role="status">Параметры изменены — примените их для обновления результатов</span>}
+                  {dirty && <span className="dirty-note" role="status">Parameters changed — apply them to update the results</span>}
                   <button className="primary-button" disabled={!bootstrap || busy !== null} onClick={start} aria-describedby="run-help">
                     {busy === "run" ? <LoaderCircle size={17} className="spin" /> : <SlidersHorizontal size={16} />}
-                    <span>{busy === "run" ? "Пересчитываем…" : run ? "Применить и пересчитать" : "Рассчитать сценарий"}</span>
+                    <span>{busy === "run" ? "Recalculating…" : run ? "Apply and recalculate" : "Calculate scenario"}</span>
                   </button>
-                  <p id="run-help">Рассчитать все три стратегии с выбранными параметрами. Таймлайн начнётся с нуля, добавленные перекрытия будут удалены.</p>
+                  <p id="run-help">Calculate all three strategies with the selected parameters. The timeline starts at zero and added closures are removed.</p>
                 </div>
                 <Controls req={req} setReq={setReq} dates={dates} busy={busy !== null} />
               </>
@@ -343,7 +344,7 @@ export default function DispatchApp() {
                 setDuration={setDuration}
                 closures={closures}
                 events={result?.events ?? []}
-                minuteLabel={`${time.clock}${time.dayOffset ? `, +${time.dayOffset} д.` : ""}`}
+                minuteLabel={`${time.clock}${time.dayOffset ? `, +${time.dayOffset} d.` : ""}`}
                 currentMinute={now}
                 busy={busy !== null || !result}
                 recomputing={busy === "recompute"}
@@ -355,7 +356,7 @@ export default function DispatchApp() {
             )}
           </aside>
         </div>
-        {!run && !busy && !error && bootstrap && <p className="dv-empty dv-card">Результатов пока нет. Нажмите «Рассчитать сценарий» в панели «Эксперимент».</p>}
+        {!run && !busy && !error && bootstrap && <p className="dv-empty dv-card">No results yet. Click “Calculate scenario” in the Experiment panel.</p>}
         {run && result && bootstrap && (
           <>
             <RouteSheets result={result} bootstrap={bootstrap} startHour={sh} minute={now} mode={run.mode} method={method} />
@@ -364,7 +365,7 @@ export default function DispatchApp() {
         )}
         <footer>
           <span>Rebalance lab · Introduction to AI 2026</span>
-          <button onClick={() => setInfo(true)}>Источники и допущения</button>
+          <button onClick={() => setInfo(true)}>Sources and assumptions</button>
         </footer>
       </main>
       {info && <AssumptionsModal onClose={() => setInfo(false)} config={run?.config} />}

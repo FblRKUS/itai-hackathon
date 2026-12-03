@@ -58,7 +58,7 @@ export function fixtureBootstrap(): DispatchBootstrap {
       geometry: { type: "Polygon", coordinates: [ring] },
       properties: {
         id,
-        name: `Район-образец ${id + 1}`,
+        name: `Sample zone ${id + 1}`,
         service_point: [x, y] as Position,
         area_based_label: id % 5 === 0 ? "industrial" : "residential",
         residential_share: 0.5,
@@ -81,7 +81,7 @@ export function fixtureBootstrap(): DispatchBootstrap {
     dates: ["2024-06-10", "2024-06-11", "2024-06-12", "2024-06-13", "2024-06-14"],
     depot: DEPOT,
     depot_position: node(DEPOT),
-    manifest: { limitations: ["Тестовые данные разработки: сетка 9×10, не Миннеаполис."] },
+    manifest: { limitations: ["Development test data: 9×10 grid, not Minneapolis."] },
     map: {
       roads,
       water: [{ type: "Polygon", coordinates: [[[lon0 + 0.02, lat1 + 0.01], [lon1 - 0.02, lat1 + 0.01], [lon1 - 0.02, lat1 - 0.004], [lon0 + 0.02, lat1 - 0.004], [lon0 + 0.02, lat1 + 0.01]]] }],
@@ -143,8 +143,8 @@ function simulate(method: Method, req: RunRequest, horizon: number, startHour: n
 
   if (method !== "none") {
     for (const c of req.closures) {
-      events.push({ minute: c.minute, kind: "closure", text: `Закрыта дорога ${c.road_id} на ${c.duration} мин.`, road_id: c.road_id });
-      events.push({ minute: c.minute + c.duration, kind: "reopen", text: `Дорога ${c.road_id} снова открыта.`, road_id: c.road_id });
+      events.push({ minute: c.minute, kind: "closure", text: `Closed road ${c.road_id} for ${c.duration} min.`, road_id: c.road_id });
+      events.push({ minute: c.minute + c.duration, kind: "reopen", text: `Road ${c.road_id} reopened.`, road_id: c.road_id });
     }
     const days = operations ? req.days : 1;
     for (let t = 0; t < req.vehicles; t++) {
@@ -175,7 +175,7 @@ function simulate(method: Method, req: RunRequest, horizon: number, startHour: n
               if (!replanMarks.has(key)) {
                 replanMarks.add(key);
                 replans++;
-                events.push({ minute: clock, kind: "replan", text: `Фургон ${t + 1}: перепланирование в узле ${at}, объезд закрытой дороги.`, truck_id: t, road_id: edgeId(at, ideal[1]) });
+                events.push({ minute: clock, kind: "replan", text: `Van ${t + 1}: replanning at node ${at}, detour around a closed road.`, truck_id: t, road_id: edgeId(at, ideal[1]) });
               }
             }
             const minutes = 4;

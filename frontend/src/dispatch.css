@@ -39,6 +39,13 @@
 .dv-zone-marker { cursor: pointer; }
 .dv-zone-marker:focus-visible circle:first-child { stroke: rgb(var(--c-strong)); }
 .dv-truck { pointer-events: none; }
+.dv-truck.on-road { pointer-events: auto; cursor: pointer; }
+.dv-occupied-road { cursor: pointer; }
+.dv-customer-trip { pointer-events: none; }
+.dv-ride-arc { fill: none; stroke: rgb(var(--c-accent)); stroke-width: 1.25px; vector-effect: non-scaling-stroke; stroke-dasharray: 3 6; opacity: .35; }
+.dv-rides-toggle { position: absolute; top: 14px; left: 14px; padding: 9px 12px; border: 1px solid rgb(var(--c-border)); border-radius: var(--r-ctl); background: rgb(var(--map-bg) / .95); color: rgb(var(--c-fg)); font-size: 12px; line-height: 1.5; cursor: pointer; }
+.dv-rides-toggle input { accent-color: rgb(var(--c-accent)); vertical-align: middle; margin: 0 6px 0 0; }
+.dv-rides-toggle small { display: block; font-size: 10px; color: rgb(var(--c-fg-2)); }
 .dv-legend { max-width: 62%; flex-wrap: wrap; gap: 8px 16px; }
 .dv-legend i { width: 8px; height: 8px; }
 .dot-deficit { background: rgb(var(--c-warn)); }
@@ -46,7 +53,8 @@
 .dot-low { background: rgb(var(--c-danger)); }
 .dot-closed { background: rgb(var(--c-danger)); border-radius: 1px !important; }
 .dv-busy { display: flex; align-items: center; gap: 8px; padding: 12px 24px; font-size: 12px; color: rgb(var(--c-warn)); background: rgb(var(--c-warn) / 0.12); }
-.dv-vans { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; margin: 0; padding: 12px 24px; font-size: 12px; border-top: 1px solid rgb(var(--c-ov) / var(--a-line)); color: rgb(var(--c-fg-2)); }
+.dv-vans { display: flex; flex-wrap: wrap; align-content: flex-start; flex-shrink: 0; box-sizing: border-box; height: 70px; overflow: auto; gap: 8px 24px; list-style: none; margin: 0; padding: 12px 24px; font-size: 12px; line-height: 18px; border-top: 1px solid rgb(var(--c-ov) / var(--a-line)); color: rgb(var(--c-fg-2)); }
+.dv-vans li { white-space: nowrap; }
 .dv-vans b { font-weight: 500; color: rgb(var(--c-fg)); }
 .dv-vans i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
 .dv-vans small { color: rgb(var(--c-fg-3)); font-size: 11px; }

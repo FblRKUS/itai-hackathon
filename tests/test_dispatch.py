@@ -26,6 +26,30 @@ def test_three_vans_share_stock_without_duplicate_pickups():
     assert result['metrics']['constraint_violations'] == 0
 
 
+def test_customer_trace_contains_only_served_rides_including_unfinished_and_local():
+    w = world(initial=(1, 0), targets=(1, 0), horizon=10, requests=[
+        ['served', 1, 2, 0, 0, .5], ['refused', 2, 2, 0, 1, .5], ['unfinished', 5, 8, 0, 1, 1],
+    ])
+    result = run_dispatch(w, DispatchConfig(mode='operations', method='none', frame_interval=1))
+    trips = result['customer_trips']
+    assert [r['id'] for r in trips] == ['served', 'unfinished']
+    assert trips[0] == dict(id='served', scooter_id='s000', departure=1, arrival=3,
+                           origin=0, destination=0, distance_km=.5)
+    assert trips[1]['arrival'] == 13  # actual scheduled arrival, not clipped to the horizon
+    assert len(trips) == result['metrics']['served'] == 2
+    for frame in result['frames']:
+        assert sum(r['departure'] <= frame['minute'] < r['arrival'] for r in trips) == frame['in_rides']
+    assert result['metrics']['constraint_violations'] == 0
+
+
+def test_customer_trace_is_empty_without_requests_and_on_energy_refusal():
+    assert run_dispatch(world(), DispatchConfig(method='none'))['customer_trips'] == []
+    w = world(requests=[['flat', 1, 5, 0, 1, 1]])
+    result = run_dispatch(w, DispatchConfig(mode='operations', method='none', battery=True, soc_min=0, soc_max=0))
+    assert result['metrics']['energy_blocked'] == 1
+    assert result['customer_trips'] == []
+
+
 def test_unfinished_is_not_reported_as_completed_makespan():
     result = run_dispatch(world(horizon=1), DispatchConfig(method='greedy'))
     assert not result['metrics']['completed']

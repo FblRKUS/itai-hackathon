@@ -245,3 +245,11 @@ MODEL-02 measured 174/348 zones using a shared fine-grained availability model: 
 Both Mermaid sources parse successfully. Since the exact mobile-client rendering problem was not confirmed, README previews use ordinary PNG images, with full-size SVG and editable Mermaid sources alongside them. SVG labels use native text rather than foreignObject. Static previews were inspected at desktop and 390 px mobile widths.
 
 **Consequences:** I18N-01 and DOC-04 are complete. Conversation with the user may remain Russian. Preserve source filenames, technical identifiers, attribution, benchmark provenance and model limitations when editing the English version. The presentation, team rehearsal and optional model extensions remain separate work.
+
+### D-26 — 2026-12-03: smooth vans and schematic customer-trip animation
+
+**Source:** the user selected illustrated vans with smooth movement and also requested customer-trip animation, asking whether trip data exists.
+
+**Decision:** render vans along their existing timed road segments, with directional SVG icons and cargo badges. In operations, expose only served rides in an additive presentation trace and animate optional dashed zone connections, explicitly labeled not GPS tracks. Same-zone rides use a schematic loop. Historical endpoint IDs, rounded timestamps, duration and distance do not establish an observed trajectory; the scaled simulation uses neighborhood endpoints. No customer street-routing model is added.
+
+**Consequences:** pause/seek/strategy changes use the same playback time; hidden-tab time is excluded. Inventories and cargo use the preceding minute snapshot. Following the user’s feedback, compact icons are centered directly on roads, without offset anchors; occupied roads are highlighted/clickable for closure selection, and badges fit full cargo at desktop/mobile widths. The planner, physics, coefficients and frozen benchmark artifacts stay unchanged. Documentation and regression results are tracked under UX-11; deployment is separate.

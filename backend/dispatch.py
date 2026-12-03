@@ -200,6 +200,7 @@ class Sim:
                 self.depot_ready.append(s)
         self.vans = [Van(i, world.zone_nodes[world.depot], world.depot) for i in range(config.vehicles)]
         self.moves, self.events, self.frames, self.releases = [], [], [], []
+        self.customer_trips = []  # presentation trace only; no inferred street/GPS route
         self.served = self.unserved = self.empty_blocked = self.energy_blocked = 0
         self.maintenance_blocked = 0
         self.maint = [0] * self.n    # low units collected from a zone and not yet replaced by a usable unit
@@ -410,6 +411,9 @@ class Sim:
             self.shrink_service(self.vans[owner])
         self.rides += 1
         self.served += 1
+        self.customer_trips.append(dict(id=row[0], scooter_id=s.id, departure=self.now,
+                                        arrival=self.now + duration, origin=origin, destination=dest,
+                                        distance_km=km))
         self.revenue += c.ride_base + c.ride_per_minute * duration
         self.push(self.now + duration, P_RETURN, 'return', s, dest)
 
@@ -1500,7 +1504,8 @@ class Sim:
         sheets = [dict(truck_id=v.id, distance_km=r(v.km), vehicle_minutes=r(v.minutes), delivered=v.delivered,
                        collected=v.collected, finished_at=r(v.finished_at) if v.finished_at is not None else None,
                        stops=v.stops) for v in self.vans]
-        return dict(metrics=metrics, frames=self.frames, moves=self.moves, route_sheets=sheets, events=self.events,
+        return dict(metrics=metrics, frames=self.frames, moves=self.moves, customer_trips=self.customer_trips,
+                    route_sheets=sheets, events=self.events,
                     initial_scooters=self.initial_audit, final_scooters=[self.audit(s, horizon) for s in self.scooters],
                     depot_releases=self.releases)
 

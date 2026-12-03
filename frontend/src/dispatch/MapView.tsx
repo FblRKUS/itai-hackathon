@@ -4,10 +4,10 @@ import { streetLabel, nonOverlappingLabels } from "./streetLabels";
 import { vanStatusLabel } from "../presentation";
 import type { Geometry } from "../types";
 import { TRUCK_COLORS, isRoadFeature, moveStatus } from "./lib";
-import type { Closure, DFrame, DMove, DispatchBootstrap, Position } from "./types";
+import { project, rideCurve, vanPose, vanSegments } from "./motion";
+import type { Closure, CustomerTrip, DFrame, DMove, DispatchBootstrap, Position } from "./types";
 
 // Тот же равноугольный упрощённый масштаб, что и в старой карте: градусы → условные единицы.
-const project = ([lon, lat]: Position): Position => [(lon + 93.34) * 79000, (45.08 - lat) * 111000];
 const line = (points: Position[], close = false) =>
   points.map((p, i) => `${i ? "L" : "M"}${project(p).map((n) => n.toFixed(1)).join(",")}`).join("") + (close ? "Z" : "");
 const projectedLength = (points: Position[]) =>
@@ -37,6 +37,8 @@ const LANDUSE: Record<string, string> = {
 type Props = {
   bootstrap: DispatchBootstrap;
   moves: DMove[];
+  customerTrips: CustomerTrip[];
+  operations: boolean;
   frame?: DFrame;
   minute: number;
   selectedZone: number | null;
@@ -52,6 +54,15 @@ type Props = {
 
 export default function MapView(p: Props) {
   const { bootstrap, moves, frame, minute } = p;
+  const [showRides, setShowRides] = useState(true);
+  const segments = useMemo(() => vanSegments(moves), [moves]);
+  const rides = useMemo(() => p.customerTrips.flatMap((trip) => {
+    const a = bootstrap.zones.find((z) => z.properties.id === trip.origin);
+    const b = bootstrap.zones.find((z) => z.properties.id === trip.destination);
+    return a && b ? [{ ...trip, curve: rideCurve(a.properties.service_point, b.properties.service_point),
+      label: `${a.properties.name} → ${b.properties.name}` }] : [];
+  }), [p.customerTrips, bootstrap]);
+  const activeRides = showRides && p.operations ? rides.filter((r) => r.departure <= minute && minute < r.arrival) : [];
   const base = useMemo(() => {
     const pts = bootstrap.zones.map((z) => project(z.properties.service_point));
     const xs = pts.map((q) => q[0]);
@@ -64,6 +75,15 @@ export default function MapView(p: Props) {
   const [view, setView] = useState(base);
   useEffect(() => setView(base), [base]);
   const svg = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ width: 1000, height: 650 });
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setSize(entry.contentRect));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const unit = Math.max(view[2] / Math.max(1, size.width), view[3] / Math.max(1, size.height));
   const drag = useRef<{ x: number; y: number; start: number[]; moved: boolean } | null>(null);
   const dragged = useRef(false);
 
@@ -122,12 +142,17 @@ export default function MapView(p: Props) {
   }, []);
 
   const trucks = frame?.trucks ?? [];
+  const truckPoses = trucks.map((truck) => ({ truck, pose: vanPose(segments.get(truck.id) ?? [], minute, truck.position) }));
   const depot = frame?.depot;
   const [dx, dy] = project(bootstrap.depot_position);
   const closedNow = new Set([...p.activeRoadIds, ...(frame?.closed_roads ?? [])]);
 
-  const routeLayer = moves.map((move) => {
-    const status = moveStatus(move, minute);
+  const pickRoad = useRef(p.onPickRoad);
+  pickRoad.current = p.onPickRoad;
+  const routeMinute = Math.floor(minute);
+  // Route styling follows minute snapshots; vehicle poses use the continuous clock.
+  const routeLayer = useMemo(() => moves.map((move) => {
+    const status = moveStatus(move, routeMinute);
     const color = TRUCK_COLORS[move.truck_id % TRUCK_COLORS.length];
     const aligned = move.segments && move.segments.length === move.roads.length;
     const cls = `dv-route ${status}`;
@@ -135,12 +160,12 @@ export default function MapView(p: Props) {
       return move.segments!.map((seg, i) => {
         const road = move.roads[i];
         const picked = p.pickedRoad === road;
-        const pickable = seg.arrival > minute;
+        const pickable = seg.arrival > routeMinute;
         return (
           <g key={`${move.id}-${i}`}>
             <path
               d={line(seg.path)}
-              className={`${cls} ${seg.arrival <= minute ? "done" : ""} ${picked ? "picked" : ""}`}
+              className={`${cls} ${seg.arrival <= routeMinute ? "done" : ""} ${picked ? "picked" : ""}`}
               stroke={picked ? "rgb(var(--c-strong))" : color}
               style={{ pointerEvents: "none" }}
             />
@@ -148,7 +173,7 @@ export default function MapView(p: Props) {
               <path
                 d={line(seg.path)}
                 className="dv-hit"
-                onClick={() => !dragged.current && p.onPickRoad(road)}
+                onClick={() => !dragged.current && pickRoad.current(road)}
               >
                 <title>{`Road ${road} · click to select for closure`}</title>
               </path>
@@ -157,7 +182,7 @@ export default function MapView(p: Props) {
         );
       });
     return <path key={String(move.id)} d={line(move.path)} className={cls} stroke={color} />;
-  });
+  }), [moves, routeMinute, p.pickedRoad]);
 
   return (
     <div className={`map-canvas dv-map ${p.dimmed ? "dimmed" : ""}`} data-testid="map">
@@ -216,6 +241,29 @@ export default function MapView(p: Props) {
           </text>
         ))}
         {routeLayer}
+        {truckPoses.map(({ truck, pose }) => pose.currentRoad && pose.currentPath ? (
+          <g key={`occupied-${truck.id}`} className="dv-occupied-road" onClick={() => !dragged.current && p.onPickRoad(pose.currentRoad!)}>
+            <title>{`Van ${truck.id + 1} is on road ${pose.currentRoad} · click to select for closure`}</title>
+            <path d={line(pose.currentPath)} fill="none" stroke="rgb(var(--map-bg))" strokeWidth="7" vectorEffect="non-scaling-stroke" pointerEvents="none" />
+            <path d={line(pose.currentPath)} fill="none" stroke={TRUCK_COLORS[truck.id % TRUCK_COLORS.length]} strokeWidth="3" vectorEffect="non-scaling-stroke" pointerEvents="none" />
+            <path d={line(pose.currentPath)} fill="none" stroke="transparent" strokeWidth="12" vectorEffect="non-scaling-stroke" pointerEvents="stroke" />
+          </g>
+        ) : null)}
+        {activeRides.map((ride) => {
+          const k = (minute - ride.departure) / (ride.arrival - ride.departure);
+          const [x, y] = ride.curve.at(k);
+          return <g key={`${ride.id}-${ride.departure}`} className="dv-customer-trip">
+            <title>{`Simulated customer trip: ${ride.label}. Schematic connection, not a GPS track.`}</title>
+            <path d={ride.curve.d} className="dv-ride-arc" />
+            <g transform={`translate(${x} ${y}) scale(${unit * .1})`}>
+              <circle r="94" fill="rgb(var(--map-bg))" stroke="rgb(var(--c-accent))" strokeWidth="12" />
+              <g fill="none" stroke="rgb(var(--c-accent))" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="-43" cy="30" r="15" /><circle cx="43" cy="30" r="15" />
+                <path d="M-43 12L18 12L36 -40H12M18 12L43 30" />
+              </g>
+            </g>
+          </g>;
+        })}
         {[...closedNow].map((road) => {
           const geom = p.roadGeom.get(road);
           return geom ? (
@@ -264,16 +312,28 @@ export default function MapView(p: Props) {
             Depot (modeled)
           </text>
         </g>
-        {trucks.map((t) => {
-          const [x, y] = project(t.position);
+        {truckPoses.map(({ truck: t, pose }) => {
+          const [x, y] = pose.position;
           const color = TRUCK_COLORS[t.id % TRUCK_COLORS.length];
           return (
-            <g key={t.id} className="dv-truck">
-              <title>{`Van ${t.id + 1}: ${vanStatusLabel(t.status)}, loaded ${t.load}`}</title>
-              <rect x={x - 110} y={y - 80} width="220" height="160" rx="40" fill={color} stroke="rgb(var(--map-bg))" strokeWidth="16" />
-              <text x={x} y={y + 40} textAnchor="middle" fontSize="120" fontWeight="600" fill="rgb(var(--c-on-accent))">
-                {t.id + 1}
-              </text>
+            <g key={t.id} className={`dv-truck ${pose.currentRoad ? "on-road" : ""}`} transform={`translate(${x} ${y}) scale(${unit})`}
+              onClick={() => !dragged.current && pose.currentRoad && p.onPickRoad(pose.currentRoad)}>
+              <title>{`Van ${t.id + 1}: ${vanStatusLabel(t.status)}, loaded ${t.load}${pose.currentRoad ? ` · on road ${pose.currentRoad} · click to select for closure` : ""}`}</title>
+              <g transform={`scale(.085) rotate(${pose.angle})`}>
+                <rect x="-150" y="-99" width="306" height="198" rx="55" fill="rgb(var(--map-bg))" opacity=".9" />
+                <g fill="#202b2a">
+                  <rect x="-100" y="-101" width="48" height="25" rx="9" /><rect x="70" y="-101" width="44" height="25" rx="9" />
+                  <rect x="-100" y="76" width="48" height="25" rx="9" /><rect x="70" y="76" width="44" height="25" rx="9" />
+                </g>
+                <path d="M-112 -80H72Q135 -80 140 -32V32Q135 80 72 80H-112Q-137 80 -137 55V-55Q-137 -80 -112 -80Z" fill={color} stroke="rgb(var(--map-bg))" strokeWidth="8" />
+                <rect x="-113" y="-61" width="152" height="122" rx="16" fill="white" opacity=".19" />
+                <path d="M65 -61L103 -53Q120 -35 121 0Q120 35 103 53L65 61Q84 0 65 -61Z" fill="#d7eeeb" stroke="#223b38" strokeWidth="7" />
+                <path d="M-119 0H25M-43 -49V49" stroke="white" opacity=".22" strokeWidth="6" />
+                <path d="M130 -49V-27M130 27V49" stroke="#fff3b4" strokeWidth="12" strokeLinecap="round" />
+                <path d="M-130 -50V-30M-130 30V50" stroke="#ffad8d" strokeWidth="9" strokeLinecap="round" />
+              </g>
+              <rect x="-27" y="-32" width="54" height="15" rx="4" fill="rgb(var(--map-bg))" stroke={color} strokeWidth="1" />
+              <text y="-21" textAnchor="middle" fontSize="10" fontWeight="600" fill="rgb(var(--c-fg))">{t.id + 1} · {t.load}/10</text>
             </g>
           );
         })}
@@ -283,11 +343,17 @@ export default function MapView(p: Props) {
         <button aria-label="Zoom out" onClick={() => zoom(1.25)}><Minus size={17} /></button>
         <button aria-label="Fit map" onClick={() => setView(base)}><Maximize2 size={15} /></button>
       </div>
+      {p.operations && <label className="dv-rides-toggle">
+        <input type="checkbox" checked={showRides} onChange={(e) => setShowRides(e.target.checked)} />
+        Customer trips{showRides ? ` · ${activeRides.length} active` : ""}
+        <small>Schematic zone connections · not GPS tracks</small>
+      </label>}
       <div className="map-legend dv-legend" aria-hidden="true">
         <span><i className="dot-deficit" />stock below target</span>
         <span><i className="dot-ok" />stock at or above target</span>
         <span><i className="dot-low" />low charge</span>
         <span><i className="dot-closed" />closed road</span>
+        <span>Bold segment = occupied road · click van or segment to select</span>
         {depot && <span>◆ depot: ready {depot.ready} · charging {depot.charging} · queued {depot.queued}</span>}
       </div>
       <span className="map-attribution">Minneapolis street and zone geometry, no external map tiles</span>

@@ -1,99 +1,99 @@
-# Docker и ресурсы backend
+# Docker and backend resources
 
-Пользователь уточнил параметры сервера: **1 CPU и 2 GiB RAM**. Для демонстрации это стартовая конфигурация при **одном процессе uvicorn**, с проверкой задержек на целевой машине. Замер ниже сделан на macOS/arm64, поэтому точные времена не переносятся. Прикладные алгоритмы работают на CPU.
+The user specified the server: **1 CPU and 2 GiB RAM**. This is a starting configuration for the demonstration with **one uvicorn process**, subject to latency checks on the target machine. The measurements below were made on macOS/arm64, so exact times do not transfer. Application algorithms run on CPU.
 
-## Локальный запуск в Docker
+## Running locally in Docker
 
 ```sh
 docker compose up --build
 ```
 
-Приложение доступно на http://127.0.0.1:8000. `PORT=8080 docker compose up --build` меняет порт хоста. `/api/health` проверяет наличие legacy-набора и набора диспетчера. Контейнер запускается без root, с файловой системой только для чтения, одним worker и пределами 1 CPU / 2 GiB RAM.
+The application is available at http://127.0.0.1:8000. `PORT=8080 docker compose up --build` changes the host port. `/api/health` checks that both legacy and dispatcher datasets exist. The container runs without root, with a read-only filesystem, one worker and limits of 1 CPU / 2 GiB RAM.
 
-Локальный Docker smoke выполнен 02.12.2026: `docker compose config`, `docker compose build --no-cache`, запуск до `healthy`; `/`, `/api/health`, `/api/dispatch/bootstrap` и `/api/dispatch/run` отвечают. Bootstrap содержит 87 районов и 13 178 дорожных сегментов. На локальной машине собранный image — 109 MiB (`linux/arm64`). Целевой сервер — `x86_64`; GitHub Actions собирает image на `ubuntu-latest` (`linux/amd64`), который и отправляет на сервер.
+Local Docker smoke was performed on December 2, 2026: `docker compose config`, `docker compose build --no-cache`, startup to `healthy`; `/`, `/api/health`, `/api/dispatch/bootstrap` and `/api/dispatch/run` respond. Bootstrap contains 87 neighborhoods and 13 178 road segments. The locally built image is 109 MiB (`linux/arm64`). The target server is `x86_64`; GitHub Actions builds the image on `ubuntu-latest` (`linux/amd64`) for delivery to the server.
 
 ```sh
 docker compose down
 ```
 
-Build context исключает `.venv`, `node_modules`, `data/raw` и локальные служебные файлы. Runtime образ содержит production Python-зависимости, готовый `frontend/dist` и `data/processed`.
+The build context excludes `.venv`, `node_modules`, `data/raw` and local internal files. The runtime image contains production Python dependencies, built `frontend/dist` and `data/processed`.
 
-GitHub Actions на pull request в `main` и version tag `v*` собирает frontend и контейнер, затем проверяет контейнерные endpoints. Обычный push в рабочую ветку ничего не запускает. По просьбе команды backend pytest и frontend unit tests временно отключены из-за длительности. Version tag запускает релизную цепочку и публикацию образа в GHCR.
+GitHub Actions builds the frontend and container on pull requests to `main` and version tags `v*`, then checks container endpoints. Ordinary pushes to a working branch trigger nothing. At the team’s request, backend pytest and frontend unit tests are temporarily disabled because of their duration. A version tag starts the release chain and publishes the image to GHCR.
 
-Доставка на сервер идёт после публикации тега: runner забирает образ из GHCR, отправляет его по SSH через `docker save | docker load`, обновляет production Compose и ждёт `healthy`. Если новый контейнер не становится здоровым, возвращается предыдущий image. Серверу не нужен GHCR pull-token. SSH secret и проверенный host key настроены; `DEPLOY_ENABLED=true`. В `v0.1.0` deploy прервался из-за многострочного `APP_IMAGE`; исправление передаёт одну ссылку вида `ghcr.io/owner/repo:tag`. `v0.1.1` прошёл build, smoke, GHCR publish и SSH deploy; контейнер здоров на `127.0.0.1:8000`.
+Delivery follows tag publication: the runner retrieves the image from GHCR, sends it over SSH using `docker save | docker load`, updates production Compose and waits for `healthy`. If the new container fails to become healthy, the previous image is restored. The server needs no GHCR pull token. The SSH secret and verified host key are configured; `DEPLOY_ENABLED=true`. In `v0.1.0`, deploy stopped because of a multiline `APP_IMAGE`; the fix passes a single reference such as `ghcr.io/owner/repo:tag`. `v0.1.1` passed build, smoke, GHCR publication and SSH deployment; the container is healthy at `127.0.0.1:8000`.
 
-На сервере nginx проксирует `itai.fblrkus.ru` на loopback; production Compose не публикует порт приложения наружу. Конфигурация хранится в [deploy/nginx/itai.fblrkus.ru.conf](../deploy/nginx/itai.fblrkus.ru.conf); после установки Certbot добавил TLS и перенаправление HTTP на HTTPS. Проверено 02.12.2026: `nginx -t`, внешний `/` с ответом `200`, `/api/health` со статусом `ok`; сертификат Let’s Encrypt истекает 02.03.2027, автопродление настроено. Детали — DEPLOY-02 в `docs/table.md`.
+On the server, nginx proxies `itai.fblrkus.ru` to loopback; production Compose does not expose the application port externally. Configuration is in [deploy/nginx/itai.fblrkus.ru.conf](../deploy/nginx/itai.fblrkus.ru.conf); after installation, Certbot added TLS and HTTP-to-HTTPS redirection. Checked December 2, 2026: `nginx -t`, external `/` returning `200`, `/api/health` reporting `ok`; the Let’s Encrypt certificate expires March 2, 2027, with automatic renewal configured. Details: DEPLOY-02 in `docs/table.md`.
 
-### Релиз v0.1.3, 02.12.2026
+### Release v0.1.3, December 2, 2026
 
-По поручению пользователя [PR #6](https://github.com/FblRKUS/itai-hackathon/pull/6) объединён в main (`52638be`). Тег `v0.1.3` запустил [Actions 46857896292](https://github.com/FblRKUS/itai-hackathon/actions/runs/46857896292): сборка frontend, контейнерный smoke, публикация образа и доставка/healthcheck сервера завершились успешно. В релиз вошли README с объяснением SA и свежим снимком, поминутное воспроизведение, понятная кнопка пересчёта и цельные подписи улиц.
+At the user’s instruction, [PR #6](https://github.com/FblRKUS/itai-hackathon/pull/6) was merged into main (`52638be`). Tag `v0.1.3` triggered [Actions 46857896292](https://github.com/FblRKUS/itai-hackathon/actions/runs/46857896292): frontend build, container smoke, image publication and server delivery/healthcheck all succeeded. The release included the README’s SA explanation and fresh screenshot, per-minute playback, a clear recalculation button and intact street labels.
 
-Проверено извне с включённой проверкой TLS: `/api/health` возвращает `ok`; `/` отдаёт `/assets/index-BDecRnu0.js`, SHA-256 совпадает с локальной production-сборкой (`d21cff0e…ce002b`). Дневной `/api/dispatch/run` (10 июня, task/daytime, iterations=20) возвращает 421 кадр на каждую из трёх стратегий, минуты 0–420 без пропусков и нарушений ограничений; остатки none/greedy/SA: 33/0/0, `frame_interval=1`, `multistop=false`.
+External checks with TLS verification enabled: `/api/health` returns `ok`; `/` serves `/assets/index-BDecRnu0.js`, with SHA-256 matching the local production build (`d21cff0e…ce002b`). Daytime `/api/dispatch/run` (June 10, task/daytime, iterations=20) returns 421 frames per strategy, minutes 0–420 without gaps or constraint violations; none/greedy/SA remainders: 33/0/0, `frame_interval=1`, `multistop=false`.
 
-В браузере внешнего сайта проверены кнопка «Применить и пересчитать» и её пояснение, скорость 1 мин/с и воспроизведение: последовательные изменения часов 10:13→10:14→10:15→10:16 с интервалами 1002/1002/1001 мс. После проверки воспроизведение остановлено; console без ошибок. Эти проверки не заменяют QA-01 на машине другого участника, замер памяти в целевом контейнере или независимый аудит multistop. Локальные тесты перед релизом: frontend 30 passed + build; backend 299 passed и один известный fail архивной трассы QA-09. Финальный перевод I18N-01 / D-20 пока не входит в релиз.
+The external site’s browser check covered “Apply and recalculate” and its explanation, 1 min/s speed and playback: consecutive clock changes 10:13→10:14→10:15→10:16 at 1002/1002/1001 ms intervals. Playback was stopped afterward; the console had no errors. These checks do not replace QA-01 on another participant’s machine, target-container memory measurements or an independent multistop audit. Local pre-release tests: frontend 30 passed + build; backend 299 passed and one known archived-trace failure QA-09. Final translation I18N-01 / D-20 is not yet included in the release.
 
-## Измерение, 01.12.2026
+## Measurement, December 1, 2026
 
-Рецепт: `.venv/bin/python scripts/profile_backend.py`. Скрипт запускает свой процесс на свободном loopback-порту, делает 22 обращения к dispatch API, отслеживает RSS через ps каждые 250 мс и затем завершает свой сервер. Исходный backend — e1c467c (код e937d37); точные SHA-256 backend/данных и среда — в [summary.json](../data/processed/backend-profile/summary.json). Скрипт закреплён коммитом 190f19d. Другие работы на ноутбуке могли влиять на задержки.
+Recipe: `.venv/bin/python scripts/profile_backend.py`. The script starts its own process on a free loopback port, makes 22 dispatch API calls, samples RSS through ps every 250 ms, then stops its server. Original backend: e1c467c (code e937d37); exact backend/data SHA-256 and environment: [summary.json](../data/processed/backend-profile/summary.json). The script is fixed at commit 190f19d. Other work on the laptop could affect latency.
 
-| Этап | Наблюдаемый пик RSS |
+| Stage | Observed peak RSS |
 | --- | ---: |
-| После health, до загрузки карты | 69.8 MiB |
-| После bootstrap | 124.5 MiB |
-| Обычный дневной task: 175 самокатов, 3 фургона, SA200 | 273.1 MiB |
-| Operations: 3 дня, батареи, 200 самокатов, 5 фургонов, SA800 | 303.7 MiB |
-|16 различных запросов в кэше:8task и 8operations | **511.3 MiB** |
-|2 одновременных незакэшированных operations после прогрева | 468.3 MiB |
+| After health, before map loading | 69.8 MiB |
+| After bootstrap | 124.5 MiB |
+| Normal daytime task: 175 scooters, 3 vans, SA200 | 273.1 MiB |
+| Operations: 3 days, batteries, 200 scooters, 5 vans, SA800 | 303.7 MiB |
+| 16 different cached requests: 8 task and 8 operations | **511.3 MiB** |
+| 2 simultaneous uncached operations after warmup | 468.3 MiB |
 
-Дневной запрос занял 1.66 с (CPU 1.64 с), повторный — 0.10 с. Трёхдневный запрос — 1.78 с, повторный — 0.51 с. Два одновременных тяжёлых запроса вместе — 2.47 с. Это локальные времена на указанной машине, не обещание такой же скорости на VPS и не нагрузочный SLA.
+The daytime request took 1.66 s (CPU 1.64 s), repeat 0.10 s. The three-day request took 1.78 s, repeat 0.51 s. Two simultaneous heavy requests took 2.47 s together. These are local times on the specified machine, not a promise of the same VPS speed or a load SLA.
 
-RSS — память отдельного Python-процесса; память ОС, reverse proxy, Docker и других приложений сюда не входит. Краткие пики между 250 мс могли быть пропущены.16 запросов — смешанный профиль, не доказанный максимум для любых допустимых параметров. При доступных 2 GiB остаётся запас относительно наблюдавшихся 0.5 GiB. На 1 CPU одновременные расчёты делят ядро; для демо избегать запуска нескольких тяжёлых пересчётов одновременно и проверить задержку на реальной машине.
+RSS is memory of an individual Python process; OS, reverse proxy, Docker and other applications are excluded. Brief peaks between 250 ms samples may be missed. The 16 requests form a mixed profile, not a proven maximum for all valid parameters. Available 2 GiB leaves headroom relative to the observed 0.5 GiB. On 1 CPU, simultaneous calculations share a core; avoid several heavy recalculations at once during the demo and check latency on the actual machine.
 
-## Поминутные кадры веб-API, 02.12.2026 (UX-09)
+## Per-minute web API frames, December 2, 2026 (UX-09)
 
-После перехода веб-API на `frame_interval=1` повторён тот же рецепт: `.venv/bin/python scripts/profile_backend.py --out .work/reports/ux-09-backend-profile.json`. Рабочая база `3c24e79` с изменениями UX-09, macOS/arm64, Python 3.14.2; подробный отчёт с SHA-256 кода и входов сохранён локально, не в Git. Это измерение одного процесса без контейнера; параллельно выполнялись тесты, времена не являются SLA.
+After the web API changed to `frame_interval=1`, the same recipe was repeated: `.venv/bin/python scripts/profile_backend.py --out .work/reports/ux-09-backend-profile.json`. Working base `3c24e79` with UX-09 changes, macOS/arm64, Python 3.14.2; the detailed report with code/input SHA-256 is local, not in Git. This measures one process without a container; tests ran concurrently, and times are not an SLA.
 
-| Этап | Наблюдаемый пик RSS |
+| Stage | Observed peak RSS |
 | --- | ---: |
-| Bootstrap | 133,6 MiB |
-| Дневной task, 175 самокатов / 3 фургона / SA200 | 288,8 MiB |
-| Operations, 3 дня / 200 самокатов / 5 фургонов / SA800 | 409,6 MiB |
-| 16 разных результатов в кеше (8 task + 8 operations) | **1049,4 MiB** |
-| Два одновременных тяжёлых расчёта после заполнения кеша | 1048,0 MiB |
+| Bootstrap | 133.6 MiB |
+| Daytime task, 175 scooters / 3 vans / SA200 | 288.8 MiB |
+| Operations, 3 days / 200 scooters / 5 vans / SA800 | 409.6 MiB |
+| 16 different cached results (8 task + 8 operations) | **1049.4 MiB** |
+| Two simultaneous heavy calculations after filling the cache | 1048.0 MiB |
 
-Все 22 обращения успешны. Поминутные кадры увеличили память и размер ответа: прежний пик 511,3 MiB не характеризует текущую версию. Наблюдаемый пик около 1,03 GiB ниже лимита 2 GiB, но проверка контейнера на целевом x86_64 остаётся необходимой; кеш и число workers не увеличивать без нового измерения.
+All 22 calls succeeded. Per-minute frames increased memory and response size: the earlier 511.3 MiB peak does not describe the current version. The observed peak of about 1.03 GiB is below the 2 GiB limit, but target x86_64 container checks remain necessary; do not increase cache size or worker count without new measurements.
 
-## Кеш готовых ответов, 02.12.2026 (PERF-01)
+## Prepared response cache, December 2, 2026 (PERF-01)
 
-Скриншот пользователя с сервера: uvicorn около 730 MiB RSS, MemAvailable около 252 MiB, swap занят около 550 MiB при CPU idle около 96 %. Это небольшой запас памяти на общем сервере; занятый swap сам по себе не доказывает текущие задержки или нехватку CPU.
+The user’s server screenshot: uvicorn about 730 MiB RSS, MemAvailable about 252 MiB, about 550 MiB swap used, CPU idle about 96%. This is limited memory headroom on a shared server; occupied swap alone does not prove current latency or a CPU shortage.
 
-Вместо 16 результатов с вложенными Python-кадрами веб-кеш удерживает не более 4 сериализованных UTF-8 JSON-ответов. API отдаёт их напрямую с тем же `application/json`; поля, значения и поминутные кадры сохранены. Кеш не содержит объектные деревья результатов, повторная сериализация не выполняется. Два вычислительных слота и один worker сохранены.
+Instead of 16 results with nested Python frames, the web cache retains at most 4 serialized UTF-8 JSON responses. The API serves them directly with the same `application/json`; fields, values and per-minute frames are preserved. The cache holds no result object trees and avoids repeated serialization. Two computation slots and one worker are retained.
 
-Повторный рецепт: `.venv/bin/python scripts/profile_backend.py --out .work/reports/perf-01-wire-profile.json`; один процесс macOS/arm64, Python 3.14.2, текущая рабочая версия с OPT-02/PERF-01. 22 API-обращения: обычный task, трёхдневный operations с SA800, 16 разных входов с вытеснением из кеша и два одновременных тяжёлых расчёта. Все ответы успешны. Пик RSS **709,3 MiB** вместо 1049,4 MiB в UX-09 (примерно на 32 % ниже), RSS после заключительного этапа 449,4 MiB. Это не изолированный эффект только кеша: новый планировщик выполняет больше перевозок; нагрузочный сценарий и API-входы сохранены, поведение модели изменилось в OPT-02.
+Repeat recipe: `.venv/bin/python scripts/profile_backend.py --out .work/reports/perf-01-wire-profile.json`; one macOS/arm64 process, Python 3.14.2, current working version with OPT-02/PERF-01. The 22 API calls include a normal task, three-day operations with SA800, 16 different inputs causing cache eviction, and two simultaneous heavy calculations. All responses succeeded. Peak RSS **709.3 MiB** versus UX-09’s 1049.4 MiB (about 32% lower), RSS after the final stage 449.4 MiB. This is not the isolated effect of caching: the new planner performs more transfers; the load scenario and API inputs are retained, but OPT-02 changed model behavior.
 
-Повторный task: 0,034 с (CPU 0,01 с); повторный трёхдневный ответ 17,2 MiB: 0,281 с (CPU 0,01 с). Холодный тяжёлый SA800 занял 16,234 с (CPU 15,92 с), два одновременных — 34,693 с суммарно; ожидание тяжёлого пересчёта выросло вместе с активностью планировщика. Точные задержки на VPS не обещаются. Одна лишь граница в 4 Python-результата до перехода на JSON дала пик 743,8 MiB; сериализованный кеш дополнительно ускорил повторную выдачу.
+Repeat task: 0.034 s (CPU 0.01 s); repeat three-day response of 17.2 MiB: 0.281 s (CPU 0.01 s). Cold heavy SA800 took 16.234 s (CPU 15.92 s), two simultaneous requests 34.693 s in total; heavy recalculation waiting grew with planner activity. Exact VPS latency is not promised. Limiting the cache to 4 Python results before switching to JSON gave a peak of 743.8 MiB; serialized caching further sped repeat delivery.
 
-Локальный замер не подтверждает расход всей системы или точный RSS Linux-контейнера; на сервере остаются другие сервисы. Новый релиз перезапустит процесс и очистит прежний кеш; занятый swap может сохраняться и после этого. Автоматический `swapoff` не нужен. Полные локальные профили с хэшами кода — в игнорируемой `.work/reports/`, не в Git.
+The local measurement does not establish whole-system use or exact Linux-container RSS; other services remain on the server. A new release restarts the process and clears the old cache; occupied swap may remain afterward. Automatic `swapoff` is unnecessary. Full local profiles with code hashes are in ignored `.work/reports/`, not Git.
 
-## Настройки контейнера
+## Container settings
 
-### Согласуемое gzip-сжатие (PERF-02)
+### Negotiated gzip compression (PERF-02)
 
-Для ответов от 1000 байт включён GZipMiddleware с уровнем 3. Браузер согласует gzip и распаковывает JSON автоматически; запросы с `Accept-Encoding: identity` получают исходный JSON. Заголовок Vary учитывает вариант кодирования. Кеш по-прежнему ограничен четырьмя готовыми несжатыми JSON-ответами; gzip не меняет модель, кадры и метрики.
+GZipMiddleware at level 3 is enabled for responses of at least 1000 bytes. The browser negotiates gzip and decompresses JSON automatically; `Accept-Encoding: identity` requests receive original JSON. Vary accounts for the encoding variant. The cache remains limited to four prepared uncompressed JSON responses; gzip does not change the model, frames or metrics.
 
-На настройках QA-10 после OPT-03 ответ трёх дней занимает 17,373 MiB без сжатия и 0,675 MiB в gzip (около 3,9 % исходного размера). Локальное вычисление и сериализация всех трёх методов заняли 8,33 с; это не время VPS. Тест сравнивает распакованный gzip и обычный JSON одного кешированного запроса, проверяет Content-Encoding и уменьшение размера. Внешнюю скорость нового релиза проверить отдельно; 77,66/15,68 с из DEPLOY-04 относятся к прежней выдаче без согласованного сжатия.
+At QA-10 settings after OPT-03, the three-day response is 17.373 MiB uncompressed and 0.675 MiB gzipped (about 3.9% of original size). Local calculation and serialization of all three methods took 8.33 s; this is not VPS timing. The test compares decompressed gzip with ordinary JSON for the same cached request, checking Content-Encoding and size reduction. External speed of the new release needs a separate check; DEPLOY-04’s 77.66/15.68 s concern the earlier delivery without negotiated compression.
 
-- Используется один uvicorn worker на 1 CPU: каждый процесс имеет собственный граф и кэш. API допускает до 2 одновременных dispatch-расчётов и **4 кэшированных JSON-ответов** на процесс (PERF-01, ранее 16 вложенных Python-результатов); на сервере избегать нескольких тяжёлых параллельных запусков.
-- Frontend собирается отдельным этапом; runtime отдаёт готовый frontend/dist вместе с FastAPI. Предподготовленные данные входят в образ; raw-cache, `.venv` и `node_modules` исключены.
-- HEALTHCHECK проверяет оба набора данных. Compose задаёт порт, перезапуск и логи. Домен/TLS и интеграцию с существующим reverse proxy определить при фактическом деплое.
-- Массовые benchmark CLI — отдельная работа, их процессный пул не входит в эти рекомендации для веб-сервиса.
+- One uvicorn worker runs on 1 CPU: each process has its own graph and cache. The API allows up to 2 simultaneous dispatch calculations and **4 cached JSON responses** per process (PERF-01; formerly 16 nested Python results); avoid several heavy parallel runs on the server.
+- Frontend builds in a separate stage; runtime serves built frontend/dist with FastAPI. Prepared data is included in the image; raw-cache, `.venv` and `node_modules` are excluded.
+- HEALTHCHECK checks both datasets. Compose configures the port, restart and logs. Domain/TLS and integration with the existing reverse proxy are determined during actual deployment.
+- Bulk benchmark CLI runs are separate work; their process pool is outside these web-service recommendations.
 
-QA-01 закрыта 02.12.2026 по подтверждению пользователя: работающий Docker/Linux-сервер принят как независимая среда (D-23). Репетиция на машине выступающего и наблюдение за памятью/задержками целевого `x86_64` остаются отдельными проверками. В локальный build context попало 27.8 MB; данные `data/raw`, окружения и node_modules исключены.
+QA-01 was closed on December 2, 2026 following user confirmation: the working Docker/Linux server was accepted as an independent environment (D-23). Rehearsal on the presenter’s machine and memory/latency monitoring on target `x86_64` remain separate checks. The local build context contained 27.8 MB; `data/raw`, environments and node_modules were excluded.
 
-## Внешняя проверка v0.1.5 (DEPLOY-05)
+## External v0.1.5 verification (DEPLOY-05)
 
-Релизный workflow [46870282825](https://github.com/FblRKUS/itai-hackathon/actions/runs/46870282825) завершён успешно; тег v0.1.5, main 3bfeffa (PR #8). Проверка 02.12.2026 через обычный TLS к https://itai.fblrkus.ru: health ok, оба набора присутствуют, SHA-256 публичного JS совпадает с локальной сборкой OPT-03. Согласование gzip подтверждено заголовками Content-Encoding и Vary; API JSON после распаковки корректен.
+Release workflow [46870282825](https://github.com/FblRKUS/itai-hackathon/actions/runs/46870282825) succeeded; tag v0.1.5, main 3bfeffa (PR #8). Checked December 2, 2026 over normal TLS at https://itai.fblrkus.ru: health ok, both datasets present, public JS SHA-256 matches the local OPT-03 build. Content-Encoding and Vary confirm gzip negotiation; decompressed API JSON is valid.
 
-На точных настройках QA-10 (3 дня, 200 самокатов, 5 фургонов, 5 км/ч, SA260, батареи, стоимость ×1,5, возврат ×1, seeds 42/2026) SA обслужил 464 из 488 заявок, проехал 205,9495 км; 7 энергетических и 17 обычных отказов, общий штраф 2400, objective −1981,4379. У всех трёх методов 4321 поминутный кадр, груз 0–10, нарушений нет, service_penalty = 100 × unserved. Повторный распакованный ответ байт-в-байт совпал.
+At exact QA-10 settings (3 days, 200 scooters, 5 vans, 5 km/h, SA260, batteries, cost ×1.5, return ×1, seeds 42/2026), SA served 464 of 488 requests and traveled 205.9495 km; 7 energy and 17 ordinary refusals, total penalty 2400, objective −1981.4379. All three methods have 4321 per-minute frames, cargo 0–10, no violations, service_penalty = 100 × unserved. The repeated decompressed response matched byte-for-byte.
 
-Полное время внешнего запроса с согласованным сжатием: первый 24,63 с, повтор 2,72 с; это вычисление, очередь и сеть вместе, не отдельный CPU-замер и не SLA. Прежние 77,66/15,68 с относятся к v0.1.4 и другой версии модели, поэтому не являются изолированным замером эффекта gzip.
+Total external request time with negotiated compression: first 24.63 s, repeat 2.72 s; this includes computation, queue and network, not an isolated CPU measurement or SLA. Earlier 77.66/15.68 s belong to v0.1.4 and another model version, so they are not an isolated gzip-effect measurement.

@@ -1,63 +1,63 @@
-# Карта курса для хакатона
+# Course map for the hackathon
 
-Разбор полученной папки от 1 декабря 2026. [Каталог и версии файлов](references/materials.md). Источники находятся вне репозитория: `/Users/fblrkus/Downloads/itai-lectures/`. Ниже `стр.` означает страницу PDF, начиная с 1; для HTML указан раздел. Изучены структура всех файлов и содержательные разделы, относящиеся к постановке задачи, методам и правилам курса. Это не постраничная проверка правильности всех формул курса.
+Review of the folder received on December 1, 2026. [File catalog and versions](references/materials.md). Sources are outside the repository: `/Users/fblrkus/Downloads/itai-lectures/`. Below, page numbers refer to one-based PDF pages; HTML references name sections. The structure of all files and substantive sections relevant to the problem, methods and course rules were reviewed. This was not a page-by-page correctness check of every course formula.
 
-## Что подтверждено материалами
+## Topics confirmed by the materials
 
-| Тема | Где искать | Возможная роль в проекте — наше предложение |
+| Topic | Where to look | Possible project role — our proposal |
 | --- | --- | --- |
-| Рациональные агенты, PEAS, свойства среды, utility-based agents | `Week 3 Lecture.pdf`, стр. 4–16, 24–25; `IntroAI - Tutorial 3.pdf`; `IntroAI - Week 3 Lab.pdf` | Описать диспетчер как агента: наблюдения, действия, критерий успеха; явно отделить статическую модель от меняющегося спроса |
-| Логика, экспертные системы и Prolog | `Week 2 Lecture.pdf`; `IntroAI - Tutorial 2.pdf`; `Week 2 Lab 1.pdf`; `Week 4 Lecture.pdf`; `IntroAI - Tutorial 4.pdf`; `Week_04_Lab_solutions.pdf` | Формализовать правила допустимости действий; отдельная Prolog-подсистема пока не нужна для выбранной задачи |
-| Пространство состояний, DFS/backtracking, эвристики | `Week 5 Lecture.pdf`, стр. 5–17; `Week 05 Lab.pdf` | Описать состояния, переходы и цели; небольшой точный эталон можно рассмотреть отдельно |
-| Greedy и hill climbing | `Week 5 Lecture.pdf`, стр. 31–55 | Быстрый baseline и локальное улучшение плана |
-| TSP и обзор методов | `IntroAI - Tutorial 6.pdf`, стр. 3–6 | Отправная точка для маршрутов. На стр. 5 nearest neighbor, insertion, 2-opt/3-opt и точные методы перечислены обзорно; это не одинаковая глубина изучения всех методов |
-| Simulated annealing | `Week 6 Lecture.pdf`, стр. 4–13; `IntroAI - Tutorial 6.pdf`, стр. 11–13; `Week 6 Lab 5 (no solutions).pdf` | Основной кандидат для улучшения плана перераспределения; есть явный псевдокод для минимизации на стр. 13 tutorial |
-| Tabu search | `Week 6 Lecture.pdf`, стр. 48–55; `IntroAI - Tutorial 6.pdf`, стр. 8–9 | Альтернатива SA с памятью ходов, tabu tenure и aspiration |
-| A* и эвристики пути | `Week 6 Lecture.pdf`, стр. 14–47 | Поиск пути между точками на дорожном графе; сам по себе не выбирает, сколько и куда перевозить самокатов |
-| Minimax, alpha-beta | `Week 5 Lecture.pdf`, стр. 18–30; `IntroAI - Tutorial 5.pdf` | Материал курса, но соперник с противоположной целью в нашем брифе не задан |
-| MCTS | `Week 7 Lecture.pdf`, стр. 3–38; `Week 7 Lab.pdf` | Вариант последовательного планирования при наличии симулятора; требует определения действий, rollout и награды |
-| Генетические алгоритмы, selection/crossover/mutation | `Week 9 Lecture.pdf`, стр. 5–23 | Альтернативный оптимизатор плана; нужны представление решения и операторы, сохраняющие допустимость |
-| Представление маршрутов и PMX | `Week 10 Lecture.pdf`, стр. 11–31, особенно 19–28 | При GA для перестановок проверить сохранение уникальности точек; ограничения загрузки и порядок pickup/delivery требуют отдельной обработки |
-| PSO | `Week 11 Lecture.pdf`, стр. 3–26 | Кандидат для непрерывных параметров; для дискретного маршрута нужна специальная адаптация (стр. 13) |
-| ACO | `Week 11 Lecture.pdf`, стр. 27–41; `IntroAI - Tutorial 10.pdf`, стр. 2–10 | Альтернативный метод построения маршрута; определить допустимые шаги, эвристику, феромоны и испарение |
-| Планирование, STRIPS и PDDL | `IntroAI - Lecture 11 (PDDL).pdf`, стр. 6–16, 18–31; `IntroAI - Tutorial 11 (PDDL).pdf`; `Lab Week 12 (PDDL).pdf` | Описать move/pickup/dropoff и проверять предусловия. Классическая модель предполагает известную статическую детерминированную среду; динамический спрос требует дополнительных решений |
-| ANN, perceptron, backpropagation | `Week 13 Lecture.pdf`, стр. 6–25; `Tutorial · Introduction to Neural Networks.html`, разделы 01–07 | Возможное прогнозирование спроса при наличии подходящих данных; нейросеть не заявлена обязательной частью хакатона |
+| Rational agents, PEAS, environment properties, utility-based agents | `Week 3 Lecture.pdf`, pp. 4–16, 24–25; `IntroAI - Tutorial 3.pdf`; `IntroAI - Week 3 Lab.pdf` | Describe the dispatcher as an agent: observations, actions, success criterion; explicitly distinguish a static model from changing demand |
+| Logic, expert systems and Prolog | `Week 2 Lecture.pdf`; `IntroAI - Tutorial 2.pdf`; `Week 2 Lab 1.pdf`; `Week 4 Lecture.pdf`; `IntroAI - Tutorial 4.pdf`; `Week_04_Lab_solutions.pdf` | Formalize action feasibility rules; the chosen task does not currently need a separate Prolog subsystem |
+| State space, DFS/backtracking, heuristics | `Week 5 Lecture.pdf`, pp. 5–17; `Week 05 Lab.pdf` | Describe states, transitions and goals; a small exact reference can be considered separately |
+| Greedy and hill climbing | `Week 5 Lecture.pdf`, pp. 31–55 | Fast baseline and local plan improvement |
+| TSP and overview of methods | `IntroAI - Tutorial 6.pdf`, pp. 3–6 | A starting point for routes. Page 5 lists nearest neighbor, insertion, 2-opt/3-opt and exact methods in an overview; coverage is not equally detailed for every method |
+| Simulated annealing | `Week 6 Lecture.pdf`, pp. 4–13; `IntroAI - Tutorial 6.pdf`, pp. 11–13; `Week 6 Lab 5 (no solutions).pdf` | Main candidate for improving the rebalancing plan; explicit minimization pseudocode appears on tutorial p. 13 |
+| Tabu search | `Week 6 Lecture.pdf`, pp. 48–55; `IntroAI - Tutorial 6.pdf`, pp. 8–9 | Alternative to SA with move memory, tabu tenure and aspiration |
+| A* and path heuristics | `Week 6 Lecture.pdf`, pp. 14–47 | Find paths between points on the road graph; it does not itself decide how many scooters to move or where |
+| Minimax, alpha-beta | `Week 5 Lecture.pdf`, pp. 18–30; `IntroAI - Tutorial 5.pdf` | Course material, but our brief specifies no adversary with an opposing goal |
+| MCTS | `Week 7 Lecture.pdf`, pp. 3–38; `Week 7 Lab.pdf` | Sequential planning option with a simulator; requires defined actions, rollout and reward |
+| Genetic algorithms, selection/crossover/mutation | `Week 9 Lecture.pdf`, pp. 5–23 | Alternative plan optimizer; requires a solution representation and feasibility-preserving operators |
+| Route representation and PMX | `Week 10 Lecture.pdf`, pp. 11–31, especially 19–28 | For permutation GA, verify that points stay unique; load constraints and pickup/delivery order need separate handling |
+| PSO | `Week 11 Lecture.pdf`, pp. 3–26 | Candidate for continuous parameters; discrete routes require a special adaptation (p. 13) |
+| ACO | `Week 11 Lecture.pdf`, pp. 27–41; `IntroAI - Tutorial 10.pdf`, pp. 2–10 | Alternative route construction method; define feasible steps, heuristic, pheromones and evaporation |
+| Planning, STRIPS and PDDL | `IntroAI - Lecture 11 (PDDL).pdf`, pp. 6–16, 18–31; `IntroAI - Tutorial 11 (PDDL).pdf`; `Lab Week 12 (PDDL).pdf` | Describe move/pickup/dropoff and check preconditions. The classical model assumes a known static deterministic environment; dynamic demand needs additional decisions |
+| ANN, perceptron, backpropagation | `Week 13 Lecture.pdf`, pp. 6–25; `Tutorial · Introduction to Neural Networks.html`, sections 01–07 | Possible demand forecasting if suitable data exists; a neural network is not stated as a mandatory hackathon component |
 
-Контекст курса и общие правила: `week1 lecture.pdf`, стр. 4–10. `IntroAI 26 - Tutorial 1.pdf` посвящён Fourth Industrial Revolution, а не техническому регламенту хакатона. В полученной папке отсутствует Week 8; восстановление по памяти не требуется.
+Course context and general rules: `week1 lecture.pdf`, pp. 4–10. `IntroAI 26 - Tutorial 1.pdf` concerns the Fourth Industrial Revolution, not technical hackathon rules. Week 8 is absent from the folder received; there is no need to reconstruct it from memory.
 
-## С чего разумно начать обсуждение
+## A reasonable starting point for discussion
 
-Это **предложение для PLAN-01**, не утверждённая архитектура и не дополнительное требование преподавателя.
+This is **a proposal for PLAN-01**, not an approved architecture or an additional instructor requirement.
 
-1. Зафиксировать небольшой сценарий с зонами, текущими запасами, целевыми запасами на период и перевозчиком ограниченной вместимости. Целевые запасы сначала задавать входными данными сценария; не называть их обученным прогнозом.
-2. Сделать общий симулятор/проверку плана и baseline: без перераспределения; затем простой greedy, выбирающий допустимый перенос из избытка в дефицит с учётом стоимости пути.
-3. Сравнить greedy с **одним** основным методом из курса. SA — удобный кандидат благодаря подробному TSP-псевдокоду; tabu search, GA и ACO остаются альтернативами.
-4. Показать остаточный дефицит, обслуженный спрос (если есть модель поездок), расстояние/время перевозчика, время вычисления и нарушения ограничений. Зафиксировать приоритеты целей или веса до сравнения. Числа пока не измерены.
-5. Для случайных методов использовать фиксируемые seeds и несколько повторов. Для разных методов давать одинаковые входы и явный бюджет вычисления. Если сценарий содержит случайный спрос, генерировать общий поток заявок независимо от RNG оптимизатора.
+1. Fix a small scenario with zones, current stocks, target stocks for a period and a capacity-limited carrier. Initially provide target stocks as scenario inputs; do not call them a trained forecast.
+2. Build a shared simulator/plan validator and baseline: no rebalancing, then a simple greedy method choosing feasible transfers from surplus to deficit accounting for path cost.
+3. Compare greedy with **one** main course method. SA is a convenient candidate because of the detailed TSP pseudocode; tabu search, GA and ACO remain alternatives.
+4. Show residual deficit, served demand (if trips are modeled), carrier distance/time, computation time and constraint violations. Fix objective priorities or weights before comparing. Numbers have not yet been measured.
+5. For random methods, use reproducible seeds and multiple repetitions. Give different methods identical inputs and an explicit computation budget. If demand is random, generate a shared request stream independently of the optimizer RNG.
 
-## Условия корректной адаптации
+## Conditions for a correct adaptation
 
-- **TSP — только часть задачи.** Тур посещения точек не задаёт объёмы переносов, дефицит, зарядку или вместимость. Перестановка сама по себе не гарантирует допустимую загрузку на каждом шаге.
-- **SA:** для минимизации tutorial 6, стр. 13 использует `delta = candidate_cost - current_cost`, принятие улучшения и вероятность `exp(-delta / T)` для ухудшения. Не переносить знак из примера максимизации без проверки направления цели. Параметры и критерий остановки записывать вместе с результатами.
-- **A*:** обосновать эвристику и модель движения для конкретного графа. Не считать расстояние между двумя точками доказательством оптимальности всего плана перераспределения. Перед реализацией сверить формулы с пояснениями: извлечение формул из PDF может терять символы.
-- **PDDL:** валидный план не обязательно оптимален (`IntroAI - Lecture 11 (PDDL).pdf`, стр. 16). При выборе планировщика явно указать, что он оптимизирует и какие расширения PDDL поддерживает.
-- **Прогноз:** если появится ML, отделить train/validation/test, не использовать будущие наблюдения в прогнозе. HTML, раздел 07 объясняет роль этих наборов; демонстрация XOR в разделе 06 сама по себе не подтверждает обобщение на новых данных.
-- **Объяснение:** для выбранного метода подготовить собственное описание состояния/представления, соседства или операторов, целевой функции, ограничений, остановки и недостатков. Наличие библиотеки не заменяет понимание алгоритма.
+- **TSP is only part of the task.** A visit tour does not specify transfer quantities, deficit, charging or capacity. A permutation alone does not guarantee feasible loading at every step.
+- **SA:** for minimization, tutorial 6, p. 13 uses `delta = candidate_cost - current_cost`, acceptance of improvements and probability `exp(-delta / T)` for deterioration. Do not copy the sign from a maximization example without checking the objective direction. Record parameters and stopping criteria with results.
+- **A*:** justify the heuristic and movement model for the specific graph. Do not treat distance between two points as proof of optimality of the entire rebalancing plan. Before implementation, check formulas against explanations: PDF extraction can lose symbols.
+- **PDDL:** a valid plan is not necessarily optimal (`IntroAI - Lecture 11 (PDDL).pdf`, p. 16). When choosing a planner, specify what it optimizes and which PDDL extensions it supports.
+- **Forecasting:** if ML is added, separate train/validation/test and exclude future observations from forecasts. HTML section 07 explains these sets; the XOR demonstration in section 06 does not itself establish generalization to new data.
+- **Explanation:** prepare your own description of the chosen method’s state/representation, neighborhood or operators, objective function, constraints, stopping rule and weaknesses. A library does not replace understanding the algorithm.
 
-## Правила курса и помощь ИИ
+## Course rules and AI assistance
 
-`week1 lecture.pdf`, стр. 6 перечисляет плагиат, списывание, заказную работу, повторную сдачу ранее зачтённой работы, фальсификацию и другие нарушения. Там же использование LLM без понимания результатов или достаточной экспертизы в предметной области включено в академическую недобросовестность. Стр. 8 требует ссылаться на использованные источники, включая код.
+`week1 lecture.pdf`, p. 6 lists plagiarism, cheating, contract work, resubmission of previously credited work, fabrication and other violations. It also includes LLM use without understanding results or sufficient domain expertise as academic misconduct. Page 8 requires attribution of used sources, including code.
 
-Фото регламента хакатона (S4 в [требованиях](requirements.md)) разрешает LLM и библиотеки и одновременно требует понимания своей части и общей методологии. Эти формулировки совместимы: использовать инструменты можно, понимание результата и указание заимствований остаются обязанностью участников. Подробный специальный формат раскрытия использования ИИ в полученных материалах не найден; не придумывать его как обязательное требование.
+The photograph of the hackathon rules (S4 in [requirements](requirements.md)) permits LLMs and libraries while requiring understanding of each member’s part and the overall methodology. These statements are compatible: tools are allowed, and participants remain responsible for understanding results and attributing borrowed work. No detailed special format for disclosing AI use was found in the materials received; do not invent one as a mandatory requirement.
 
-Общие примеры ограничений помощи с индивидуальными заданиями на стр. 8 не следует автоматически превращать в запрет совместной работы внутри официальной команды хакатона. Если возникнет конкретная неоднозначность, сохранить оба источника и уточнить её у преподавателя.
+General examples limiting assistance with individual assignments on p. 8 should not automatically become a ban on collaboration within an official hackathon team. If a specific ambiguity arises, preserve both sources and ask the instructor.
 
-## Дополнение Week 14, получено 1 декабря
+## Week 14 addition, received December 1
 
-В последней версии из `/Users/fblrkus/Downloads/Week 14 Lecture Slides.pdf` (S10, хэш в [materials.md](references/materials.md)), стр.20 зелёным уточнено: алгоритмы вне курса можно использовать только дополнительно, в очень ограниченном объёме. Основой нашего решения остаётся simulated annealing (Week 6 Lecture, стр.4–13; Tutorial 6, стр.11–13). Greedy — объяснимый baseline; Dijkstra в NetworkX — вспомогательный поиск пути на графе, не замена SA при назначении/порядке перевозок. Не заявляем, что конкретная реализация библиотечного Dijkstra разобрана на лекции. Новые оптимизаторы вне курса без необходимости не добавляем. Экономика/батареи — модель и дополнительные ограничения, не самостоятельные алгоритмы оптимизации.
+In the latest `/Users/fblrkus/Downloads/Week 14 Lecture Slides.pdf` (S10, hash in [materials.md](references/materials.md)), the green text on p. 20 clarifies that algorithms outside the course may only be used as very limited supplements. Simulated annealing remains the core of our solution (Week 6 Lecture, pp. 4–13; Tutorial 6, pp. 11–13). Greedy is an explainable baseline; Dijkstra in NetworkX is auxiliary graph pathfinding, not a substitute for SA in transfer assignment/order. We do not claim that the particular library implementation of Dijkstra was covered in lectures. We do not add outside optimizers without a need. Economics/batteries are model elements and additional constraints, not separate optimization algorithms.
 
-`Week 14 Lecture Slides.pdf`, стр. 3–13: обзор generative AI, VAE/GAN/diffusion/LLM и ограничений. Стр. 15–25 — полный регламент хакатона; обязательные функции и выходы выписаны в [requirements.md](requirements.md). Новая лекция не требует добавлять LLM в диспетчер.
+`Week 14 Lecture Slides.pdf`, pp. 3–13: overview of generative AI, VAE/GAN/diffusion/LLM and limitations. Pages 15–25 contain the full hackathon rules; required functionality and outputs are listed in [requirements.md](requirements.md). The new lecture does not require adding an LLM to the dispatcher.
 
-`IntroAI - Week 14 Tutorial (LLM).pdf`: 15 страниц, внутренний титул «Tutorial 13». Стр. 7 — next-token prediction; 8–9 — токенизация; 10 — Transformer; 11–12 — attention и Query/Key/Value; 13–14 — обсуждение признаков AI-текста. Стилистические признаки со стр. 14 не являются надёжным доказательством авторства и не задают особого формата раскрытия помощи ИИ.
+`IntroAI - Week 14 Tutorial (LLM).pdf`: 15 pages, internal title “Tutorial 13”. Page 7: next-token prediction; 8–9: tokenization; 10: Transformer; 11–12: attention and Query/Key/Value; 13–14: discussion of signs of AI-written text. Stylistic signs on p. 14 are not reliable proof of authorship and do not establish a special disclosure format for AI assistance.
 
-Для нашего проекта по-прежнему применимы SA для назначения/порядка заданий и Dijkstra/A* для путей. Новое обязательное событие закрытия дороги требует обновлять граф и перепланировать оставшийся путь; оптимизатор перестановки не заменяет это поведение. Прибыльность — возможная utility-функция агента (Week 3), а не требование обучать нейросеть.
+SA remains applicable to job assignment/order and Dijkstra/A* to paths in our project. The newly required road closure event calls for graph updates and replanning the remaining path; a permutation optimizer does not replace that behavior. Profitability is a possible agent utility function (Week 3), not a requirement to train a neural network.

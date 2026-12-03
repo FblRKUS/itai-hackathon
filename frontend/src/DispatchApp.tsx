@@ -130,21 +130,34 @@ export default function DispatchApp() {
   const end = lastMinute(run, method);
   useEffect(() => {
     if (!playing) return;
-    const timer = setInterval(() => {
+    let previous = performance.now();
+    let timer: number;
+    const tick = (time: number) => {
+      // Elapsed wall time keeps every playback speed independent of refresh rate.
+      // Skip hidden-tab time, so returning to the demo does not jump to its end.
+      const elapsed = document.hidden ? 0 : time - previous;
+      previous = time;
       setMinute((m) => {
-        const next = m + rate;
+        const next = m + elapsed * rate / 1000;
         if (next >= end) {
           setPlaying(false);
           return end;
         }
         return next;
       });
-    }, 1000);
-    return () => clearInterval(timer);
+      timer = requestAnimationFrame(tick);
+    };
+    const resetClock = () => { previous = performance.now(); };
+    document.addEventListener("visibilitychange", resetClock);
+    timer = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(timer);
+      document.removeEventListener("visibilitychange", resetClock);
+    };
   }, [playing, rate, end]);
 
   const frame = result ? nearestFrame(result.frames, minute) : undefined;
-  const now = frame?.minute ?? minute;
+  const now = minute;
   const sh = run?.start_hour ?? startHour(req.mode, req.period);
   const closures: Closure[] = applied?.closures ?? [];
   const dirty = !!applied && configKey(normalizeRequest(req, dates)) !== configKey(applied);
@@ -160,8 +173,8 @@ export default function DispatchApp() {
     void execute({ ...applied, closures: next }, "recompute");
   };
   const addClosure = () => {
-    if (!picked || !frame || !canAddClosure(frame.minute, run?.horizon)) return;
-    recompute([...closures, { road_id: picked, minute: frame.minute, duration }]);
+    if (!picked || !frame || !canAddClosure(minute, run?.horizon)) return;
+    recompute([...closures, { road_id: picked, minute, duration }]);
     setPicked(null);
   };
 
@@ -240,8 +253,10 @@ export default function DispatchApp() {
               <MapView
                 bootstrap={bootstrap}
                 moves={result?.moves ?? []}
+                customerTrips={result?.customer_trips ?? []}
+                operations={run?.mode === "operations"}
                 frame={frame}
-                minute={now}
+                minute={minute}
                 selectedZone={zone}
                 onSelectZone={(id) => { setZone(id); setTab("zone"); }}
                 closures={closures}

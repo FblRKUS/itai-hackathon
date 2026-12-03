@@ -23,10 +23,10 @@ Rebalance shows the assignments and routes produced by greedy and simulated anne
 | --- | --- |
 | Select morning, daytime, evening, night or a full day | Neighborhood stocks and targets, assignments and routes for each van |
 | Switch none → greedy → SA | Three strategies on identical inputs; tabs change the displayed result |
-| Start playback | Movement through the calculated scenario; at 1 min/s, one new simulated minute every second |
+| Start playback | Illustrated vans move smoothly along timed road segments; badges show van number and load; at 1 min/s, one simulated minute passes each second |
 | Close a road ahead of a van | Recalculation preserving the current minute, a detour or a wait for reopening, and an event log |
 | Open route sheets and comparison | Pickup/dropoff, actual distance, residual imbalance and the time all tasks finish (makespan) |
-| Select operations mode for 1–3 weekdays | Customer trips, batteries, a queue and automatic charging at the depot, and illustrative economics |
+| Select operations mode for 1–3 weekdays | Optional animated customer trips (schematic zone connections, not GPS tracks), batteries, a queue and automatic charging at the depot, and illustrative economics |
 
 The first calculation starts when the page opens. After changing parameters, click **“Apply and recalculate”** in the **“Experiment”** panel: all three strategies update, the timeline restarts from zero, and added closures are removed. The ▶ button below the map plays the calculated result.
 

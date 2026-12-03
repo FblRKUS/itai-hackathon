@@ -4,7 +4,7 @@ After `make setup`, run `make run` and open http://127.0.0.1:8000. Prepared data
 
 All three strategies are calculated automatically when the page opens. After changing settings, **“Apply and recalculate”** in the **“Experiment”** panel applies parameters to all strategies, resets the timeline and removes manual closures. Strategy tabs only switch prepared results; ▶ below the map starts playback.
 
-API frames occur every simulated minute; at **1 min/s**, the clock, van positions and state update once per second. The slider selects any integer minute. The latest frame no later than the selected time is shown; future states are not substituted. Python experiments retain 5-minute frames, while the web API sets `frame_interval=1`; this affects snapshot density only, not decisions or trips. The API response and cache grew; a repeat local measurement peaked at 1049.4 MiB, with target-container verification still needed (see [deployment.md](deployment.md)).
+API frames occur every simulated minute; at **1 min/s**, one simulated minute passes each second. Van icons move continuously along the timed road-segment geometry and turn with the road; their badges show van number and snapshot cargo out of 10. Playback uses elapsed animation-frame time, with hidden-tab time excluded. Pause holds the current fractional minute; the slider selects integer minutes. Stocks, cargo and other state use the latest frame no later than playback time; future states are not substituted. Python experiments retain 5-minute frames, while the web API sets `frame_interval=1`; this affects snapshot density only, not decisions or trips. Cache/resource measurements and their version boundaries are in [deployment.md](deployment.md).
 
 ## 1. Allocation among three vans
 
@@ -20,9 +20,13 @@ Start playback, pause during a trip and open “Closures”. Choose a segment **
 
 An already occupied edge may be finished. If only that edge closes, no detour may be needed: choose the next, unoccupied segment to demonstrate replanning clearly. Check the closure/reopening/replanning log. Usable cargo may be redirected to another reachable deficit neighborhood (diverted event). When no alternative exists, unreachability is shown and a loaded van waits for reopening rather than teleporting.
 
+Compact van icons are centered directly on their road position and rotate with the road; icon and badge sizes stay constant when zooming. The occupied segment is highlighted in the van’s color. Clicking its highlight or van icon selects that exact road in the closure panel. Closure time uses the current fractional playback minute, and timed road segments override the preceding snapshot’s potentially stale road ID. The upcoming route remains selectable for a closure before entry.
+
 ## 3. Continuous operations, energy and depot
 
 Select operations mode, 1–3 consecutive weekdays from June 10, and enable batteries. Show random initial charge, the transition through night to the next day without resetting, the depot’s queue/charging/ready stock, and release only at 100%. One North Loop depot and 20 charging slots form a synthetic scenario, not an identified real warehouse.
+
+The **Customer trips** checkbox shows served simulated rides at their departure/arrival times; refused requests have no moving icon. Dashed curves join neighborhood service points, and same-neighborhood rides use a small loop. These are schematic connections, explicitly labeled **not GPS tracks**: the source contains endpoint street IDs, rounded start times, duration and distance, while the dispatcher uses scaled requests and neighborhood endpoints. Curves do not model streets, bridges or customer responses to van road closures. The layer can be hidden, and is absent in task mode. At fast playback speeds, short rides may pass between display refreshes.
 
 Compare served requests, refusals, actual costs/profit and penalties separately. The weighted objective is not monetary profit. Do not promise that SA always beats greedy or that service automatically pays for van costs. Collection has no deadline; returning by the end of the window is a soft objective.
 

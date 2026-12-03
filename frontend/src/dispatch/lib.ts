@@ -218,7 +218,10 @@ export function closureCandidates(frame: DFrame | undefined, moves: DMove[], min
       });
     }
     const road = occupied.get(id);
-    if (road) put(current, road, id, "current");
+    // Minute snapshots can still name an edge already left at a fractional playback time.
+    // Aligned timed segments are authoritative; retain snapshot fallback for older responses.
+    const timed = moves.some((m) => m.truck_id === id && m.segments?.length && m.segments.length === m.roads.length);
+    if (road && !timed) put(current, road, id, "current");
   }
   // участок, ещё предстоящий в маршруте, важнее: он закрывается до въезда
   return [...future.values(), ...[...current].filter(([k]) => !future.has(k)).map(([, c]) => c)];

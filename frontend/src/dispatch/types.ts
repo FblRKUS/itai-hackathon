@@ -80,6 +80,16 @@ export type DMove = {
   segments?: Segment[];
 };
 export type Stop = { minute: number; zone: number; action: string; quantity: number };
+/** Served simulation rides; endpoints are zone indices, not GPS tracks. */
+export type CustomerTrip = {
+  id: string | number;
+  scooter_id: string;
+  departure: number;
+  arrival: number;
+  origin: number;
+  destination: number;
+  distance_km: number;
+};
 export type RouteSheet = {
   truck_id: number;
   distance_km: number;
@@ -130,6 +140,7 @@ export type DMetrics = {
   initial_scooters?: number;
 };
 export type DResult = {
+  customer_trips?: CustomerTrip[];
   metrics: DMetrics;
   frames: DFrame[];
   moves: DMove[];

@@ -66,29 +66,20 @@ A separate deterministic testbed (not historical observation or a none/greedy/SA
 
 ## Backup screenshots
 
-### Current overview, December 2, 2026 (DOC-03)
+### English interface, December 3, 2026 (I18N-01)
 
-[dispatch-overview-2026-12-02.png](assets/demo/dispatch-overview-2026-12-02.png) is the new README screenshot: an actual production build of the current working version from `3c24e79` with DOC-02/UX-09/UX-10 and a live backend at `http://127.0.0.1:8011/`, without fixture. Parameters: slot task, June 10, daytime 10:00–17:00, 175 scooters, 3 vans, 20 km/h, 200 iterations, seeds 42/2026, return off, no closures, SA, current minute 30 (10:30). Makespan 189 min, distance 148.2 km, remainder 0.
+All five images were captured from the real production frontend with a live local backend at `http://127.0.0.1:8014/`, without fixtures. They show the English build based on PR #10 (`eec5624`) plus the I18N-01 UI translation; model parameters and benchmark data were unchanged. The earlier December 1–2 screenshots have been replaced; their original revisions remain in Git history. This replaces the DOC-03 overview recorded for DOC-02/UX-09/UX-10.
 
-Captured in Orca’s embedded browser at viewport 1440×1060 and page zoom 65% to fit the map and full parameter panel. The new “Apply and recalculate” button, explanation, selected 1 min/s speed and minute-30 frame were confirmed; the browser console had no errors. This overview does not check zoomed street-label legibility or exact playback intervals. Older screenshots below remain as a historical backup.
-
-### Historical backup, December 1, 2026
-
-Backup if live startup fails. These show the actual UI with a real backend (no `?fixture=1`), a synthetic simulation using Minneapolis 2024 data, not a real operator’s result. Video and team rehearsal **have not been done**.
-
-Source: interface commit `ad8c96e` (UX-01/UX-02), backend root `bf76cf6`, server `http://127.0.0.1:8000`. Captured December 1, 2026 in Orca’s embedded browser.
-
-Request for all screenshots: “Slot task” mode, Monday June 10, 2024, slot 10:00–17:00, 175 scooters, 3 vans, 20 km/h, seed 42 / environment seed 2026, 200 iterations, depot return off (task API default), map strategy Simulated annealing.
+Common scenario: task, Monday June 10, 2024, daytime 10:00–17:00, 175 scooters, 3 initially empty vans of capacity 10, speed 20 km/h, 200 SA iterations, algorithm/environment seeds 42/2026, depot return disabled, selected method SA. The no-closure result is complete, with makespan about 189 min, distance 148.2 km and remaining imbalance 0 (33 without redistribution).
 
 | File | What it shows |
-|---|---|
-| [`dispatch-task-daytime-metrics.png`](assets/demo/dispatch-task-daytime-metrics.png) | Metrics without closures: task complete, makespan 189 min, total distance of all vans 148.2 km, residual imbalance 0 (33 without rebalancing). Window width ~980 px. |
-| [`dispatch-closure-picker-desktop.png`](assets/demo/dispatch-closure-picker-desktop.png) | Map at 10:30 and “Roads” panel: search, “Showing 40 of 771” list, vans labeled “empty 0/10”, added closure 19563 from minute 30 for 120 min. |
-| [`dispatch-closure-picker-390px.png`](assets/demo/dispatch-closure-picker-390px.png) | Same on a 390 px screen: no horizontal scrolling (scrollWidth 390). |
-| [`dispatch-live-replan.png`](assets/demo/dispatch-live-replan.png) | Additional coordinator screenshot after CSS correction, version `ac5d27d`: road 19245 closed at 10:05 for 120 min; SA had 1 replan, remainder 0, makespan 189.0819 min, total distance 148.5711 km. Timeline stayed at minute 5, window 1280×920. |
+| --- | --- |
+| [English overview](assets/demo/dispatch-overview-en-2026-12-03.png) | README overview at 10:30, Roads panel, no closure, full map and timeline. Desktop viewport 1440×1000, page zoom 65%. |
+| [Task metrics](assets/demo/dispatch-task-daytime-metrics.png) | No-closure result and English experiment controls, 1440×1000 at normal page zoom. |
+| [Desktop road picker](assets/demo/dispatch-closure-picker-desktop.png) | Road 17049 selected from upcoming van routes at 10:30, duration 120 min, before applying the closure. Desktop 1440×1000, zoom 65%. |
+| [Mobile road picker](assets/demo/dispatch-closure-picker-390px.png) | Same selection on a 390×1000 mobile viewport, normal zoom; the panel and close-road button fit without horizontal page scrolling. |
+| [Live replanning](assets/demo/dispatch-live-replan.png) | Road 17049 closed at minute 30 for 120 min. Timeline remains at 10:30; English event log shows closure, Van 1 replanning and reopening. SA has 1 replan, zero remaining imbalance, about 189 min makespan and 148.5 km total distance. Desktop 1440×1000, zoom 65%. |
 
-Qualifications:
+The browser console was clear for both dispatcher and legacy screens. Visible English text was checked in task and operations modes, with batteries, model assumptions, zone details, closure selection and event logs; desktop and 390 px mobile pages had no horizontal overflow. Nine full deterministic before/after results (three methods on three task/operations configurations) matched exactly after excluding event text. These are translation checks, not new benchmark results or an independent algorithm audit.
 
-- Closure 19563 (at minute 30) caused no replans (0), and makespan/distance did not change; the screenshot shows interface state, not a closure effect.
-- The first three screenshots show centered road-list rows and the old placeholder; these were later fixed (`display:block`, placeholder “Road ID”). The coordinator rebuilt the UI and checked the live panel by searching for 19245; the additional screenshot shows the new version with actual replanning.
-- Manually checked on the live API: ID search, van filter (Van 3 = API id 2), adding a closure while preserving the timeline minute, disabled button and message at 17:00 (horizon end).
+The images are a fallback for a synthetic simulation using Minneapolis 2024 observations, not real operator outcomes. A recorded video and team rehearsal remain separate work; they are not claimed complete here.

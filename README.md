@@ -7,7 +7,7 @@ Introduction to AI · Innopolis University · Fall 2026 · team **secret deepsee
 
 [Open demo](https://itai.fblrkus.ru/) · [Run locally](#running) · [How the AI works](#how-our-ai-works) · [Results](#results) · [Documentation](docs/README.md)
 
-![Dispatcher: Minneapolis map, van routes and scenario metrics](docs/assets/demo/dispatch-overview-2026-12-02.png)
+![Dispatcher: Minneapolis map, van routes and scenario metrics](docs/assets/demo/dispatch-overview-en-2026-12-03.png)
 
 *Current interface, December 2, 2026: daytime scenario at 10:30, three vans, simulated annealing; recalculation button next to the parameters and playback at 1 min/s. Captured from a local build with a live backend. Synthetic simulation using Minneapolis geography and trips from 2024.*
 
